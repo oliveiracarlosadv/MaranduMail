@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   decodeText,
   deleteAllContacts,
+  deleteContacts,
   importContactsFile,
   parseContactsCsv,
   parseVCard,
@@ -128,5 +129,16 @@ describe('apagar todos os contatos', () => {
     await importContactsFile(new TextEncoder().encode('Nome,Email\nA,a@x.com\nB,b@x.com\n'));
     expect(await deleteAllContacts()).toBe(2);
     expect(await db.contacts.count()).toBe(0);
+  });
+});
+
+describe('apagar contatos selecionados', () => {
+  it('apaga só os escolhidos e conta os que existiam', async () => {
+    await db.contacts.clear();
+    await importContactsFile(
+      new TextEncoder().encode('Nome,Email\nA,a@x.com\nB,b@x.com\nC,c@x.com\n'),
+    );
+    expect(await deleteContacts(['A@x.com', 'c@x.com', 'nao@existe.com'])).toBe(2);
+    expect((await db.contacts.toArray()).map((c) => c.id)).toEqual(['b@x.com']);
   });
 });

@@ -312,8 +312,9 @@ export function ManualPage() {
           do celular ou de uma planilha, use <strong>Importar (.vcf ou .csv)</strong>: o app
           reconhece as colunas (Nome, Sobrenome, E-mail, Telefone, Empresa…), inclusive o CSV do
           Outlook em português. <strong>Exportar (.vcf)</strong> leva os contatos para outros
-          programas. <strong>Apagar todos</strong> limpa a lista (pede que você digite APAGAR; os
-          e-mails não são apagados).
+          programas. Para apagar, marque a caixinha de um ou mais contatos, ou{' '}
+          <strong>Selecionar todos</strong>, e clique em <strong>Apagar selecionados</strong> (o app
+          pede confirmação; os e-mails não são apagados).
         </p>
         <p>
           Quem recebe seus e-mails é salvo automaticamente. No Escrever, endereços que ainda não

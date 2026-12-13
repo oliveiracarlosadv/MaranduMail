@@ -11,6 +11,13 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.7.1',
+    date: '2026-12-13',
+    items: [
+      'Contatos: marque um, vários ou todos e apague de uma vez (o botão Apagar todos não funcionava no app de computador).',
+    ],
+  },
+  {
     version: '0.7.0',
     date: '2026-12-13',
     items: [

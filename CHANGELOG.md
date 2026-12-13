@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.7.1] - 2026-12-13
+
+### Corrigido
+
+- "Apagar todos" em Contatos não fazia nada no app de computador (usava `window.prompt`, que o Electron não oferece).
+
+### Adicionado
+
+- Seleção de contatos: caixinha em cada contato, "Selecionar todos" (ou todos os da busca) e "Apagar selecionados", com confirmação dentro do app.
+
 ## [0.7.0] - 2026-12-13
 
 ### Adicionado

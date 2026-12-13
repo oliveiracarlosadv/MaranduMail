@@ -352,3 +352,11 @@ export async function deleteAllContacts(database: MaranduDB = db): Promise<numbe
   await database.contacts.clear();
   return n;
 }
+
+/** Apaga os contatos escolhidos (pelo e-mail). Devolve quantos foram apagados. */
+export async function deleteContacts(ids: string[], database: MaranduDB = db): Promise<number> {
+  const keys = [...new Set(ids.map((i) => i.trim().toLowerCase()))];
+  const found = (await database.contacts.bulkGet(keys)).filter(Boolean).length;
+  await database.contacts.bulkDelete(keys);
+  return found;
+}

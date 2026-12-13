@@ -1,4 +1,4 @@
-import { Button, Input, Label } from '@marandu/ui';
+import { Button, cn, Input, Label } from '@marandu/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Download,
@@ -15,7 +15,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
   deleteContact,
-  deleteAllContacts,
+  deleteContacts,
   importContactsFile,
   renameContact,
   saveContact,
@@ -136,6 +136,8 @@ export function ContactsPage() {
   const [status, setStatus] = useState<string | null>(null);
   const [onlyFav, setOnlyFav] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [confirming, setConfirming] = useState(false);
 
   const list = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('pt-BR');
@@ -150,6 +152,27 @@ export function ContactsPage() {
       )
       .sort((a, b) => coll.compare(a.name || a.email, b.name || b.email));
   }, [contacts, query, onlyFav]);
+
+  // Só valem os selecionados que ainda existem.
+  const existing = new Set(contacts.map((c) => c.id));
+  const chosen = [...selected].filter((id) => existing.has(id));
+  const visibleIds = list.map((c) => c.id);
+  const allVisible = visibleIds.length > 0 && visibleIds.every((id) => selected.has(id));
+  const someVisible = visibleIds.some((id) => selected.has(id));
+  const toggleOne = (id: string) =>
+    setSelected((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const toggleAll = () =>
+    setSelected((s) => {
+      const n = new Set(s);
+      if (allVisible) visibleIds.forEach((id) => n.delete(id));
+      else visibleIds.forEach((id) => n.add(id));
+      return n;
+    });
 
   const say = (t: string) => {
     setStatus(t);
@@ -187,26 +210,6 @@ export function ContactsPage() {
           </Button>
           <Button variant="outline" onClick={exportAll} disabled={!list.length}>
             <Download className="size-4" aria-hidden /> Exportar (.vcf)
-          </Button>
-          <Button
-            variant="outline"
-            className="text-destructive hover:text-destructive"
-            disabled={!total}
-            onClick={async () => {
-              const typed = window.prompt(
-                `Apagar TODOS os ${total} contatos deste computador?\n\n` +
-                  'Isso não pode ser desfeito. Se quiser guardar uma cópia, cancele e use “Exportar (.vcf)” antes.\n' +
-                  'Os e-mails não são apagados, só a lista de contatos.\n\n' +
-                  'Para confirmar, digite APAGAR:',
-              );
-              if (typed === null) return;
-              if (typed.trim().toUpperCase() !== 'APAGAR')
-                return say('Nada foi apagado (a confirmação não foi digitada).');
-              const n = await deleteAllContacts();
-              say(`${n} contato(s) apagado(s).`);
-            }}
-          >
-            <Trash2 className="size-4" aria-hidden /> Apagar todos
           </Button>
           <input
             ref={fileRef}
@@ -272,6 +275,76 @@ export function ContactsPage() {
         </Button>
       </div>
 
+      {list.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm">
+          <label className="flex cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              className="size-4 accent-primary"
+              checked={allVisible}
+              ref={(el) => {
+                if (el) el.indeterminate = someVisible && !allVisible;
+              }}
+              onChange={toggleAll}
+            />
+            {query || onlyFav
+              ? `Selecionar os ${list.length} da busca`
+              : `Selecionar todos (${list.length})`}
+          </label>
+          {chosen.length > 0 && (
+            <>
+              <span className="text-muted-foreground">{chosen.length} selecionado(s)</span>
+              <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+                Limpar seleção
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="ml-auto text-destructive hover:text-destructive"
+                onClick={() => setConfirming(true)}
+              >
+                <Trash2 className="size-4" aria-hidden /> Apagar selecionados ({chosen.length})
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+
+      {confirming && chosen.length > 0 && (
+        <div
+          role="alertdialog"
+          aria-labelledby="apagar-titulo"
+          aria-describedby="apagar-texto"
+          className="space-y-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4"
+        >
+          <p id="apagar-titulo" className="font-semibold">
+            {chosen.length === total
+              ? `Apagar todos os ${total} contatos?`
+              : `Apagar ${chosen.length} contato(s)?`}
+          </p>
+          <p id="apagar-texto" className="text-sm text-muted-foreground">
+            Isso não pode ser desfeito. Os e-mails não são apagados, só os contatos. Se quiser
+            guardar uma cópia, cancele e use “Exportar (.vcf)” antes.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              variant="destructive"
+              onClick={async () => {
+                const n = await deleteContacts(chosen);
+                setSelected(new Set());
+                setConfirming(false);
+                say(`${n} contato(s) apagado(s).`);
+              }}
+            >
+              <Trash2 className="size-4" aria-hidden /> Apagar
+            </Button>
+            <Button variant="ghost" autoFocus onClick={() => setConfirming(false)}>
+              Cancelar
+            </Button>
+          </div>
+        </div>
+      )}
+
       {list.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
           {contacts.length
@@ -284,7 +357,20 @@ export function ContactsPage() {
           aria-label="Lista de contatos"
         >
           {list.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center gap-3 p-3">
+            <li
+              key={c.id}
+              className={cn(
+                'flex flex-wrap items-center gap-3 p-3',
+                selected.has(c.id) && 'bg-primary/5',
+              )}
+            >
+              <input
+                type="checkbox"
+                className="size-4 shrink-0 accent-primary"
+                aria-label={`Selecionar ${c.name || c.email}`}
+                checked={selected.has(c.id)}
+                onChange={() => toggleOne(c.id)}
+              />
               <span
                 className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary"
                 aria-hidden

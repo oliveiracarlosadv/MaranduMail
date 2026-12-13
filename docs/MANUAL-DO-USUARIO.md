@@ -81,7 +81,7 @@ O e-mail sai formatado, com versão em texto simples, e as imagens coladas vão 
 
 ## Contatos
 
-Na aba **Contatos**: salve nome, e-mail, telefone, empresa e observações; busque, marque favoritos, edite e exclua. **Importar (.vcf ou .csv)** traz contatos do Google Contatos, Outlook, celular ou planilha; **Exportar (.vcf)** leva para eles; **Apagar todos** limpa a lista (pede que você digite APAGAR). Quem recebe seus e-mails é salvo automaticamente; no Escrever, endereços novos aparecem abaixo do Para para salvar; na mensagem aberta, **+ Salvar contato**. Ao digitar em Para, Cc ou Cco, os contatos aparecem como sugestão.
+Na aba **Contatos**: salve nome, e-mail, telefone, empresa e observações; busque, marque favoritos, edite e exclua. **Importar (.vcf ou .csv)** traz contatos do Google Contatos, Outlook, celular ou planilha; **Exportar (.vcf)** leva para eles; para apagar, marque um ou mais contatos (ou **Selecionar todos**) e use **Apagar selecionados**. Quem recebe seus e-mails é salvo automaticamente; no Escrever, endereços novos aparecem abaixo do Para para salvar; na mensagem aberta, **+ Salvar contato**. Ao digitar em Para, Cc ou Cco, os contatos aparecem como sugestão.
 
 ### Estilos, fontes, parágrafo e régua
 

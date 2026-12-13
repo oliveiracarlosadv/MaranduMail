@@ -351,3 +351,31 @@ test('a janela nunca rola além do app (sem tela vazia/preta no fim)', async ({ 
     expect(dup, `${name}: ids repetidos`).toEqual([]);
   }
 });
+
+test('Contatos: selecionar um, vários ou todos e apagar', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  await page.getByRole('link', { name: 'Contatos', exact: true }).first().click();
+  for (const [n, e] of [
+    ['Ana', 'ana@x.com'],
+    ['Beto', 'beto@x.com'],
+    ['Caio', 'caio@x.com'],
+  ]) {
+    await page.getByRole('button', { name: 'Novo contato' }).click();
+    await page.getByLabel('Nome', { exact: true }).fill(n!);
+    await page.getByLabel('E-mail', { exact: true }).fill(e!);
+    await page.locator('form').getByRole('button', { name: 'Salvar contato' }).click();
+  }
+  const lista = page.getByRole('list', { name: 'Lista de contatos' });
+  await expect(lista.getByRole('listitem')).toHaveCount(3);
+  await page.getByLabel('Selecionar Ana').check();
+  await page.getByRole('button', { name: 'Apagar selecionados (1)' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Apagar' }).click();
+  await expect(lista.getByRole('listitem')).toHaveCount(2);
+  await page.getByLabel(/Selecionar todos/).check();
+  await page.getByRole('button', { name: 'Apagar selecionados (2)' }).click();
+  await expect(page.getByText('Apagar todos os 2 contatos?')).toBeVisible();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Apagar' }).click();
+  await expect(page.getByText(/Nenhum contato ainda/)).toBeVisible();
+});
