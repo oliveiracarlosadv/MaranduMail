@@ -1,3 +1,4 @@
+import type { OutgoingMessage } from '../providers/mime';
 import Dexie, { type EntityTable } from 'dexie';
 import type { FolderRole, MessageSummary, ProviderKind } from '@marandu/email-core';
 import { DEFAULT_SYNC_INTERVAL_MINUTES } from '@marandu/shared';
@@ -51,6 +52,26 @@ export interface MessageRecord extends MessageSummary {
   key: string; // `${accountId}:${id}`
   /** Papéis padronizados das pastas em que a mensagem está (para a caixa unificada). */
   roles: FolderRole[];
+}
+
+/** E-mail com envio programado (fica só neste computador até sair). */
+export interface ScheduledRecord {
+  id: string;
+  accountId: string;
+  /** Quando enviar (ms desde a época Unix). */
+  sendAt: number;
+  createdAt: number;
+  status: 'pendente' | 'erro';
+  attempts: number;
+  lastTryAt?: number;
+  lastError?: string;
+  /** Para a lista: assunto e destinatários. */
+  subject: string;
+  toLabel: string;
+  /** A mensagem pronta (o MIME é montado na hora do envio, com a data certa). */
+  message: OutgoingMessage;
+  recipients: string[];
+  threadId?: string;
 }
 
 /** Assinatura de e-mail. */
@@ -173,6 +194,7 @@ export class MaranduDB extends Dexie {
   folderHandles!: EntityTable<FolderHandleRecord, 'id'>;
   contacts!: EntityTable<ContactRecord, 'id'>;
   signatures!: EntityTable<SignatureRecord, 'id'>;
+  scheduled!: EntityTable<ScheduledRecord, 'id'>;
 
   constructor(name = 'marandu-mail') {
     super(name);
@@ -185,6 +207,7 @@ export class MaranduDB extends Dexie {
       folderHandles: 'id',
     });
     this.version(2).stores({ contacts: 'id, name, updatedAt', signatures: 'id, name' });
+    this.version(3).stores({ scheduled: 'id, sendAt, accountId' });
   }
 }
 

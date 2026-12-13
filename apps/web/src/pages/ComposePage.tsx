@@ -1,7 +1,7 @@
 import type { EmailAddress, MessageDetail } from '@marandu/email-core';
 import { Button, Input, Label } from '@marandu/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowLeft, LoaderCircle, Paperclip, Send, X } from 'lucide-react';
+import { ArrowLeft, CalendarClock, LoaderCircle, Paperclip, Printer, Send, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { resolveAdapter } from '../lib/adapters';
@@ -15,7 +15,10 @@ import { SignaturePreview } from '../components/SignatureSettings';
 import { saveContact } from '../lib/contacts';
 import { signatureFor, signatureHtml, withSignature } from '../lib/signatures';
 import { htmlToPlainText, textToEditorHtml, toEmailHtml } from '../lib/email-out';
-import { buildMime, type OutgoingAttachment } from '../providers/mime';
+import { buildMime, type OutgoingAttachment, type OutgoingMessage } from '../providers/mime';
+import { sanitizeIncomingHtml } from '@marandu/email-html';
+import { printMessage } from '../lib/print';
+import { nowMs, quickTimes, scheduleMessage, toLocalInput, whenFmt } from '../lib/scheduled';
 
 const MAX_ATTACHMENTS_BYTES = 24 * 1024 * 1024; // limite do Gmail: 25 MB por mensagem
 const quoteDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -84,6 +87,8 @@ export function ComposePage() {
   const signatures = useLiveQuery(() => db.signatures.toArray(), [], []);
   // undefined = a assinatura da conta (ou a padrão); '' = sem assinatura; id = a escolhida.
   const [page, setPage] = useState<PageLayout>('livre');
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [customWhen, setCustomWhen] = useState('');
   const [sigChoice, setSigChoice] = useState<string | undefined>(undefined);
   // Conteúdo inicial do editor (vazio ou a mensagem citada, ao responder/encaminhar).
   const [seed, setSeed] = useState('');
@@ -159,6 +164,55 @@ export function ComposePage() {
 
   const totalSize = files.reduce((n, f) => n + f.size, 0);
 
+  /** Confere os campos e monta a mensagem. Devolve null (e mostra o erro) se faltar algo. */
+  const prepare = async (verb: string) => {
+    if (!account) return null;
+    const to = parseRecipientsInput(draft.to);
+    const cc = parseRecipientsInput(draft.cc);
+    const bcc = parseRecipientsInput(draft.bcc);
+    const invalid = [...to.invalid, ...cc.invalid, ...bcc.invalid];
+    if (invalid.length) {
+      setStatus({ kind: 'error', text: `Endereço inválido: ${invalid.join(', ')}` });
+      return null;
+    }
+    if (to.ok.length + cc.ok.length + bcc.ok.length === 0) {
+      setStatus({ kind: 'error', text: 'Informe pelo menos um destinatário.' });
+      return null;
+    }
+    if (!draft.subject.trim() && !window.confirm(`${verb} sem assunto?`)) return null;
+    if (totalSize > MAX_ATTACHMENTS_BYTES) {
+      setStatus({ kind: 'error', text: 'Os anexos passam de 24 MB, o limite do Gmail.' });
+      return null;
+    }
+    const attachments: OutgoingAttachment[] = await Promise.all(
+      files.map(async (f) => ({
+        filename: f.name,
+        mimeType: f.type || 'application/octet-stream',
+        data: new Uint8Array(await f.arrayBuffer()),
+      })),
+    );
+    const fullBody = withSignature(draft.body, signature ? signatureHtml(signature) : '');
+    const email = toEmailHtml(fullBody, page);
+    const message: OutgoingMessage = {
+      from:
+        account.displayName && account.displayName !== account.email
+          ? { name: account.displayName, address: account.email }
+          : { address: account.email },
+      to: to.ok,
+      cc: cc.ok,
+      bcc: bcc.ok,
+      subject: draft.subject,
+      text: htmlToPlainText(fullBody),
+      html: email.html,
+      inlineImages: email.inlineImages,
+      ...(draft.inReplyTo ? { inReplyTo: draft.inReplyTo } : {}),
+      ...(draft.references ? { references: draft.references } : {}),
+      attachments,
+    };
+    const all = [...to.ok, ...cc.ok, ...bcc.ok];
+    return { message, all, fullBody };
+  };
+
   const send = async () => {
     if (!account) return;
     const adapter = resolveAdapter(account);
@@ -166,58 +220,18 @@ export function ComposePage() {
       setStatus({ kind: 'error', text: 'Entre novamente na conta (aviso no topo) para enviar.' });
       return;
     }
-    const to = parseRecipientsInput(draft.to);
-    const cc = parseRecipientsInput(draft.cc);
-    const bcc = parseRecipientsInput(draft.bcc);
-    const invalid = [...to.invalid, ...cc.invalid, ...bcc.invalid];
-    if (invalid.length) {
-      setStatus({ kind: 'error', text: `Endereço inválido: ${invalid.join(', ')}` });
-      return;
-    }
-    if (to.ok.length + cc.ok.length + bcc.ok.length === 0) {
-      setStatus({ kind: 'error', text: 'Informe pelo menos um destinatário.' });
-      return;
-    }
-    if (!draft.subject.trim() && !window.confirm('Enviar sem assunto?')) return;
-    if (totalSize > MAX_ATTACHMENTS_BYTES) {
-      setStatus({ kind: 'error', text: 'Os anexos passam de 24 MB, o limite do Gmail.' });
-      return;
-    }
     setStatus({ kind: 'sending' });
     try {
-      const attachments: OutgoingAttachment[] = await Promise.all(
-        files.map(async (f) => ({
-          filename: f.name,
-          mimeType: f.type || 'application/octet-stream',
-          data: new Uint8Array(await f.arrayBuffer()),
-        })),
-      );
-      const fullBody = withSignature(draft.body, signature ? signatureHtml(signature) : '');
-      const email = toEmailHtml(fullBody, page);
-      const mime = buildMime({
-        from:
-          account.displayName && account.displayName !== account.email
-            ? { name: account.displayName, address: account.email }
-            : { address: account.email },
-        to: to.ok,
-        cc: cc.ok,
-        bcc: bcc.ok,
-        subject: draft.subject,
-        text: htmlToPlainText(fullBody),
-        html: email.html,
-        inlineImages: email.inlineImages,
-        ...(draft.inReplyTo ? { inReplyTo: draft.inReplyTo } : {}),
-        ...(draft.references ? { references: draft.references } : {}),
-        attachments,
-      });
+      const p = await prepare('Enviar');
+      if (!p) return;
       await adapter.send({
-        mime,
+        mime: buildMime(p.message),
         from: account.email,
-        recipients: [...to.ok, ...cc.ok, ...bcc.ok].map((a) => a.address),
+        recipients: p.all.map((a) => a.address),
         ...(draft.threadId ? { threadId: draft.threadId } : {}),
       });
       // Quem recebeu vira contato salvo (sem apagar o que você já editou).
-      for (const r of [...to.ok, ...cc.ok, ...bcc.ok])
+      for (const r of p.all)
         await saveContact({ email: r.address, ...(r.name ? { name: r.name } : {}) }).catch(
           () => {},
         );
@@ -229,7 +243,55 @@ export function ComposePage() {
         kind: 'error',
         text: e instanceof Error ? e.message : 'Não foi possível enviar.',
       });
+    } finally {
+      setStatus((s) => (s.kind === 'sending' ? { kind: 'idle' } : s));
     }
+  };
+
+  const schedule = async (when: Date) => {
+    if (!account) return;
+    if (!(when.getTime() > nowMs() + 30_000)) {
+      setStatus({ kind: 'error', text: 'Escolha uma data e hora no futuro.' });
+      return;
+    }
+    try {
+      const p = await prepare('Programar');
+      if (!p) return;
+      await scheduleMessage({
+        accountId: account.id,
+        sendAt: when.getTime(),
+        subject: draft.subject,
+        toLabel: p.all.map((a) => a.name || a.address).join(', '),
+        message: p.message,
+        recipients: p.all.map((a) => a.address),
+        ...(draft.threadId ? { threadId: draft.threadId } : {}),
+      });
+      setScheduleOpen(false);
+      setStatus({ kind: 'sent', text: `Envio programado para ${whenFmt.format(when)}.` });
+      window.setTimeout(() => navigate('/programados'), 1200);
+    } catch (e) {
+      setStatus({
+        kind: 'error',
+        text: e instanceof Error ? e.message : 'Não foi possível programar.',
+      });
+    }
+  };
+
+  const printDraft = () => {
+    if (!account) return;
+    const fullBody = withSignature(draft.body, signature ? signatureHtml(signature) : '');
+    printMessage({
+      subject: draft.subject,
+      from: account.displayName
+        ? { name: account.displayName, address: account.email }
+        : { address: account.email },
+      to: parseRecipientsInput(draft.to).ok,
+      cc: parseRecipientsInput(draft.cc).ok,
+      date: nowMs(),
+      attachments: files.map((f) => f.name),
+      bodyHtml: sanitizeIncomingHtml(fullBody, { allowRemoteImages: true }).html,
+      page,
+    });
   };
 
   if (accounts.length === 0) {
@@ -262,10 +324,83 @@ export function ComposePage() {
         <h1 className="text-xl font-semibold">
           {forward ? 'Encaminhar' : replyKey ? 'Responder' : 'Nova mensagem'}
         </h1>
-        <Button type="submit" size="lg" className="ml-auto" disabled={busy || !connected}>
-          {status.kind === 'sending' ? <LoaderCircle className="animate-spin" /> : <Send />} Enviar
-        </Button>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={printDraft}
+            title="Imprimir ou salvar como PDF"
+          >
+            <Printer /> <span className="hidden sm:inline">Imprimir</span>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            aria-expanded={scheduleOpen}
+            disabled={busy}
+            onClick={() => setScheduleOpen((o) => !o)}
+            title="Escolher dia e hora para o envio"
+          >
+            <CalendarClock /> <span className="hidden sm:inline">Programar</span>
+          </Button>
+          <Button type="submit" size="lg" disabled={busy || !connected}>
+            {status.kind === 'sending' ? <LoaderCircle className="animate-spin" /> : <Send />}{' '}
+            Enviar
+          </Button>
+        </div>
       </div>
+
+      {scheduleOpen && (
+        <section
+          aria-label="Programar envio"
+          className="space-y-3 rounded-xl border border-primary/40 bg-primary/5 p-4"
+        >
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <CalendarClock className="size-4" aria-hidden /> Programar envio
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {quickTimes().map((q) => (
+              <Button
+                key={q.label}
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void schedule(q.at)}
+              >
+                {q.label}
+                <span className="text-xs text-muted-foreground">({whenFmt.format(q.at)})</span>
+              </Button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-end gap-2">
+            <div>
+              <Label htmlFor="quando">Outro dia e hora</Label>
+              <Input
+                id="quando"
+                type="datetime-local"
+                min={toLocalInput(new Date())}
+                value={customWhen}
+                onChange={(e) => setCustomWhen(e.target.value)}
+              />
+            </div>
+            <Button
+              type="button"
+              disabled={!customWhen}
+              onClick={() => void schedule(new Date(customWhen))}
+            >
+              Programar envio
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setScheduleOpen(false)}>
+              Cancelar
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            O e-mail fica guardado neste computador e sai sozinho na hora marcada, com o MARANDU
+            MAIL aberto. Se o app estiver fechado ou o computador desligado nessa hora, ele sai
+            assim que você abrir o app. Veja e altere em <strong>Programados</strong>.
+          </p>
+        </section>
+      )}
 
       {status.kind === 'loading' && (
         <p className="text-sm text-muted-foreground">Carregando a mensagem original…</p>

@@ -58,7 +58,7 @@ function sizeLabel(n: number) {
 function MailFrame({ html }: { html: string }) {
   const ref = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(200);
-  const doc = `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1d1d1f;word-wrap:break-word}img{max-width:100%;height:auto}table{max-width:100%}pre{white-space:pre-wrap}</style></head><body>${html}</body></html>`;
+  const doc = `<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>html{overflow-x:auto}body{margin:0;padding:24px 32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1d1d1f;overflow-wrap:anywhere;word-break:normal}@media (max-width:640px){body{padding:16px}}img{max-width:100%;height:auto}table{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body>${html}</body></html>`;
   return (
     <iframe
       ref={ref}
@@ -69,7 +69,7 @@ function MailFrame({ html }: { html: string }) {
       style={{ height }}
       onLoad={() => {
         const b = ref.current?.contentDocument?.documentElement;
-        if (b) setHeight(Math.min(Math.max(b.scrollHeight + 16, 120), 20000));
+        if (b) setHeight(Math.min(Math.max(b.scrollHeight + 8, 120), 20000));
       }}
     />
   );

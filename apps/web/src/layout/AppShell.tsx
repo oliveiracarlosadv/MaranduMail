@@ -4,6 +4,7 @@ import {
   BookOpen,
   Folder,
   Info,
+  CalendarClock,
   Contact,
   LayoutDashboard,
   Menu,
@@ -47,6 +48,7 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
   const profile = useProfile();
   const unread = useUnreadInbox();
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], []);
+  const scheduledCount = useLiveQuery(() => db.scheduled.count(), [], 0);
   const customFolders = useLiveQuery(
     async () =>
       (await db.folders.where('role').equals('custom').toArray()).sort((a, b) =>
@@ -96,6 +98,14 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
           {m.role === 'inbox' && unread > 0 && <Badge>{unread}</Badge>}
         </NavLink>
       ))}
+      <NavLink to="/programados" className={navClass} onClick={onNavigate}>
+        <CalendarClock className="size-4" aria-hidden /> Programados
+        {scheduledCount > 0 && (
+          <span className="ml-auto rounded-full bg-primary/15 px-2 text-xs font-semibold text-primary">
+            {scheduledCount}
+          </span>
+        )}
+      </NavLink>
 
       <p className="mt-4 mb-1 px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         Contas

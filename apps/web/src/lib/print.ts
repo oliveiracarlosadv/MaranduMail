@@ -15,6 +15,8 @@ export interface PrintableMessage {
   attachments: string[];
   /** HTML já sanitizado (sem scripts). */
   bodyHtml: string;
+  /** Papel: A4 retrato ou paisagem (padrão: o da impressora). */
+  page?: 'livre' | 'a4-retrato' | 'a4-paisagem';
 }
 
 /** Monta a página de impressão: cabeçalho da mensagem e o corpo. */
@@ -30,7 +32,8 @@ export function printableHtml(m: PrintableMessage): string {
     ...(m.attachments.length ? ([['Anexos', m.attachments.join(', ')]] as [string, string][]) : []),
   ];
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(m.subject || '(sem assunto)')}</title><style>
-@page{margin:18mm}
+@page{${m.page === 'a4-paisagem' ? 'size:A4 landscape;' : m.page === 'a4-retrato' ? 'size:A4 portrait;' : ''}margin:18mm}
+div[data-page-break]{page-break-after:always;break-after:page}
 body{font-family:Arial,Helvetica,sans-serif;font-size:12pt;line-height:1.45;color:#000;margin:0}
 h1{font-size:16pt;margin:0 0 8pt}
 table.cab{border-collapse:collapse;margin-bottom:12pt;font-size:10.5pt}

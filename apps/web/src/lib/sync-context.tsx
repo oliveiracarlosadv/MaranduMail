@@ -15,6 +15,7 @@ import { resolveAdapter } from './adapters';
 import { db } from './db';
 import { showNotification } from './notifications';
 import { getSettings, useSettings } from './settings';
+import { sendDueScheduled } from './scheduled';
 import { syncAllAccounts } from './sync-engine';
 
 interface SyncState {
@@ -105,6 +106,26 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     schedulerRef.current?.setInterval(settings.syncIntervalMinutes);
   }, [settings.syncIntervalMinutes]);
+
+  // E-mails programados: confere a cada 30 s (e logo ao abrir) se a hora de algum chegou.
+  useEffect(() => {
+    const tick = () => {
+      void restoreSavedPasswords()
+        .then(() => sendDueScheduled())
+        .then((n) => {
+          if (n > 0) void schedulerRef.current?.trigger('manual');
+        })
+        .catch(() => undefined);
+    };
+    const first = window.setTimeout(tick, 3000);
+    const id = window.setInterval(tick, 30_000);
+    window.addEventListener('online', tick);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+      window.removeEventListener('online', tick);
+    };
+  }, []);
 
   const checkNow = useCallback(async () => {
     await schedulerRef.current?.trigger('manual');

@@ -32,6 +32,9 @@ const MessagePage = lazy(() =>
 const ContactsPage = lazy(() =>
   import('./pages/ContactsPage').then((m) => ({ default: m.ContactsPage })),
 );
+const ScheduledPage = lazy(() =>
+  import('./pages/ScheduledPage').then((m) => ({ default: m.ScheduledPage })),
+);
 const ComposePage = lazy(() =>
   import('./pages/ComposePage').then((m) => ({ default: m.ComposePage })),
 );
@@ -74,6 +77,7 @@ export function App() {
                 <Route path="mensagem/:key" element={<MessagePage />} />
                 <Route path="escrever" element={<ComposePage />} />
                 <Route path="contatos" element={<ContactsPage />} />
+                <Route path="programados" element={<ScheduledPage />} />
                 <Route path="painel" element={<DashboardPage />} />
                 <Route path="contas" element={<AccountsPage />} />
                 <Route path="configuracoes" element={<SettingsPage />} />

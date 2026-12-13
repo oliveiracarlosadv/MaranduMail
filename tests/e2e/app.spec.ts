@@ -258,3 +258,46 @@ test('Assinatura (HTML) aparece no Escrever e folha A4 com quebra de página', a
   await page.getByRole('button', { name: /Quebra de Página/ }).click();
   await expect(page.locator('.marandu-editor div[data-page-break]')).toHaveCount(1);
 });
+
+test('Programar envio: aparece em Programados e pode ser cancelado', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const req = indexedDB.open('marandu-mail');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('accounts', 'readwrite');
+          tx.objectStore('accounts').put({
+            id: 'imap:teste@exemplo.com',
+            kind: 'imap',
+            email: 'teste@exemplo.com',
+            displayName: '',
+            color: '#3b5b2e',
+            isDefault: true,
+            status: 'ok',
+            createdAt: Date.now(),
+          });
+          tx.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'Escrever' }).first().click();
+  await page.getByLabel('Para').fill('beto@exemplo.com');
+  await page.getByLabel('Assunto').fill('Relatório mensal');
+  await page.getByRole('textbox', { name: 'Mensagem' }).click();
+  await page.keyboard.type('Segue o relatório.');
+  await expect(page.getByRole('button', { name: /Imprimir/ })).toBeVisible();
+  await page.getByRole('button', { name: /Programar/ }).click();
+  await page.getByRole('button', { name: /Amanhã às 08:00/ }).click();
+  await expect(page.getByText(/Envio programado para/)).toBeVisible();
+  await expect(page).toHaveURL(/\/programados$/);
+  const lista = page.getByRole('list', { name: 'Envios programados' });
+  await expect(lista.getByText('Relatório mensal')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Programados/ })).toContainText('1');
+  page.once('dialog', (d) => void d.accept());
+  await lista.getByRole('button', { name: /Cancelar envio/ }).click();
+  await expect(page.getByText('Nenhum envio programado.')).toBeVisible();
+});
