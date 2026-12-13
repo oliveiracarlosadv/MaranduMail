@@ -37,3 +37,10 @@ test('caminho inexistente fora do app volta para o portal', async ({ page }) => 
   await expect(page).toHaveURL(PORTAL);
   await expect(page.getByRole('heading', { level: 1, name: 'MARANDU MAIL' })).toBeVisible();
 });
+
+test('botão "Instalar o web app" do portal abre a instalação no app', async ({ page }) => {
+  await page.goto(PORTAL);
+  await page.getByRole('link', { name: 'INSTALAR O WEB APP' }).first().click();
+  await expect(page.getByRole('dialog', { name: 'Instalar o MARANDU MAIL' })).toBeVisible();
+  await expect(page).toHaveURL(/\/app\/caixa\/entrada$/);
+});

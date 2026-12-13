@@ -5,6 +5,7 @@
 <br />
 
 <a href="https://oliveiracarlosadv.github.io/MaranduMail/app/"><img src="docs/images/readme/btn-acessar.svg" alt="ACESSAR O APP" height="98" /></a>
+<a href="https://oliveiracarlosadv.github.io/MaranduMail/app/caixa/entrada?instalar=1"><img src="docs/images/readme/btn-instalar.svg" alt="INSTALAR O WEB APP" height="98" /></a>
 
 <a href="https://oliveiracarlosadv.github.io/MaranduMail/"><img src="docs/images/readme/btn-portal.svg" alt="PORTAL" height="76" /></a>
 <a href="docs/MANUAL-DO-USUARIO.md"><img src="docs/images/readme/btn-manual.svg" alt="MANUAL" height="76" /></a>
@@ -197,6 +198,7 @@ Criado por **Carlos Alexandre Albuquerque Oliveira**, advogado em Belém (PA) e 
 ### Pronto para experimentar?
 
 <a href="https://oliveiracarlosadv.github.io/MaranduMail/app/"><img src="docs/images/readme/btn-acessar.svg" alt="ACESSAR O APP" height="98" /></a>
+<a href="https://oliveiracarlosadv.github.io/MaranduMail/app/caixa/entrada?instalar=1"><img src="docs/images/readme/btn-instalar.svg" alt="INSTALAR O WEB APP" height="98" /></a>
 
 <sub>Funciona no navegador do computador e do celular · gratuito · sem cadastro no MARANDU MAIL</sub>
 

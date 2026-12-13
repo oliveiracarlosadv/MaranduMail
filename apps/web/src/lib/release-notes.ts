@@ -1,0 +1,51 @@
+/**
+ * Novidades de cada versão, exibidas na tela "O MARANDU MAIL foi atualizado".
+ * Ao lançar uma versão: aumente "version" em apps/web/package.json e acrescente um item no topo.
+ * Escreva para o usuário, em frases curtas, só o que realmente mudou e funciona.
+ */
+export interface ReleaseNote {
+  version: string;
+  date: string;
+  items: string[];
+}
+
+export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: '0.2.0',
+    date: '2026-12-13',
+    items: [
+      'Novo botão "Instalar o app" no topo da tela.',
+      'O app agora se atualiza sozinho ao ser aberto e mostra esta tela com as novidades.',
+      'Novo portal do projeto, com o botão de acesso ao app.',
+    ],
+  },
+  {
+    version: '0.1.0',
+    date: '2026-12-12',
+    items: ['Primeira versão: caixa de entrada, painel, configurações, manual e uso sem internet.'],
+  },
+];
+
+function parse(v: string): number[] {
+  return v.split('.').map((n) => Number.parseInt(n, 10) || 0);
+}
+
+/** Compara versões "x.y.z": negativo se a < b, zero se iguais, positivo se a > b. */
+export function compareVersions(a: string, b: string): number {
+  const pa = parse(a);
+  const pb = parse(b);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+/** Notas das versões posteriores a `seen` até `current` (inclusive), da mais nova para a mais antiga. */
+export function notesSince(seen: string, current: string, notes = RELEASE_NOTES): ReleaseNote[] {
+  return notes.filter(
+    (n) =>
+      compareVersions(n.version, current) <= 0 &&
+      (seen === '' || compareVersions(n.version, seen) > 0),
+  );
+}

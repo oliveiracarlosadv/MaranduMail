@@ -52,6 +52,8 @@ export interface AppSettings {
   ollamaModel: string;
   /** Quando a apresentação inicial foi concluída (0 = ainda não vista). */
   onboardingCompletedAt: number;
+  /** Última versão do app cujas novidades o usuário já viu ('' = nenhuma). */
+  lastSeenVersion: string;
   updatedAt: number;
 }
 
@@ -92,6 +94,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   ollamaUrl: 'http://localhost:11434',
   ollamaModel: '',
   onboardingCompletedAt: 0,
+  lastSeenVersion: '',
   updatedAt: 0,
 };
 

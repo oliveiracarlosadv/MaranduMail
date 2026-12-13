@@ -50,7 +50,7 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
   useEffect(() => headingRef.current?.focus(), [step]);
 
   const finish = async (goTo?: string) => {
-    await updateSettings({ onboardingCompletedAt: Date.now() });
+    await updateSettings({ onboardingCompletedAt: Date.now(), lastSeenVersion: __APP_VERSION__ });
     onClose();
     if (goTo) void navigate(goTo);
   };

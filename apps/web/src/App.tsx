@@ -18,6 +18,7 @@ const AccountsPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 );
+const WhatsNew = lazy(() => import('./components/WhatsNew').then((m) => ({ default: m.WhatsNew })));
 const Onboarding = lazy(() =>
   import('./components/Onboarding').then((m) => ({ default: m.Onboarding })),
 );
@@ -42,6 +43,12 @@ export function App() {
   // Apresentação na primeira abertura (ou quando pedida em Configurações → Sobre).
   const showOnboarding =
     replay || (!dismissed && loaded !== undefined && loaded.onboardingCompletedAt === 0);
+  // Depois de uma atualização, mostra uma vez a tela de novidades.
+  const showWhatsNew =
+    !showOnboarding &&
+    loaded !== undefined &&
+    loaded.onboardingCompletedAt > 0 &&
+    loaded.lastSeenVersion !== __APP_VERSION__;
   return (
     <OnboardingContext.Provider value={() => setReplay(true)}>
       <SyncProvider>
@@ -58,6 +65,7 @@ export function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
+          {showWhatsNew && <WhatsNew lastSeenVersion={loaded.lastSeenVersion} />}
           {showOnboarding && (
             <Onboarding
               onClose={() => {

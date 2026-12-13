@@ -501,3 +501,28 @@ img {
     animation: none;
   }
 }
+
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+}
+.btn-install {
+  gap: 0.6rem;
+  font-size: clamp(1.05rem, 2.1vw, 1.25rem);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  padding: 1.1rem 2.4rem;
+  color: #1a1f17;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.6);
+  background: linear-gradient(180deg, #ffffff 0%, #dce0e3 45%, #a9b0b5 55%, #eef1f2 100%);
+  border: 2px solid rgb(255 255 255 / 0.85);
+  box-shadow:
+    0 14px 34px rgb(0 0 0 / 0.35),
+    inset 0 2px 0 rgb(255 255 255 / 0.8);
+}
+.btn-install:hover {
+  transform: translateY(-3px) scale(1.03);
+}

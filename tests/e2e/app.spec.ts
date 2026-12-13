@@ -103,3 +103,16 @@ test('funciona sem internet depois da primeira visita', async ({ page, context }
   await expect(page.getByText(/Sem conexão/).first()).toBeVisible();
   await context.setOffline(false);
 });
+
+test('botão "Instalar o app" no topo abre a janela de instalação', async ({ page }) => {
+  await page.goto('./');
+  await skipWelcome(page);
+  await page
+    .getByRole('button', { name: /Instalar/ })
+    .first()
+    .click();
+  const dialog = page.getByRole('dialog', { name: 'Instalar o MARANDU MAIL' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});

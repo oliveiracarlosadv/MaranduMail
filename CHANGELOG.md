@@ -2,7 +2,7 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [0.2.0] - 2026-12-13
 
 ### Adicionado
 
@@ -12,6 +12,10 @@ Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelo
 - README em formato de chamada para ação: banner metálico, botão grande **ACESSAR O APP** e botões Portal, Manual e Documentação (imagens em `docs/images/readme/`), selos e quadro de destaques.
 - Botões do portal mais chamativos: verde com brilho que pulsa, reflexo animado e seta (as animações respeitam a opção de reduzir movimento).
 - Testes de ponta a ponta do portal (botão de acesso, link direto para telas do app e endereços inexistentes).
+
+### Adicionado (instalação e atualização)
+- Botão **Instalar o app** no topo do app, com janela de instalação (instala na hora onde o navegador permite; nos outros, mostra o passo a passo). Botão **INSTALAR O WEB APP** no portal e no README.
+- Atualização automática: ao abrir, o app procura uma versão nova e, se houver, instala e recarrega (tela "Atualizando…"). Se a versão nova surgir com o app em uso, ela entra na próxima abertura. Depois aparece a tela **"O MARANDU MAIL foi atualizado"** com as novidades (`apps/web/src/lib/release-notes.ts`).
 
 ### Alterado
 

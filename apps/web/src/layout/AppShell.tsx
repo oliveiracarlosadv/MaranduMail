@@ -4,6 +4,7 @@ import { BookOpen, Info, LayoutDashboard, Menu, Settings, Users, X } from 'lucid
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Avatar } from '../components/Avatar';
+import { InstallButton } from '../components/InstallButton';
 import { PwaUpdatePrompt } from '../components/PwaUpdatePrompt';
 import { SyncStatusBar } from '../components/SyncStatusBar';
 import { db } from '../lib/db';
@@ -187,6 +188,7 @@ export function AppShell() {
             <span>MARANDU MAIL</span>
           </Link>
           <SyncStatusBar className="ml-auto w-full max-w-md" />
+          <InstallButton />
         </header>
         <main id="conteudo" className="flex-1 overflow-y-auto">
           <Outlet />
