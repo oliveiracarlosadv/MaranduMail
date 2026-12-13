@@ -8,6 +8,8 @@
 
 Cliente de e-mail universal, gratuito e de código aberto, que roda direto no navegador e pode ser instalado como aplicativo (PWA).
 
+### [🌐 Portal](https://oliveiracarlosadv.github.io/MaranduMail/) · [▶ ACESSAR O APP](https://oliveiracarlosadv.github.io/MaranduMail/app/)
+
 [![CI](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-374D29)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0-457029)
@@ -96,6 +98,10 @@ Detalhes e motivos em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e em [docs/de
 
 ## Instalação e execução local
 
+**Para usar, não precisa instalar nada:** abra o [app](https://oliveiracarlosadv.github.io/MaranduMail/app/) no navegador e, se quiser, instale-o como aplicativo.
+
+Para rodar a partir do código:
+
 ```bash
 git clone https://github.com/oliveiracarlosadv/MaranduMail.git
 cd MaranduMail
@@ -124,7 +130,8 @@ Sem servidor próprio; login oficial OAuth; tokens só na memória; HTML recebid
 ## Estrutura do projeto
 
 ```
-apps/web/              aplicativo (React + PWA)
+apps/web/              aplicativo (React + PWA), publicado em /MaranduMail/app/
+site/                  portal (página de apresentação), publicado em /MaranduMail/
 packages/shared/       utilitários comuns
 packages/email-core/   EMAIL PROVIDER ADAPTER, modelos e agendador de sincronização
 packages/email-html/   sanitização do HTML das mensagens

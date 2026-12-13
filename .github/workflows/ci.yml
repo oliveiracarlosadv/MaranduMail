@@ -27,10 +27,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - name: Build (GitHub Pages)
-        run: pnpm build
-        env:
-          MARANDU_BASE: /MaranduMail/
+      - name: Build do site (portal + app)
+        run: pnpm build:pages
       - name: Auditoria de dependências
         run: pnpm audit --prod --audit-level high
       - run: npx playwright install --with-deps chromium

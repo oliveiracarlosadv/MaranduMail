@@ -2,7 +2,10 @@
 
 ## Usar sem instalar nada
 
-Acesse o endereço publicado (GitHub Pages: `https://oliveiracarlosadv.github.io/MaranduMail/`, depois que o Pages estiver ativado; ver [DEPLOYMENT.md](DEPLOYMENT.md)).
+- Portal: `https://oliveiracarlosadv.github.io/MaranduMail/` (botão **ACESSAR O APP**).
+- App direto: `https://oliveiracarlosadv.github.io/MaranduMail/app/`.
+
+Os endereços funcionam depois que o GitHub Pages estiver ativado (ver [DEPLOYMENT.md](DEPLOYMENT.md)).
 
 ## Instalar como aplicativo (PWA)
 

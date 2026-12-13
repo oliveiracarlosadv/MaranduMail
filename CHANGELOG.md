@@ -4,6 +4,17 @@ Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelo
 
 ## [Não lançado]
 
+### Adicionado
+
+- Portal do projeto no GitHub Pages (`site/`): apresentação, recursos, como funciona, privacidade, instalação, documentação, criador e botão **ACESSAR O APP**.
+- Script `pnpm build:pages`, que monta o site com o portal na raiz e o app em `/app/`; servidor de teste que imita o GitHub Pages.
+- Link para o portal em Configurações → Sobre.
+- Testes de ponta a ponta do portal (botão de acesso, link direto para telas do app e endereços inexistentes).
+
+### Alterado
+
+- O app passou a ser publicado em `https://oliveiracarlosadv.github.io/MaranduMail/app/`; endereços fora de `/app/` voltam para o portal.
+
 ## [0.1.0] — 2026-12-13
 
 Etapa 1 — Fundação.

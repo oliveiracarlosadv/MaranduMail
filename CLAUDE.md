@@ -2,13 +2,16 @@
 
 ## O projeto
 
+Portal (`site/`, HTML/CSS estático) em `/MaranduMail/` e app em `/MaranduMail/app/`.
+
 MARANDU MAIL: cliente de e-mail **web app sem servidor** (site estático no GitHub Pages; dados no IndexedDB do navegador). Provedores: Gmail (API) e Outlook/Microsoft 365 (Graph) com OAuth no navegador. Não há backend, banco de servidor nem IMAP/SMTP (o navegador não abre essas conexões). Textos e documentação em português do Brasil.
 
 ## Comandos
 
 - `pnpm dev` — app em desenvolvimento
 - `pnpm check` — lint + tipagem + testes unitários + build (rode antes de concluir qualquer tarefa)
-- `pnpm test:e2e` — Playwright (build de produção com base `/MaranduMail/`)
+- `pnpm build:pages` — monta `_site/` (portal `site/` na raiz + app em `/app/`), como no GitHub Pages
+- `pnpm test:e2e` — Playwright no `_site/` (rode `pnpm build:pages` antes)
 - `node scripts/generate-icons.mjs` — regenera os PNG dos ícones a partir dos SVG
 
 ## Regras

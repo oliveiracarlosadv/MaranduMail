@@ -1,6 +1,6 @@
 # PWA e uso offline
 
-- **Manifesto:** nome, ícones (192, 512, maskable, SVG), cores, `display: standalone`, escopo igual ao caminho base.
+- **Manifesto:** nome, ícones (192, 512, maskable, SVG), cores, `display: standalone`, escopo igual ao caminho base do app (`/MaranduMail/app/` no GitHub Pages; o portal fica fora do escopo).
 - **Service Worker** (Workbox via vite-plugin-pwa, modo `generateSW`): pré-carrega HTML, JS, CSS e ícones; rotas do app caem em `index.html` (abre offline em qualquer tela).
 - **Atualizações:** quando há versão nova, aparece “Há uma nova versão do MARANDU MAIL” com o botão **Atualizar**. Na primeira instalação aparece “Pronto! O app agora abre mesmo sem internet” (some sozinho).
 - **Dados:** respostas das APIs de e-mail **não** vão para o cache do Service Worker; os dados ficam no IndexedDB, sob controle do app.

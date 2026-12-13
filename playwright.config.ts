@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
-const BASE = '/MaranduMail/';
+const SITE = '/MaranduMail/';
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -10,7 +10,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}${BASE}`,
+    baseURL: `http://localhost:${PORT}${SITE}app/`,
     locale: 'pt-BR',
     trace: 'retain-on-failure',
   },
@@ -19,10 +19,10 @@ export default defineConfig({
     { name: 'celular', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    // Testa o build de produção, como será publicado no GitHub Pages.
-    command: `pnpm --filter @marandu/web exec vite preview --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}${BASE}`,
+    // Serve o site montado (pnpm build:pages) exatamente como no GitHub Pages: portal na raiz e app em /app/.
+    command: 'node scripts/serve-pages.mjs',
+    url: `http://localhost:${PORT}${SITE}`,
     reuseExistingServer: !process.env.CI,
-    env: { MARANDU_BASE: BASE },
+    env: { PORT: String(PORT) },
   },
 });

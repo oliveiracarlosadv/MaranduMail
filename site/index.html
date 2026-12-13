@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="MARANDU MAIL — cliente de e-mail gratuito e de código aberto que roda no navegador. Seu e-mail. Suas contas. Uma única experiência."
+    />
+    <meta name="theme-color" content="#1a1f17" />
+    <meta property="og:title" content="MARANDU MAIL" />
+    <meta property="og:description" content="Seu e-mail. Suas contas. Uma única experiência." />
+    <meta property="og:image" content="img/icone-512.png" />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>MARANDU MAIL — Seu e-mail. Suas contas. Uma única experiência.</title>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="topbar">
+      <a class="brand" href="./">
+        <img src="img/icone-192.png" alt="" width="32" height="32" />
+        <span>MARANDU MAIL</span>
+      </a>
+      <nav aria-label="Seções do portal">
+        <a href="#recursos">Recursos</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#privacidade">Privacidade</a>
+        <a href="#instalar">Instalar</a>
+        <a href="#documentacao">Documentação</a>
+        <a href="#criador">Criador</a>
+      </nav>
+      <a class="btn btn-small" href="app/">Acessar o app</a>
+    </header>
+
+    <main id="conteudo">
+      <section class="hero">
+        <div class="hero-inner">
+          <img
+            class="hero-icon"
+            src="img/icone-512.png"
+            alt="Ícone do MARANDU MAIL"
+            width="144"
+            height="144"
+          />
+          <p class="eyebrow">Gratuito · código aberto · sem servidor</p>
+          <h1>MARANDU MAIL</h1>
+          <p class="slogan">Seu e-mail. Suas contas. Uma única experiência.</p>
+          <p class="lead">
+            Cliente de e-mail que reúne suas contas numa só caixa de entrada e roda direto no
+            navegador. Seus dados ficam no seu aparelho, sem propaganda e sem assinatura.
+          </p>
+          <a class="btn btn-hero" href="app/">ACESSAR O APP</a>
+          <p class="hero-links">
+            <a href="https://github.com/oliveiracarlosadv/MaranduMail">Código-fonte no GitHub</a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/docs/MANUAL-DO-USUARIO.md"
+              >Manual</a
+            >
+          </p>
+          <p class="notice">
+            <strong>Versão 0.1.0 (prévia).</strong> A estrutura do app já funciona: painel,
+            configurações, manual, instalação e uso sem internet. A conexão de contas Gmail e
+            Outlook chega na próxima versão.
+          </p>
+        </div>
+      </section>
+
+      <section class="shot" aria-label="Captura de tela">
+        <img
+          src="img/painel.png"
+          alt="Painel do MARANDU MAIL com sincronização, indicadores e atalhos"
+          width="1360"
+          height="860"
+        />
+      </section>
+
+      <section id="recursos" class="section">
+        <h2>Recursos</h2>
+        <p class="section-lead">O que já está pronto e o que vem nas próximas versões.</p>
+        <div class="grid">
+          <article class="card">
+            <span class="tag ok">Disponível</span>
+            <h3>Caixa de entrada unificada</h3>
+            <p>
+              Todas as contas juntas, com uma cor para cada conta, e as pastas Favoritos, Enviados,
+              Rascunhos, Arquivados, Spam e Lixeira.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tag ok">Disponível</span>
+            <h3>Sincronização a cada 3 minutos</h3>
+            <p>
+              Barra de contagem até a próxima verificação e botão “Sincronizar agora”. Intervalo
+              ajustável de 1 a 60 minutos.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tag ok">Disponível</span>
+            <h3>Painel</h3>
+            <p>
+              Resumo com cartões clicáveis: não lidas, favoritos, rascunhos, spam, contas e atalhos.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tag ok">Disponível</span>
+            <h3>IA gratuita e local</h3>
+            <p>
+              Revisão de texto com a IA embutida do Chrome ou com o Ollama no seu computador. Nada
+              vai para a internet.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tag ok">Disponível</span>
+            <h3>Perfil, temas e backup</h3>
+            <p>
+              Foto ou ícone, tema claro ou escuro, backup em arquivo e escolha da pasta onde salvar.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tag ok">Disponível</span>
+            <h3>Instalável e offline</h3>
+            <p>Instale como aplicativo no computador ou no celular e abra mesmo sem internet.</p>
+          </article>
+          <article class="card">
+            <span class="tag soon">Em breve</span>
+            <h3>Gmail e Outlook</h3>
+            <p>Conexão pelas APIs oficiais, com login na página do Google ou da Microsoft.</p>
+          </article>
+          <article class="card">
+            <span class="tag soon">Em breve</span>
+            <h3>Leitura, respostas e pesquisa</h3>
+            <p>
+              Ler com segurança, responder, encaminhar, arquivar, excluir e pesquisar por remetente,
+              assunto e período.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tag soon">Em breve</span>
+            <h3>Editor estilo Word</h3>
+            <p>
+              Formatação completa, tabelas, imagens, modelos e assinaturas responsivas que se
+              adaptam à tela de quem lê.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="como-funciona" class="section alt">
+        <h2>Como funciona</h2>
+        <ol class="steps">
+          <li>
+            <strong>Abra no navegador.</strong> Não precisa criar conta no MARANDU MAIL nem instalar
+            nada.
+          </li>
+          <li>
+            <strong>Conecte suas contas</strong> (próxima versão). O login é feito na página oficial
+            do Google ou da Microsoft.
+          </li>
+          <li>
+            <strong>Use todas juntas.</strong> O app verifica e-mails novos a cada 3 minutos
+            enquanto estiver aberto.
+          </li>
+        </ol>
+      </section>
+
+      <section id="privacidade" class="section">
+        <h2>Privacidade em primeiro lugar</h2>
+        <ul class="checks">
+          <li>Não existe servidor do MARANDU MAIL: tudo fica no seu navegador.</li>
+          <li>O app nunca vê sua senha; o acesso usa o login oficial dos provedores.</li>
+          <li>Imagens rastreadoras dos e-mails são bloqueadas por padrão.</li>
+          <li>Scripts dentro das mensagens são removidos.</li>
+          <li>A IA roda no seu computador.</li>
+          <li>O código é aberto, e qualquer pessoa pode conferir.</li>
+        </ul>
+      </section>
+
+      <section id="instalar" class="section alt">
+        <h2>Instale como aplicativo</h2>
+        <p class="section-lead">
+          Abra o app e siga o passo a passo do seu navegador. Também há um botão em Configurações →
+          Instalar o app.
+        </p>
+        <div class="grid grid-small">
+          <article class="card">
+            <h3>Chrome ou Edge</h3>
+            <p>Ícone de instalar na barra de endereço, ou menu ⋮ → Instalar MARANDU MAIL.</p>
+          </article>
+          <article class="card">
+            <h3>Android</h3>
+            <p>Chrome → menu ⋮ → Instalar app.</p>
+          </article>
+          <article class="card">
+            <h3>iPhone e iPad</h3>
+            <p>Safari → Compartilhar → Adicionar à Tela de Início.</p>
+          </article>
+          <article class="card">
+            <h3>Mac (Safari)</h3>
+            <p>Arquivo → Adicionar ao Dock.</p>
+          </article>
+        </div>
+        <p class="center"><a class="btn" href="app/">Acessar o app</a></p>
+      </section>
+
+      <section id="documentacao" class="section">
+        <h2>Documentação e código aberto</h2>
+        <div class="grid grid-small">
+          <a
+            class="card link"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/docs/MANUAL-DO-USUARIO.md"
+            ><h3>Manual do usuário</h3>
+            <p>Como usar cada recurso.</p></a
+          >
+          <a
+            class="card link"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/tree/main/docs"
+            ><h3>Documentação técnica</h3>
+            <p>Arquitetura, segurança, PWA e provedores.</p></a
+          >
+          <a
+            class="card link"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/docs/ROADMAP.md"
+            ><h3>Roteiro</h3>
+            <p>As oito etapas do projeto.</p></a
+          >
+          <a
+            class="card link"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/CONTRIBUTING.md"
+            ><h3>Como contribuir</h3>
+            <p>Ambiente, regras e pull requests.</p></a
+          >
+          <a
+            class="card link"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/SECURITY.md"
+            ><h3>Segurança</h3>
+            <p>Como relatar vulnerabilidades com sigilo.</p></a
+          >
+          <a
+            class="card link"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/LICENSE"
+            ><h3>Licença MIT</h3>
+            <p>Livre para usar, estudar e modificar.</p></a
+          >
+        </div>
+      </section>
+
+      <section id="criador" class="section alt">
+        <h2>Quem criou</h2>
+        <div class="creator">
+          <p>
+            O MARANDU MAIL foi criado por <strong>Carlos Alexandre Albuquerque Oliveira</strong>,
+            advogado autônomo em Belém (PA), com atuação cível e trabalhista e especializações em
+            Direito Penal, Criminologia e Direito do Trabalho. Antes da advocacia foi servidor da
+            Polícia Civil, onde trabalhou com gestão de unidades e cadeia de custódia de provas.
+          </p>
+          <p>
+            É fundador da <strong>Lex Tecnologias</strong>, que cria ferramentas gratuitas e abertas
+            para advogados autônomos e pequenos escritórios.
+            <em>Tecnologia de advogado para advogado.</em>
+          </p>
+          <p class="creator-links">
+            <a href="https://lattes.cnpq.br/4151018791454248">Currículo Lattes</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://orcid.org/0000-0003-0680-4424">ORCID</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/oliveiracarlosadv">GitHub</a>
+          </p>
+          <p class="muted">“Marandu”, em tupi, quer dizer notícia, mensagem.</p>
+        </div>
+      </section>
+
+      <section class="cta">
+        <h2>Pronto para experimentar?</h2>
+        <a class="btn btn-hero" href="app/">ACESSAR O APP</a>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>MARANDU MAIL · software livre sob licença MIT · © 2026 Lex Tecnologias</p>
+    </footer>
+  </body>
+</html>

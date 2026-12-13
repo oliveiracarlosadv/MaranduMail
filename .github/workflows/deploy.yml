@@ -26,13 +26,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
-      - run: pnpm build
-        env:
-          MARANDU_BASE: /MaranduMail/
+      - name: Build do site (portal + app)
+        run: pnpm build:pages
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: apps/web/dist
+          path: _site
 
   deploy:
     needs: build

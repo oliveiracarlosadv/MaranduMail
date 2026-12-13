@@ -2,17 +2,18 @@
 
 ## Comandos
 
-| Comando                           | O que faz                                                                                                                                  |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm dev`                        | App em desenvolvimento (http://localhost:5173)                                                                                             |
-| `pnpm build`                      | Build de produção em `apps/web/dist`                                                                                                       |
-| `pnpm lint`                       | ESLint                                                                                                                                     |
-| `pnpm typecheck`                  | TypeScript em todos os pacotes                                                                                                             |
-| `pnpm test`                       | Vitest (pacotes + app)                                                                                                                     |
-| `pnpm test:e2e`                   | Playwright no build de produção (computador e celular). Antes: `npx playwright install chromium` e `MARANDU_BASE=/MaranduMail/ pnpm build` |
-| `pnpm check`                      | lint + tipagem + testes + build                                                                                                            |
-| `pnpm format`                     | Prettier                                                                                                                                   |
-| `node scripts/generate-icons.mjs` | Gera os PNG dos ícones a partir dos SVG                                                                                                    |
+| Comando                           | O que faz                                                                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`                        | App em desenvolvimento (http://localhost:5173)                                                                                 |
+| `pnpm build`                      | Build de produção em `apps/web/dist`                                                                                           |
+| `pnpm lint`                       | ESLint                                                                                                                         |
+| `pnpm typecheck`                  | TypeScript em todos os pacotes                                                                                                 |
+| `pnpm test`                       | Vitest (pacotes + app)                                                                                                         |
+| `pnpm build:pages`                | Monta o site do GitHub Pages em `_site/` (portal + app em `/app/`)                                                             |
+| `pnpm test:e2e`                   | Playwright no site montado (portal e app, computador e celular). Antes: `npx playwright install chromium` e `pnpm build:pages` |
+| `pnpm check`                      | lint + tipagem + testes + build                                                                                                |
+| `pnpm format`                     | Prettier                                                                                                                       |
+| `node scripts/generate-icons.mjs` | Gera os PNG dos ícones a partir dos SVG                                                                                        |
 
 ## Testes
 
