@@ -19,6 +19,8 @@ export interface AccountRecord {
   servers?: MailServers;
   /** Cursor opaco de sincronização incremental do provedor. */
   syncCursor?: string | null;
+  /** Assinatura desta conta: id, '' = nenhuma, ausente = a assinatura padrão. */
+  signatureId?: string;
   createdAt: number;
 }
 
@@ -49,6 +51,35 @@ export interface MessageRecord extends MessageSummary {
   key: string; // `${accountId}:${id}`
   /** Papéis padronizados das pastas em que a mensagem está (para a caixa unificada). */
   roles: FolderRole[];
+}
+
+/** Assinatura de e-mail. */
+export interface SignatureRecord {
+  id: string;
+  name: string;
+  /** Como foi criada: editor (texto formatado e imagens), HTML colado ou texto simples. */
+  kind: 'editor' | 'html' | 'texto';
+  /** O que o usuário escreveu (HTML do editor, HTML colado ou texto). */
+  content: string;
+  /** Usada quando a conta não tem uma assinatura própria escolhida. */
+  isDefault: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Contato salvo neste computador. */
+export interface ContactRecord {
+  /** E-mail em minúsculas (um contato por endereço). */
+  id: string;
+  email: string;
+  name: string;
+  phone?: string;
+  company?: string;
+  notes?: string;
+  favorite?: boolean;
+  source: 'manual' | 'mensagens' | 'vcard';
+  createdAt: number;
+  updatedAt: number;
 }
 
 export type ThemePreference = 'system' | 'light' | 'dark';
@@ -140,6 +171,8 @@ export class MaranduDB extends Dexie {
   messages!: EntityTable<MessageRecord, 'key'>;
   profile!: EntityTable<ProfileRecord, 'id'>;
   folderHandles!: EntityTable<FolderHandleRecord, 'id'>;
+  contacts!: EntityTable<ContactRecord, 'id'>;
+  signatures!: EntityTable<SignatureRecord, 'id'>;
 
   constructor(name = 'marandu-mail') {
     super(name);
@@ -151,6 +184,7 @@ export class MaranduDB extends Dexie {
       profile: 'id',
       folderHandles: 'id',
     });
+    this.version(2).stores({ contacts: 'id, name, updatedAt', signatures: 'id, name' });
   }
 }
 

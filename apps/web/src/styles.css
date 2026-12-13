@@ -175,3 +175,72 @@ body {
   height: 0;
   pointer-events: none;
 }
+.marandu-editor ol ol {
+  list-style-type: lower-alpha;
+}
+.marandu-editor ol ol ol {
+  list-style-type: lower-roman;
+}
+.marandu-editor ul ul ul {
+  list-style-type: square;
+}
+.show-marks .marandu-editor p::after,
+.show-marks .marandu-editor h1::after,
+.show-marks .marandu-editor h2::after,
+.show-marks .marandu-editor h3::after {
+  content: '¶';
+  color: var(--muted-foreground);
+  margin-left: 2px;
+}
+.painter-on .marandu-editor {
+  cursor: copy;
+}
+.marandu-editor div[data-page-break] {
+  position: relative;
+  margin: 18px 0;
+  border-top: 2px dashed var(--muted-foreground);
+  opacity: 0.6;
+}
+.marandu-editor div[data-page-break]::after {
+  content: 'Quebra de página';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--background);
+  padding: 0 8px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.marandu-editor div[data-page-break].ProseMirror-selectednode {
+  border-top-color: var(--primary);
+  opacity: 1;
+}
+/* Folha A4 (retrato 210×297 mm; paisagem 297×210 mm), com a marca do fim de cada folha. */
+.folha-a4 {
+  --folha-l: 210mm;
+  --folha-a: 297mm;
+  width: var(--folha-l);
+  margin: 0 auto;
+  background-color: #ffffff;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--folha-a) - 2px),
+    #c8c8c8 calc(var(--folha-a) - 2px),
+    #c8c8c8 var(--folha-a)
+  );
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+  color: #000000;
+}
+.folha-a4.paisagem {
+  --folha-l: 297mm;
+  --folha-a: 210mm;
+}
+.folha-a4 .marandu-editor {
+  min-height: var(--folha-a);
+  padding: 20mm !important;
+}
+.folha-a4 .marandu-editor div[data-page-break]::after {
+  background: #ffffff;
+}

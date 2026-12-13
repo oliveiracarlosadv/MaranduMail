@@ -1,3 +1,4 @@
+import { saveContact, type ContactInput } from './contacts';
 import { z } from 'zod';
 import { DEFAULT_PROFILE, DEFAULT_SETTINGS, db, type MaranduDB } from './db';
 import { getProfile } from './profile';
@@ -68,6 +69,19 @@ export const backupSchema = z.object({
   settings: settingsSchema.partial(),
   profile: profileSchema.partial(),
   accounts: z.array(accountSchema).max(50),
+  contacts: z
+    .array(
+      z.object({
+        email: z.string().max(320),
+        name: z.string().max(120).optional(),
+        phone: z.string().max(40).optional(),
+        company: z.string().max(120).optional(),
+        notes: z.string().max(2000).optional(),
+        favorite: z.boolean().optional(),
+      }),
+    )
+    .max(50000)
+    .optional(),
 });
 
 export type BackupFile = z.infer<typeof backupSchema>;
@@ -145,6 +159,16 @@ export async function createBackup(
       color,
       isDefault,
     })),
+    contacts: (await database.contacts.toArray()).map(
+      ({ email, name, phone, company, notes, favorite }) => ({
+        email,
+        name,
+        ...(phone ? { phone } : {}),
+        ...(company ? { company } : {}),
+        ...(notes ? { notes } : {}),
+        ...(favorite ? { favorite } : {}),
+      }),
+    ),
   };
 }
 
@@ -212,5 +236,12 @@ export async function restoreBackup(json: string, database: MaranduDB = db): Pro
       }
     },
   );
+  for (const c of b.contacts ?? []) {
+    try {
+      await saveContact(defined(c) as ContactInput, 'manual', database);
+    } catch {
+      // contato com e-mail inválido no arquivo: ignorado
+    }
+  }
   return b;
 }

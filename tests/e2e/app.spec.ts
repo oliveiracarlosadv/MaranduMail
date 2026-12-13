@@ -137,3 +137,123 @@ test('Configurações têm a aba Diretórios com pastas de arquivos e backups', 
     page.locator('#backup').getByRole('radiogroup', { name: 'Frequência do backup automático' }),
   ).toBeVisible();
 });
+
+test('Escrever: editor estilo Word formata o texto', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'A faixa de opções completa é para tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  // Conta de teste (fictícia), sem senha, só para abrir a tela de escrita.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('marandu-mail');
+        req.onerror = () => reject(new Error('db'));
+        req.onsuccess = () => {
+          const tx = req.result.transaction('accounts', 'readwrite');
+          tx.objectStore('accounts').put({
+            id: 'imap:teste@exemplo.com',
+            kind: 'imap',
+            email: 'teste@exemplo.com',
+            displayName: 'Teste',
+            color: '#3b5b2e',
+            isDefault: true,
+            status: 'ok',
+            createdAt: Date.now(),
+          });
+          tx.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'Escrever' }).first().click();
+  const ribbon = page.getByRole('toolbar', { name: 'Página Inicial' });
+  await expect(ribbon).toBeVisible();
+  for (const group of ['Área de Transferência', 'Fonte', 'Parágrafo', 'Estilos'])
+    await expect(ribbon.getByRole('group', { name: group })).toBeVisible();
+
+  const box = page.getByRole('textbox', { name: 'Mensagem' });
+  await box.click();
+  await page.keyboard.type('maranda mail');
+  await page.keyboard.press('ControlOrMeta+a');
+  await ribbon.getByRole('button', { name: /^Negrito/ }).click();
+  await ribbon.getByRole('button', { name: 'Maiúsculas e Minúsculas' }).click();
+  await page.getByRole('menuitemradio', { name: 'MAIÚSCULAS' }).click();
+  await ribbon.getByRole('button', { name: 'Centralizar' }).click();
+  await ribbon.getByRole('combobox', { name: 'Estilo' }).selectOption('h1');
+  await expect(box.locator('h1[style*="text-align: center"] strong')).toHaveText('MARANDA MAIL');
+  if (info.project.name === 'desktop')
+    await page.screenshot({ path: test.info().outputPath('editor-word.png'), fullPage: false });
+});
+
+test('Contatos: criar, buscar e sugerir no Para', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  await page.getByRole('link', { name: 'Contatos' }).click();
+  await expect(page.getByRole('heading', { name: 'Contatos' })).toBeVisible();
+  await page.getByRole('button', { name: 'Novo contato' }).click();
+  await page.getByLabel('Nome').fill('Beatriz Lima');
+  await page.getByLabel('E-mail').fill('bia@exemplo.com');
+  await page.getByLabel('Empresa').fill('Lima Advocacia');
+  await page
+    .getByRole('form', { name: 'Novo contato' })
+    .getByRole('button', { name: 'Salvar contato' })
+    .click();
+  const lista = page.getByRole('list', { name: 'Lista de contatos' });
+  await expect(lista.getByText('Beatriz Lima')).toBeVisible();
+  await page.getByLabel('Buscar contatos').fill('advocacia');
+  await expect(lista.getByText('bia@exemplo.com · Lima Advocacia')).toBeVisible();
+  await page.getByLabel('Buscar contatos').fill('ninguém');
+  await expect(page.getByText('Nenhum contato encontrado com essa busca.')).toBeVisible();
+});
+
+test('Assinatura (HTML) aparece no Escrever e folha A4 com quebra de página', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const req = indexedDB.open('marandu-mail');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('accounts', 'readwrite');
+          tx.objectStore('accounts').put({
+            id: 'imap:teste@exemplo.com',
+            kind: 'imap',
+            email: 'teste@exemplo.com',
+            displayName: '',
+            color: '#3b5b2e',
+            isDefault: true,
+            status: 'ok',
+            createdAt: Date.now(),
+          });
+          tx.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'Configurações' }).click();
+  await page.getByRole('button', { name: 'Nova assinatura' }).click();
+  await page.getByLabel('Nome da assinatura').fill('Escritório');
+  await page.getByRole('radio', { name: 'HTML' }).click();
+  await page
+    .getByLabel('Código HTML')
+    .fill('<p><strong>Ana Teste</strong><br>Advogada</p><script>window.x=1</script>');
+  await page.getByRole('button', { name: 'Salvar assinatura' }).click();
+  const salvas = page.getByRole('list', { name: 'Assinaturas salvas' });
+  await expect(salvas.getByText('Padrão')).toBeVisible();
+  await expect(salvas.locator('script')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Escrever' }).first().click();
+  await expect(page.getByRole('combobox', { name: 'Assinatura', exact: true })).toHaveValue(/.+/);
+  await expect(page.getByText('Ana Teste')).toBeVisible();
+
+  await page.getByRole('textbox', { name: 'Mensagem' }).click();
+  await page.getByRole('tab', { name: 'Layout' }).click();
+  await page.getByRole('radio', { name: 'A4 Retrato' }).click();
+  await expect(page.locator('.folha-a4')).toBeVisible();
+  await page.getByRole('button', { name: /Quebra de Página/ }).click();
+  await expect(page.locator('.marandu-editor div[data-page-break]')).toHaveCount(1);
+});

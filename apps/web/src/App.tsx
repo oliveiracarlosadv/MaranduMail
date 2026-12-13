@@ -29,6 +29,9 @@ const ManualPage = lazy(() =>
 const MessagePage = lazy(() =>
   import('./pages/MessagePage').then((m) => ({ default: m.MessagePage })),
 );
+const ContactsPage = lazy(() =>
+  import('./pages/ContactsPage').then((m) => ({ default: m.ContactsPage })),
+);
 const ComposePage = lazy(() =>
   import('./pages/ComposePage').then((m) => ({ default: m.ComposePage })),
 );
@@ -70,6 +73,7 @@ export function App() {
                 <Route path="pasta/:conta/:pastaId" element={<MailboxPage />} />
                 <Route path="mensagem/:key" element={<MessagePage />} />
                 <Route path="escrever" element={<ComposePage />} />
+                <Route path="contatos" element={<ContactsPage />} />
                 <Route path="painel" element={<DashboardPage />} />
                 <Route path="contas" element={<AccountsPage />} />
                 <Route path="configuracoes" element={<SettingsPage />} />

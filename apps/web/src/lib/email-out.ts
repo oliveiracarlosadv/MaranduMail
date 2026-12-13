@@ -9,7 +9,10 @@ const FONT = 'font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:
  * Converte o HTML do editor em HTML para e-mail: estilos no próprio elemento (os programas de
  * e-mail ignoram folhas de estilo), tabelas com borda e imagens coladas viram anexos embutidos (cid).
  */
-export function toEmailHtml(editorHtml: string): { html: string; inlineImages: InlineImage[] } {
+export function toEmailHtml(
+  editorHtml: string,
+  page: 'livre' | 'a4-retrato' | 'a4-paisagem' = 'livre',
+): { html: string; inlineImages: InlineImage[] } {
   const doc = new DOMParser().parseFromString(`<body>${editorHtml}</body>`, 'text/html');
   const add = (el: Element, css: string) => {
     const old = el.getAttribute('style')?.trim();
@@ -21,6 +24,21 @@ export function toEmailHtml(editorHtml: string): { html: string; inlineImages: I
     if (!p.textContent?.trim() && !p.querySelector('img,br'))
       p.appendChild(doc.createElement('br'));
   });
+  doc.querySelectorAll('ul,ol').forEach((l) => {
+    add(l, 'margin:0 0 0.6em 0;padding-left:1.6em');
+    if (!(l as HTMLElement).style.listStyleType) {
+      const depth = (n: Element | null): number =>
+        n ? (n.matches('ol') ? 1 : 0) + depth(n.parentElement?.closest('ol') ?? null) : 0;
+      if (l.matches('ol')) {
+        const d = depth(l);
+        if (d === 2) add(l, 'list-style-type:lower-alpha');
+        if (d >= 3) add(l, 'list-style-type:lower-roman');
+      }
+    }
+  });
+  doc.querySelectorAll('div[data-page-break]').forEach((d) =>
+    d.setAttribute('style', 'page-break-after:always;break-after:page'),
+  );
   doc.querySelectorAll('table').forEach((t) => {
     add(t, 'border-collapse:collapse;margin:0.4em 0');
     t.setAttribute('cellpadding', '6');
@@ -64,7 +82,15 @@ export function toEmailHtml(editorHtml: string): { html: string; inlineImages: I
     img.setAttribute('src', `cid:${contentId}`);
   });
 
-  return { html: `<div style="${FONT}">${doc.body.innerHTML}</div>`, inlineImages };
+  if (page === 'livre')
+    return { html: `<div style="${FONT}">${doc.body.innerHTML}</div>`, inlineImages };
+  // Folha A4: largura da folha na tela e, ao imprimir, papel A4 na orientação escolhida.
+  const landscape = page === 'a4-paisagem';
+  const style = `<style>@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:20mm}</style>`;
+  return {
+    html: `${style}<div style="${FONT};max-width:${landscape ? '297mm' : '210mm'};margin:0 auto">${doc.body.innerHTML}</div>`,
+    inlineImages,
+  };
 }
 
 /** Texto puro equivalente (para quem não lê HTML). */

@@ -15,6 +15,7 @@ import { MAX_SYNC_INTERVAL_MINUTES, MIN_SYNC_INTERVAL_MINUTES } from '@marandu/s
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AVATAR_COLORS, AVATAR_ICONS, Avatar } from '../components/Avatar';
+import { SignatureSettings } from '../components/SignatureSettings';
 import {
   browserAiAvailability,
   browserAiReview,
@@ -53,6 +54,7 @@ import { THEME_STORAGE_KEY } from '../lib/theme';
 
 const SECTIONS = [
   ['perfil', 'Perfil'],
+  ['assinaturas', 'Assinaturas'],
   ['aparencia', 'Aparência'],
   ['sincronizacao', 'Sincronização'],
   ['notificacoes', 'Notificações'],
@@ -913,6 +915,13 @@ export function SettingsPage() {
         ))}
       </nav>
       <ProfileSection />
+      <Section
+        id="assinaturas"
+        title="Assinaturas de e-mail"
+        description="Crie, edite e guarde assinaturas com texto, imagem ou HTML. A assinatura padrão entra no fim de cada e-mail novo, e você pode escolher outra para cada conta."
+      >
+        <SignatureSettings />
+      </Section>
       <AppearanceSection />
       <SyncSection />
       <NotificationsSection />

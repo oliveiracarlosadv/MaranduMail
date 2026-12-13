@@ -8,7 +8,12 @@ import { resolveAdapter } from '../lib/adapters';
 import { db } from '../lib/db';
 import { useSync } from '../lib/sync-context';
 import { formatAddress, parseRecipientsInput } from '../providers/addresses';
+import { RecipientInput } from '../components/RecipientInput';
 import { RichEditor } from '../components/RichEditor';
+import type { PageLayout } from '../components/editor-format';
+import { SignaturePreview } from '../components/SignatureSettings';
+import { saveContact } from '../lib/contacts';
+import { signatureFor, signatureHtml, withSignature } from '../lib/signatures';
 import { htmlToPlainText, textToEditorHtml, toEmailHtml } from '../lib/email-out';
 import { buildMime, type OutgoingAttachment } from '../providers/mime';
 
@@ -76,6 +81,10 @@ export function ComposePage() {
     body: '',
   });
   const [showCc, setShowCc] = useState(false);
+  const signatures = useLiveQuery(() => db.signatures.toArray(), [], []);
+  // undefined = a assinatura da conta (ou a padrão); '' = sem assinatura; id = a escolhida.
+  const [page, setPage] = useState<PageLayout>('livre');
+  const [sigChoice, setSigChoice] = useState<string | undefined>(undefined);
   // Conteúdo inicial do editor (vazio ou a mensagem citada, ao responder/encaminhar).
   const [seed, setSeed] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -92,6 +101,10 @@ export function ComposePage() {
     draft.accountId || accounts.find((a) => a.isDefault)?.id || accounts[0]?.id || '';
   const account = accounts.find((a) => a.id === accountId);
   const connected = !!account && !!resolveAdapter(account);
+  const signature =
+    sigChoice === undefined
+      ? signatureFor(account, signatures)
+      : (signatures.find((s) => s.id === sigChoice) ?? null);
 
   // Resposta/encaminhamento: carrega a mensagem original.
   useEffect(() => {
@@ -179,7 +192,8 @@ export function ComposePage() {
           data: new Uint8Array(await f.arrayBuffer()),
         })),
       );
-      const email = toEmailHtml(draft.body);
+      const fullBody = withSignature(draft.body, signature ? signatureHtml(signature) : '');
+      const email = toEmailHtml(fullBody, page);
       const mime = buildMime({
         from:
           account.displayName && account.displayName !== account.email
@@ -189,7 +203,7 @@ export function ComposePage() {
         cc: cc.ok,
         bcc: bcc.ok,
         subject: draft.subject,
-        text: htmlToPlainText(draft.body),
+        text: htmlToPlainText(fullBody),
         html: email.html,
         inlineImages: email.inlineImages,
         ...(draft.inReplyTo ? { inReplyTo: draft.inReplyTo } : {}),
@@ -202,6 +216,11 @@ export function ComposePage() {
         recipients: [...to.ok, ...cc.ok, ...bcc.ok].map((a) => a.address),
         ...(draft.threadId ? { threadId: draft.threadId } : {}),
       });
+      // Quem recebeu vira contato salvo (sem apagar o que você já editou).
+      for (const r of [...to.ok, ...cc.ok, ...bcc.ok])
+        await saveContact({ email: r.address, ...(r.name ? { name: r.name } : {}) }).catch(
+          () => {},
+        );
       setStatus({ kind: 'sent', text: 'Mensagem enviada.' });
       void checkNow();
       window.setTimeout(() => navigate('/caixa/entrada'), 1200);
@@ -230,7 +249,7 @@ export function ComposePage() {
   const busy = status.kind === 'sending' || status.kind === 'loading' || status.kind === 'sent';
   return (
     <form
-      className="mx-auto max-w-4xl space-y-3 p-4 sm:p-6"
+      className="mx-auto max-w-6xl space-y-3 p-4 sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         void send();
@@ -291,14 +310,11 @@ export function ComposePage() {
         <div className="grid gap-1 sm:grid-cols-[5rem_1fr] sm:items-center">
           <Label htmlFor="para">Para</Label>
           <div className="flex gap-2">
-            <Input
+            <RecipientInput
               id="para"
-              type="text"
-              inputMode="email"
-              autoComplete="email"
               placeholder="nome@exemplo.com, outro@exemplo.com"
               value={draft.to}
-              onChange={(e) => set({ to: e.target.value })}
+              onChange={(v) => set({ to: v })}
             />
             {!showCc && (
               <Button type="button" variant="ghost" size="sm" onClick={() => setShowCc(true)}>
@@ -311,11 +327,11 @@ export function ComposePage() {
           <>
             <div className="grid gap-1 sm:grid-cols-[5rem_1fr] sm:items-center">
               <Label htmlFor="cc">Cc</Label>
-              <Input id="cc" value={draft.cc} onChange={(e) => set({ cc: e.target.value })} />
+              <RecipientInput id="cc" value={draft.cc} onChange={(v) => set({ cc: v })} />
             </div>
             <div className="grid gap-1 sm:grid-cols-[5rem_1fr] sm:items-center">
               <Label htmlFor="cco">Cco</Label>
-              <Input id="cco" value={draft.bcc} onChange={(e) => set({ bcc: e.target.value })} />
+              <RecipientInput id="cco" value={draft.bcc} onChange={(v) => set({ bcc: v })} />
             </div>
           </>
         )}
@@ -327,7 +343,39 @@ export function ComposePage() {
             onChange={(e) => set({ subject: e.target.value })}
           />
         </div>
-        <RichEditor initialHtml={seed} onChange={(html) => set({ body: html })} />
+        <RichEditor
+          initialHtml={seed}
+          onChange={(html) => set({ body: html })}
+          page={page}
+          onPageChange={setPage}
+        />
+        <div className="space-y-2 rounded-lg border border-border bg-muted/20 p-3">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <label htmlFor="assinatura" className="font-medium">
+              Assinatura
+            </label>
+            <select
+              id="assinatura"
+              className="h-8 rounded-md border border-input bg-background px-2"
+              value={sigChoice ?? signature?.id ?? ''}
+              onChange={(e) => setSigChoice(e.target.value)}
+            >
+              <option value="">Sem assinatura</option>
+              {signatures.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+            <Link
+              to="/configuracoes#assinaturas"
+              className="text-xs text-primary underline-offset-2 hover:underline"
+            >
+              {signatures.length ? 'Editar assinaturas' : 'Criar uma assinatura'}
+            </Link>
+          </div>
+          {signature && <SignaturePreview sig={signature} />}
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <input
             ref={fileRef}

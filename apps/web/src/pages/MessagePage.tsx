@@ -27,6 +27,24 @@ import { moveTo, setStarred, setUnread } from '../lib/message-actions';
 import { printMessage } from '../lib/print';
 import { useSettings } from '../lib/settings';
 import { formatAddress } from '../providers/addresses';
+import { saveContact } from '../lib/contacts';
+
+/** Salva o remetente nos contatos (ou mostra que já está salvo). */
+function SaveContactButton({ name, email }: { name: string; email: string }) {
+  const saved = useLiveQuery(() => db.contacts.get(email.toLowerCase()), [email]);
+  if (!email) return null;
+  return saved ? (
+    <span className="ml-2 text-xs text-muted-foreground">· nos contatos</span>
+  ) : (
+    <button
+      type="button"
+      className="ml-2 text-xs font-medium text-primary underline-offset-2 hover:underline"
+      onClick={() => void saveContact({ email, name })}
+    >
+      + Salvar contato
+    </button>
+  );
+}
 
 const full = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full', timeStyle: 'short' });
 
@@ -263,6 +281,7 @@ export function MessagePage() {
         <p className="text-sm">
           <strong>{m.from.name || m.from.address}</strong>
           {m.from.name && <span className="text-muted-foreground"> &lt;{m.from.address}&gt;</span>}
+          <SaveContactButton name={m.from.name ?? ''} email={m.from.address} />
         </p>
         <p className="text-xs text-muted-foreground">
           Para: {m.to.map(formatAddress).join(', ') || '—'}

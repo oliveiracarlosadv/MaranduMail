@@ -4,6 +4,7 @@ import {
   BookOpen,
   Folder,
   Info,
+  Contact,
   LayoutDashboard,
   Menu,
   PenSquare,
@@ -80,6 +81,9 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
 
       <NavLink to="/painel" className={navClass} onClick={onNavigate}>
         <LayoutDashboard className="size-4" aria-hidden /> Painel
+      </NavLink>
+      <NavLink to="/contatos" className={navClass} onClick={onNavigate}>
+        <Contact className="size-4" aria-hidden /> Contatos
       </NavLink>
 
       <p className="mt-4 mb-1 px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
