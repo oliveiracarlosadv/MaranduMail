@@ -138,7 +138,7 @@ describe('adaptador IMAP (app de computador)', () => {
     expect(accounts.hasPassword(acc.id)).toBe(true);
     const stored = JSON.stringify(await dbm.db.accounts.toArray()) + JSON.stringify(localStorage);
     expect(stored).not.toContain('certa');
-    accounts.forgetMailPassword(acc.id);
+    await accounts.forgetMailPassword(acc.id);
     expect(accounts.hasPassword(acc.id)).toBe(false);
   });
 });

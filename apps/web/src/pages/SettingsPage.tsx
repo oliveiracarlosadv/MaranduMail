@@ -721,8 +721,8 @@ function BackupSection() {
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        O backup não guarda senhas nem tokens (que nunca são gravados) nem as mensagens, que
-        continuam no Gmail ou Outlook.
+        O backup não guarda senhas nem tokens (as senhas ficam só no cofre do computador) nem as
+        mensagens, que continuam no Gmail ou Outlook.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button

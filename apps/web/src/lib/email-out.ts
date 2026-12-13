@@ -36,9 +36,9 @@ export function toEmailHtml(
       }
     }
   });
-  doc.querySelectorAll('div[data-page-break]').forEach((d) =>
-    d.setAttribute('style', 'page-break-after:always;break-after:page'),
-  );
+  doc
+    .querySelectorAll('div[data-page-break]')
+    .forEach((d) => d.setAttribute('style', 'page-break-after:always;break-after:page'));
   doc.querySelectorAll('table').forEach((t) => {
     add(t, 'border-collapse:collapse;margin:0.4em 0');
     t.setAttribute('cellpadding', '6');

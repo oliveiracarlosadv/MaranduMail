@@ -129,7 +129,7 @@ export async function syncAllAccounts(
         status: 'auth_required',
         lastError:
           account.kind === 'imap' || account.kind === 'pop3'
-            ? 'Digite a senha da conta para continuar (ela não fica guardada).'
+            ? 'Digite a senha da conta para continuar.'
             : 'Entre novamente na conta para continuar sincronizando.',
       });
       results.push({ accountId: account.id, ok: false, newInbox: [], error: 'auth_required' });

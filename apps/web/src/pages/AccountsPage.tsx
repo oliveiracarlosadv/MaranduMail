@@ -11,7 +11,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Download, KeyRound, LogIn, Mail, Monitor, Trash2 } from 'lucide-react';
 import { MailAccountForm } from '../components/MailAccountForm';
 import { UnlockDialog } from '../components/UnlockDialog';
-import { hasPassword, setDisplayName } from '../lib/accounts';
+import { forgetMailPassword, hasPassword, isPasswordSaved, setDisplayName } from '../lib/accounts';
 import { isDesktop, RELEASES_URL } from '../lib/desktop';
 import { useState } from 'react';
 import { GoogleClientIdForm } from '../components/GoogleClientIdForm';
@@ -115,6 +115,7 @@ function GoogleIcon() {
 }
 
 export function AccountsPage() {
+  const [, setTick] = useState(0);
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], []);
   const clientId = useGoogleClientId();
   const google = usePrepareGoogle(clientId !== '');
@@ -150,7 +151,7 @@ export function AccountsPage() {
         <h1 className="text-xl font-semibold">Contas de e-mail</h1>
         <p className="text-sm text-muted-foreground">
           {desktop
-            ? 'Conecte qualquer e-mail (IMAP, POP3 e SMTP). As senhas não ficam guardadas: são pedidas a cada abertura do app. As contas e os e-mails ficam só neste computador.'
+            ? 'Conecte qualquer e-mail (IMAP, POP3 e SMTP). A senha é pedida uma vez só e fica guardada criptografada pelo cofre do computador. As contas e os e-mails ficam só neste computador.'
             : 'Você entra na página oficial do Google: o MARANDU MAIL nunca vê sua senha. As contas e os e-mails ficam só neste aparelho.'}
         </p>
       </div>
@@ -196,6 +197,23 @@ export function AccountsPage() {
               {(a.kind === 'imap' || a.kind === 'pop3') && desktop && !hasPassword(a.id) && (
                 <Button size="sm" onClick={() => setUnlocking(a)}>
                   <KeyRound /> Digitar senha
+                </Button>
+              )}
+              {(a.kind === 'imap' || a.kind === 'pop3') && desktop && isPasswordSaved(a.id) && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  title="Apaga a senha guardada neste computador. Ela será pedida de novo."
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Esquecer a senha de ${a.email} neste computador? Ela será pedida de novo para receber e enviar.`,
+                      )
+                    )
+                      void forgetMailPassword(a.id).then(() => setTick((t) => t + 1));
+                  }}
+                >
+                  Esquecer senha
                 </Button>
               )}
               {a.isDefault ? (
@@ -262,7 +280,8 @@ export function AccountsPage() {
             <CardDescription>
               Navegadores não podem falar IMAP, POP3 nem SMTP. Por isso, para conectar qualquer
               e-mail só com o endereço e a senha (sem criar nada no Google Cloud), baixe o MARANDU
-              MAIL para Windows, Mac ou Linux. A senha não fica guardada.
+              MAIL para Windows, Mac ou Linux. A senha é pedida uma vez só e fica protegida pelo
+              cofre do computador.
             </CardDescription>
           </CardHeader>
           <CardContent>

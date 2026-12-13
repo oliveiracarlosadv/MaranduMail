@@ -1,7 +1,7 @@
 import { EmailProviderError } from '@marandu/email-core';
 import { createGmailAdapter } from '../providers/gmail';
 import { createImapAdapter, type MailCredentials } from '../providers/imap';
-import { DesktopApiError, desktopApi } from './desktop';
+import { DesktopApiError, desktopApi, isDesktop } from './desktop';
 import { requestGoogleToken, revokeGoogleToken, type GoogleToken } from '../providers/google-auth';
 import { registerAdapter, unregisterAdapter } from './adapters';
 import { db, type AccountRecord, type MailServers } from './db';
@@ -104,6 +104,7 @@ export async function removeAccount(account: AccountRecord): Promise<void> {
   tokens.delete(account.id);
   mailPasswords.delete(account.id);
   unregisterAdapter(account.id);
+  await dropSavedPassword(account.id);
   await db.transaction('rw', db.accounts, db.folders, db.messages, async () => {
     await db.messages.where('accountId').equals(account.id).delete();
     await db.folders.where('accountId').equals(account.id).delete();
@@ -122,13 +123,63 @@ export function isConnected(accountId: string): boolean {
 
 // ---------------------------------------------------------------------------
 // Qualquer e-mail (IMAP/POP3 + SMTP), pelo app de computador.
-// A senha fica SÓ na memória: some ao fechar o app e é pedida de novo ao abrir.
+// A senha é pedida UMA vez e guardada CRIPTOGRAFADA pelo cofre do sistema (Keychain,
+// DPAPI ou chaveiro do Linux), no próprio computador. Nunca vai para o banco do app,
+// para o backup ou para a nuvem. Sem cofre disponível, fica só na memória.
 // ---------------------------------------------------------------------------
 
 const mailPasswords = new Map<string, MailCredentials>();
+const savedPasswords = new Set<string>();
+const restoreTried = new Set<string>();
 
 export function hasPassword(accountId: string): boolean {
   return mailPasswords.has(accountId);
+}
+
+/** A senha desta conta está guardada no cofre do sistema? */
+export function isPasswordSaved(accountId: string): boolean {
+  return savedPasswords.has(accountId);
+}
+
+/** Guarda a senha no cofre do sistema. Devolve false quando não há cofre seguro. */
+async function rememberPassword(accountId: string, cred: MailCredentials): Promise<boolean> {
+  if (!isDesktop()) return false;
+  try {
+    const r = await desktopApi<{ stored: boolean }>('secret-save', {
+      key: accountId,
+      value: JSON.stringify(cred),
+    });
+    if (r.stored) savedPasswords.add(accountId);
+    return r.stored;
+  } catch {
+    return false;
+  }
+}
+
+async function dropSavedPassword(accountId: string): Promise<void> {
+  savedPasswords.delete(accountId);
+  if (!isDesktop()) return;
+  await desktopApi('secret-delete', { key: accountId }).catch(() => undefined);
+}
+
+/** Ao abrir o app: usa as senhas guardadas no cofre, sem pedir de novo. */
+export async function restoreSavedPasswords(): Promise<void> {
+  if (!isDesktop()) return;
+  for (const a of await db.accounts.toArray()) {
+    if ((a.kind !== 'imap' && a.kind !== 'pop3') || !a.servers) continue;
+    if (mailPasswords.has(a.id) || restoreTried.has(a.id)) continue;
+    restoreTried.add(a.id);
+    try {
+      const r = await desktopApi<{ value: string | null }>('secret-get', { key: a.id });
+      if (!r.value) continue;
+      const cred = JSON.parse(r.value) as MailCredentials;
+      if (typeof cred.password !== 'string' || !cred.password) continue;
+      savedPasswords.add(a.id);
+      activateMail(a, cred);
+    } catch {
+      // sem cofre ou senha ilegível: a senha será pedida normalmente
+    }
+  }
 }
 
 /** As senhas de app do Google aparecem em 4 blocos com espaços; o servidor quer sem espaços. */
@@ -223,6 +274,7 @@ export async function connectMailAccount(
       };
   await db.accounts.put(record);
   activateMail(record, cred);
+  await rememberPassword(record.id, cred);
   return record;
 }
 
@@ -236,10 +288,13 @@ export async function unlockMailAccount(
   cred = cleanCredentials(account.servers, cred);
   await testMail(account.email, account.servers, cred);
   activateMail(account, cred);
+  await rememberPassword(account.id, cred);
   await db.accounts.update(account.id, { status: 'ok', lastError: undefined });
 }
 
-export function forgetMailPassword(accountId: string): void {
+/** Apaga a senha guardada e tira a conta da memória: ela será pedida de novo. */
+export async function forgetMailPassword(accountId: string): Promise<void> {
   mailPasswords.delete(accountId);
   unregisterAdapter(accountId);
+  await dropSavedPassword(accountId);
 }

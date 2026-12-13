@@ -128,7 +128,7 @@ function ServerFields({
   );
 }
 
-/** Conectar qualquer e-mail: configuração automática ou manual. A senha não é guardada. */
+/** Conectar qualquer e-mail: configuração automática ou manual. A senha vai para o cofre do sistema. */
 export function MailAccountForm({ onDone }: { onDone?: () => void }) {
   const { checkNow } = useSync();
   const [email, setEmail] = useState('');
@@ -331,8 +331,9 @@ export function MailAccountForm({ onDone }: { onDone?: () => void }) {
               onChange={(e) => setPassword(e.target.value)}
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              A senha <strong>não fica guardada</strong>: ela é usada só enquanto o app está aberto
-              e será pedida de novo na próxima vez.
+              A senha é pedida <strong>uma vez só</strong> e fica guardada criptografada pelo cofre
+              do seu computador (Keychain, Windows ou chaveiro do Linux). Nunca vai para o backup
+              nem para a nuvem.
             </p>
           </div>
           <label className="flex items-center gap-2 text-sm">

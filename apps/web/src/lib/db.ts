@@ -15,7 +15,7 @@ export interface AccountRecord {
   status: AccountStatus;
   lastError?: string | undefined;
   lastSyncAt?: number;
-  /** Servidores (IMAP/POP3 e SMTP). A senha NUNCA é gravada: é digitada a cada abertura. */
+  /** Servidores (IMAP/POP3 e SMTP). A senha NUNCA é gravada aqui: fica só no cofre do sistema (app de computador). */
   servers?: MailServers;
   /** Cursor opaco de sincronização incremental do provedor. */
   syncCursor?: string | null;

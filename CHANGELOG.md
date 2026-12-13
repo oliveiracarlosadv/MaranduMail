@@ -2,6 +2,17 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.6.0] - 2026-12-13
+
+### Adicionado
+
+- **Editor estilo Word** no Escrever (Tiptap): abas Página Inicial (Área de Transferência com colar/recortar/copiar/pincel de formatação; Fonte com fonte, tamanho, aumentar/diminuir, maiúsculas e minúsculas, negrito, itálico, sublinhado com estilos, tachado, subscrito, sobrescrito, efeitos, realce e cor; Parágrafo com marcadores, numeração, vários níveis, recuo, classificar, mostrar ¶, alinhamento, espaçamento, sombreamento e bordas; Estilos), Inserir (tabela, imagens, link, quebra de página, linha) e Layout (folha livre, **A4 retrato ou paisagem**, quebra de página). Responsiva. O e-mail sai em HTML com estilos no próprio elemento, texto alternativo e imagens embutidas (cid).
+- **Contatos** (`/contatos`): criar, editar, excluir, favoritos, busca, importar/exportar vCard (.vcf), salvar a partir dos e-mails, salvar o remetente na mensagem, salvar automaticamente quem recebe; sugestões em Para/Cc/Cco. Contatos entram no backup.
+- **Assinaturas** nas Configurações: editor (com imagem), HTML (limpo de scripts e códigos ativos) ou texto; padrão e por conta; escolha no Escrever; em respostas, acima da mensagem citada.
+- **Nome de exibição** por conta, usado no remetente.
+- **Senha pedida uma vez só**: guardada criptografada pelo cofre do sistema (Electron safeStorage: Keychain, DPAPI ou chaveiro do Linux) em arquivo do próprio app; nunca no banco local, no backup ou na nuvem. Botão "Esquecer senha". Sem cofre seguro (Linux sem chaveiro), vale só até fechar o app.
+- **Limites de navegação** no app de computador: a janela nunca sai do app; recupera-se sozinha de falhas; tela de erro com saída; soltar arquivo fora da área de anexos não troca a página.
+
 ## [0.5.0] - 2026-12-13
 
 ### Adicionado

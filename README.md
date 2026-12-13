@@ -79,7 +79,7 @@ Versões portáteis (`.zip` e `.tar.gz`) e o arquivo `SHA256SUMS.txt` ficam em [
 3. Prefere informar à mão? Clique em **Configurar manualmente**: recebimento IMAP (recomendado) ou POP3, servidor, porta, SSL/TLS ou STARTTLS e usuário; e o envio SMTP.
 4. Digite a senha e clique em **Conectar**. O app confere o recebimento e o envio antes de salvar.
 
-A senha **não fica guardada**. Ao abrir o app de novo, aparece no topo o aviso **Digite a senha**. Guia completo: [docs/CONECTAR-QUALQUER-EMAIL.md](docs/CONECTAR-QUALQUER-EMAIL.md).
+A senha é pedida **uma vez só** e fica guardada criptografada pelo cofre do sistema (Keychain, Windows ou chaveiro do Linux), nunca no backup nem na nuvem. Para apagá-la: **Contas → Esquecer senha**. Guia completo: [docs/CONECTAR-QUALQUER-EMAIL.md](docs/CONECTAR-QUALQUER-EMAIL.md).
 
 ## Senha de app (Gmail, Yahoo, iCloud)
 

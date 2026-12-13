@@ -11,6 +11,8 @@ const TOPICS = [
   ['sincronizacao', 'Sincronização'],
   ['perfil', 'Perfil'],
   ['ia', 'IA de escrita'],
+  ['escrever', 'Escrever (editor)'],
+  ['contatos', 'Contatos'],
   ['assinatura', 'Assinatura'],
   ['backup', 'Backup e pastas'],
   ['instalar', 'Instalar e atualizar'],
@@ -127,8 +129,9 @@ export function ManualPage() {
         <p>
           <strong>Adicionar e-mail:</strong> digite o e-mail e clique em “Configurar
           automaticamente” (ou “Configurar manualmente” para informar servidor, porta e segurança),
-          digite a senha e clique em “Conectar”. A senha não fica guardada: ao abrir o app de novo,
-          aparece o aviso “Digite a senha”. Gmail, Yahoo e iCloud pedem uma senha de app.
+          digite a senha e clique em “Conectar”. A senha é pedida uma vez só: fica guardada
+          criptografada pelo cofre do computador. Para apagá-la, use “Esquecer senha” em Contas.
+          Gmail, Yahoo e iCloud pedem uma senha de app.
         </p>
         <p>
           Outlook.com e Hotmail pessoais: a Microsoft bloqueou a entrada por senha em programas de
@@ -277,10 +280,51 @@ export function ManualPage() {
         </p>
       </Topic>
 
+      <Topic id="escrever" title="Escrever (editor estilo Word)">
+        <p>
+          A tela Escrever tem uma faixa de opções como a do Word. Em <strong>Página Inicial</strong>
+          : colar, recortar, copiar e pincel de formatação; fonte, tamanho, maiúsculas e minúsculas,
+          negrito, itálico, sublinhado, tachado, subscrito, sobrescrito, efeitos, realce e cor;
+          marcadores, numeração, listas de vários níveis (Tab desce um nível), recuo, classificar de
+          A a Z, mostrar ¶, alinhamento, espaçamento, sombreamento e bordas; e os estilos (Normal,
+          Sem Espaçamento, Títulos e Citação).
+        </p>
+        <p>
+          Em <strong>Inserir</strong>: tabela (escolha o tamanho na grade), imagens, link e linha.
+          Em <strong>Layout</strong>: folha <strong>Livre</strong> (padrão do e-mail),{' '}
+          <strong>A4 Retrato</strong> ou <strong>A4 Paisagem</strong>, e{' '}
+          <strong>Quebra de Página</strong> (Ctrl+Enter). Em A4, as linhas cinza mostram o fim de
+          cada folha e, ao imprimir, o e-mail usa papel A4 na orientação escolhida.
+        </p>
+        <p>
+          O e-mail sai formatado e com uma versão em texto simples para quem não lê formatação. As
+          imagens coladas vão dentro do e-mail.
+        </p>
+      </Topic>
+
+      <Topic id="contatos" title="Contatos">
+        <p>
+          Na aba <strong>Contatos</strong> você salva nome, e-mail, telefone, empresa e observações;
+          busca, marca favoritos, edita e exclui. Para trazer seus contatos do Google, do Outlook ou
+          do celular, exporte um arquivo <strong>.vcf</strong> lá e use{' '}
+          <strong>Importar (.vcf)</strong>. <strong>Salvar contatos dos e-mails</strong> cria
+          contatos com quem já trocou mensagens com você, e quem recebe seus e-mails é salvo
+          automaticamente. Ao abrir uma mensagem, use <strong>+ Salvar contato</strong>.
+        </p>
+        <p>Ao digitar no Para, Cc ou Cco, os contatos aparecem como sugestão (setas e Enter).</p>
+      </Topic>
+
       <Topic id="assinatura" title="Assinatura de e-mail">
         <p>
-          Construir a assinatura num montador ou inserir uma pronta, usada no envio, na resposta e
-          no encaminhamento, e que se adapta à tela de quem lê: <Future /> (Etapa 4).
+          Em <strong>Configurações → Assinaturas</strong>, crie quantas quiser, de três jeitos:{' '}
+          <strong>Editor</strong> (texto formatado e imagem, como logotipo ou foto),{' '}
+          <strong>HTML</strong> (cole o código de um gerador de assinaturas; scripts e códigos
+          ativos são removidos por segurança) ou <strong>Texto simples</strong>. Uma delas é a{' '}
+          <strong>padrão</strong>, e você pode escolher outra para cada conta.
+        </p>
+        <p>
+          No Escrever, a assinatura aparece abaixo do texto e pode ser trocada ou tirada antes de
+          enviar. Em respostas e encaminhamentos, ela vai acima da mensagem citada.
         </p>
       </Topic>
 

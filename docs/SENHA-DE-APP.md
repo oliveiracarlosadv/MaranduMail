@@ -9,7 +9,7 @@ em programas de e-mail. Ele exige uma **senha de app**.
 - É uma senha extra, de 16 caracteres, que o próprio provedor cria **só para um programa**.
 - Ela **não substitui** a sua senha normal: você continua entrando no site com a senha de sempre.
 - Pode ser apagada a qualquer momento na sua conta, e o programa perde o acesso na hora.
-- O MARANDU MAIL **não guarda** essa senha: ela vale até você fechar o app.
+- O MARANDU MAIL pede essa senha **uma vez só** e a guarda criptografada pelo cofre do computador (nunca no backup nem na nuvem).
 
 ## Gmail e Google Workspace
 

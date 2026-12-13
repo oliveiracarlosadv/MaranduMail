@@ -11,6 +11,19 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.6.0',
+    date: '2026-12-13',
+    items: [
+      'Escrever ganhou uma faixa de opções como a do Word: fonte, tamanho, cores, realce, estilos, listas, recuo, espaçamento, bordas, tabelas, imagens e links.',
+      'Folha A4 em retrato ou paisagem e quebra de página (Ctrl+Enter), na aba Layout.',
+      'Nova aba Contatos: salve, busque, importe e exporte (.vcf). Os contatos aparecem como sugestão no Para.',
+      'Assinaturas de e-mail nas Configurações, com texto, imagem ou HTML, e uma para cada conta.',
+      'Nome de exibição: escolha o nome que aparece para quem recebe seus e-mails.',
+      'A senha é pedida uma vez só: fica guardada criptografada pelo cofre do computador.',
+      'O app não sai mais da tela e se recupera sozinho se algo der errado.',
+    ],
+  },
+  {
     version: '0.5.0',
     date: '2026-12-13',
     items: [

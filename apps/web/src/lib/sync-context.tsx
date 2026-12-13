@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { restoreSavedPasswords } from './accounts';
 import { resolveAdapter } from './adapters';
 import { db } from './db';
 import { showNotification } from './notifications';
@@ -49,6 +50,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       run: async () => {
         setRunning(true);
         try {
+          await restoreSavedPasswords();
           const results = await syncAllAccounts(db, resolveAdapter);
           const failed = results.filter((r) => !r.ok);
           setLastError(failed.length ? `${failed.length} conta(s) com problema` : null);

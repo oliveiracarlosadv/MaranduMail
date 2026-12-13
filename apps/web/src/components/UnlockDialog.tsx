@@ -62,7 +62,8 @@ export function UnlockDialog({
           <KeyRound className="size-5 text-primary" /> Senha de {account.email}
         </h2>
         <p className="text-xs text-muted-foreground">
-          Por segurança, a senha não fica guardada. Ela vale até você fechar o app.
+          Digite uma vez: a senha fica guardada criptografada pelo cofre do seu computador e não
+          será pedida de novo (só se o provedor recusá-la).
         </p>
         <div>
           <Label htmlFor="unlock-pass">Senha</Label>

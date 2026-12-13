@@ -30,7 +30,8 @@ export function AuthBanner() {
       className="flex flex-wrap items-center gap-2 border-b border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
     >
       <span className="flex-1">
-        Digite a senha para receber e enviar e-mails (por segurança, ela não fica guardada).
+        Digite a senha para receber e enviar e-mails (só desta vez: ela fica guardada com
+        segurança).
       </span>
       {locked.map((a) => (
         <Button key={a.id} size="sm" onClick={() => setUnlocking(a)}>

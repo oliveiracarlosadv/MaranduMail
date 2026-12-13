@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { handleApi } from './api';
+import { secretsApi } from './secrets';
 
 /**
  * MARANDU MAIL para computador.
@@ -43,8 +44,14 @@ async function serve(request: Request): Promise<Response> {
   if (url.pathname.startsWith('/api/')) {
     if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
     try {
+      // Só a própria interface do app pode usar a ponte (nunca uma página externa).
+      const origin = request.headers.get('origin');
+      if (origin && origin !== 'marandu://app')
+        return json(403, { error: 'Origem não permitida.' });
       const body = (await request.json()) as Record<string, unknown>;
-      return json(200, await handleApi(url.pathname.slice(5), body));
+      const op = url.pathname.slice(5);
+      if (op.startsWith('secret-')) return json(200, await secretsApi(op, body));
+      return json(200, await handleApi(op, body));
     } catch (e) {
       const err =
         e instanceof ProtocolError ? e : new ProtocolError('protocol', 'Falha inesperada.');
@@ -137,6 +144,15 @@ function createWindow() {
               text: document.body.innerText.slice(0, 200),
               auto: await fetch('marandu://app/api/autoconfig', { method: 'POST', body: JSON.stringify({ email: 'fulano@uol.com.br' }) }).then((r) => r.json()),
               bad: await fetch('marandu://app/api/test', { method: 'POST', body: JSON.stringify({ account: { incoming: { host: 'x', port: 80, security: 'none' } } }) }).then((r) => r.status),
+              cofre: await (async () => {
+                const call = (op, body) => fetch('marandu://app/api/' + op, { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json());
+                const status = await call('secret-status', {});
+                const saved = await call('secret-save', { key: 'smoke:teste', value: 'valor-de-teste' });
+                const read = await call('secret-get', { key: 'smoke:teste' });
+                await call('secret-delete', { key: 'smoke:teste' });
+                const after = await call('secret-get', { key: 'smoke:teste' });
+                return { status, saved, ok: read.value === 'valor-de-teste', apagado: after.value === null };
+              })(),
             }))()`,
           )
           .then(async (r: unknown) => {

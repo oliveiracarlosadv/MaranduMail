@@ -67,7 +67,7 @@ export function DownloadPage() {
         <h1 className="text-2xl font-bold">MARANDU MAIL é um app de computador</h1>
         <p className="text-muted-foreground">
           Baixe o instalador para Windows, macOS ou Linux. Ele conecta qualquer e-mail (IMAP, POP3 e
-          SMTP) e não guarda a sua senha.
+          SMTP) e guarda a senha só no cofre criptografado do computador.
         </p>
       </div>
       <ul className="grid w-full gap-3 sm:grid-cols-2">

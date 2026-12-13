@@ -111,7 +111,8 @@ test('Contas: formulário de qualquer e-mail, automático ou manual', async ({ p
   await page.getByRole('button', { name: 'Configurar manualmente' }).click();
   await expect(page.getByRole('radio', { name: 'IMAP (recomendado)' })).toBeVisible();
   await expect(page.getByLabel('Senha', { exact: true })).toBeVisible();
-  await expect(page.getByText('não fica guardada')).toBeVisible();
+  await expect(page.getByText('cofre do seu computador')).toBeVisible();
+  await expect(page.getByLabel('Nome de exibição')).toBeVisible();
 });
 
 test('Escrever: botão no menu leva à tela de nova mensagem', async ({ page }, info) => {

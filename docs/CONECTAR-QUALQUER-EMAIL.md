@@ -31,11 +31,13 @@ Os instaladores ainda não têm assinatura digital:
    - **Envio (SMTP):** servidor, porta, segurança e usuário.
 4. Digite a senha e clique em **Conectar**. O app confere o recebimento e o envio antes de salvar.
 
-## A senha não fica guardada
+## A senha é pedida uma vez só
 
-- A senha fica **só na memória** enquanto o app está aberto.
-- Ela **não** vai para o banco de dados local, para o backup, para arquivos nem para registros.
-- Ao abrir o app de novo, aparece o aviso **Digite a senha** no topo.
+- Depois de conectar, a senha fica guardada **criptografada pelo cofre do sistema**: Keychain no macOS, proteção de dados do Windows (DPAPI) ou chaveiro do Linux. Só o seu usuário, neste computador, consegue abri-la.
+- Ela **não** vai para o banco de dados do app, para o backup, para a nuvem nem para registros.
+- Ao abrir o app, as contas entram sozinhas. A senha só é pedida de novo se o provedor recusá-la (por exemplo, se você trocou a senha).
+- Para apagar a senha guardada: **Contas → Esquecer senha**. Remover a conta também apaga a senha.
+- No Linux sem chaveiro (gnome-keyring/KWallet), não há cofre seguro: a senha vale só até fechar o app.
 
 ## Senha de app
 

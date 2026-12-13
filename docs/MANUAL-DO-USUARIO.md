@@ -11,6 +11,9 @@
 - [Sincronização](#sincronização)
 - [Perfil](#perfil)
 - [IA de escrita](#ia-de-escrita-gratuita-e-local)
+- [Escrever (editor estilo Word)](#escrever-editor-estilo-word)
+- [Contatos](#contatos)
+- [Assinatura de e-mail](#assinatura-de-e-mail)
 - [Backup e pastas](#backup-e-pastas)
 - [Instalar o app](#instalar-o-app)
 - [Sem internet](#sem-internet)
@@ -66,9 +69,23 @@ Use “Revisar texto de teste” para conferir. O texto não sai do seu computad
 
 Revisão e escrita dentro do editor de e-mails: **FUTURA IMPLEMENTAÇÃO** (Etapa 4).
 
+## Escrever (editor estilo Word)
+
+A tela **Escrever** tem uma faixa de opções como a do Word:
+
+- **Página Inicial:** colar, recortar, copiar e pincel de formatação; fonte, tamanho, aumentar/diminuir, maiúsculas e minúsculas, negrito, itálico, sublinhado (simples, duplo, pontilhado…), tachado, subscrito, sobrescrito, efeitos, realce e cor; marcadores, numeração, vários níveis (Tab desce um nível), recuo, classificar, mostrar ¶, alinhamento, espaçamento, sombreamento e bordas; estilos (Normal, Sem Espaçamento, Título 1 a 3, Citação).
+- **Inserir:** tabela, imagens, link, quebra de página e linha.
+- **Layout:** folha **Livre** (padrão), **A4 Retrato** ou **A4 Paisagem** e **Quebra de Página** (Ctrl+Enter). Em A4, linhas cinza mostram o fim de cada folha e, ao imprimir, o e-mail usa papel A4 na orientação escolhida.
+
+O e-mail sai formatado, com versão em texto simples, e as imagens coladas vão dentro dele.
+
+## Contatos
+
+Na aba **Contatos**: salve nome, e-mail, telefone, empresa e observações; busque, marque favoritos, edite e exclua. **Importar (.vcf)** traz contatos do Google Contatos, Outlook ou celular; **Exportar (.vcf)** leva para eles. **Salvar contatos dos e-mails** cria contatos com quem já trocou mensagens com você; quem recebe seus e-mails é salvo automaticamente; na mensagem aberta, **+ Salvar contato**. Ao digitar em Para, Cc ou Cco, os contatos aparecem como sugestão.
+
 ## Assinatura de e-mail
 
-**FUTURA IMPLEMENTAÇÃO** (Etapa 4): construir a assinatura num montador ou inserir uma pronta. Ela será usada no envio, na resposta e no encaminhamento, e se adaptará à tela de quem lê.
+Em **Configurações → Assinaturas**, crie assinaturas de três jeitos: **Editor** (texto formatado e imagem), **HTML** (código colado, limpo de scripts por segurança) ou **Texto simples**. Escolha a **padrão** e, se quiser, uma para cada conta. No Escrever, ela aparece abaixo do texto e pode ser trocada antes de enviar; em respostas e encaminhamentos, vai acima da mensagem citada.
 
 ## Backup e pastas
 
