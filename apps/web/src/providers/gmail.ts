@@ -117,7 +117,9 @@ export function extractBody(payload: GmailPart | undefined): {
   html?: string;
   text?: string;
   attachments: AttachmentMeta[];
+  report?: string;
 } {
+  let report: string | undefined;
   let html: string | undefined;
   let text: string | undefined;
   const attachments: AttachmentMeta[] = [];
@@ -128,6 +130,10 @@ export function extractBody(payload: GmailPart | undefined): {
       return;
     }
     const disposition = (header(part, 'Content-Disposition') ?? '').toLowerCase();
+    if (type === 'message/disposition-notification' && part.body?.data) {
+      report = decodeBytes(base64UrlToBytes(part.body.data), 'utf-8');
+      return;
+    }
     if (part.body?.attachmentId || (part.filename && part.filename.length > 0)) {
       const cid = header(part, 'Content-ID')?.replace(/[<>]/g, '');
       attachments.push({
@@ -150,6 +156,7 @@ export function extractBody(payload: GmailPart | undefined): {
   return {
     ...(html !== undefined ? { html } : {}),
     ...(text !== undefined ? { text } : {}),
+    ...(report !== undefined ? { report } : {}),
     attachments,
   };
 }
@@ -350,6 +357,7 @@ export function createGmailAdapter(accountId: string, getToken: TokenProvider): 
       const body = extractBody(m.payload);
       const mid = header(m.payload, 'Message-ID') ?? header(m.payload, 'Message-Id');
       const refs = header(m.payload, 'References');
+      const dnt = header(m.payload, 'Disposition-Notification-To');
       return {
         ...summary,
         hasAttachments: body.attachments.some((a) => !a.inline) || summary.hasAttachments,
@@ -362,6 +370,8 @@ export function createGmailAdapter(accountId: string, getToken: TokenProvider): 
         attachments: body.attachments,
         ...(mid ? { internetMessageId: mid } : {}),
         ...(refs ? { references: refs } : {}),
+        ...(dnt ? { readReceiptTo: dnt } : {}),
+        ...(body.report ? { dispositionReport: body.report } : {}),
       };
     },
 

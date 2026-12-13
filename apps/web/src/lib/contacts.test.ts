@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { parseVCard, toVCard } from './contacts';
+import {
+  decodeText,
+  deleteAllContacts,
+  importContactsFile,
+  parseContactsCsv,
+  parseVCard,
+  toVCard,
+} from './contacts';
+import { db } from './db';
 
 describe('contatos (vCard)', () => {
   it('lê o .vcf do Google Contatos, com acentos e vários e-mails', () => {
@@ -59,5 +67,66 @@ describe('contatos (vCard)', () => {
       name: 'Ana; Souza',
       notes: 'linha1\nlinha2',
     });
+  });
+});
+
+describe('importar contatos .csv', () => {
+  it('lê o CSV do Google Contatos (vários e-mails e telefone)', () => {
+    const csv =
+      'First Name,Middle Name,Last Name,Organization Name,E-mail 1 - Label,E-mail 1 - Value,Phone 1 - Label,Phone 1 - Value,Notes\n' +
+      'Ana,Maria,Souza,Escritório Souza,* Home,ana@exemplo.com ::: ana.souza@trabalho.com,Mobile,+55 91 99999-0000,"Cliente, desde 2020"\n' +
+      'Sem,,Email,,,,,,\n';
+    const list = parseContactsCsv(csv);
+    expect(list).toHaveLength(2);
+    expect(list[0]).toEqual({
+      email: 'ana@exemplo.com',
+      name: 'Ana Maria Souza',
+      phone: '+55 91 99999-0000',
+      company: 'Escritório Souza',
+      notes: 'Cliente, desde 2020',
+    });
+    expect(list[1]!.email).toBe('ana.souza@trabalho.com');
+  });
+
+  it('lê o CSV do Outlook em português (ponto e vírgula, acentos do Windows)', () => {
+    const csv =
+      'Nome;Sobrenome;Endereço de email;Celular;Empresa\r\nJoão;Araújo;joao@exemplo.com.br;(91) 98888-1111;Tribunal\r\n';
+    const bytes = new Uint8Array([...csv].map((c) => c.charCodeAt(0)));
+    const text = decodeText(bytes);
+    expect(text).toContain('João');
+    expect(parseContactsCsv(text)).toEqual([
+      {
+        email: 'joao@exemplo.com.br',
+        name: 'João Araújo',
+        phone: '(91) 98888-1111',
+        company: 'Tribunal',
+      },
+    ]);
+  });
+
+  it('aceita planilha simples, com ou sem cabeçalho', () => {
+    expect(parseContactsCsv('Nome,E-mail\nBeto,BETO@Exemplo.com\n')).toEqual([
+      { email: 'beto@exemplo.com', name: 'Beto' },
+    ]);
+    expect(parseContactsCsv('Caio;caio@exemplo.com\n')).toEqual([
+      { email: 'caio@exemplo.com', name: 'Caio' },
+    ]);
+  });
+
+  it('importa .csv e .vcf pelo conteúdo', async () => {
+    const r = await importContactsFile(
+      new TextEncoder().encode('Nome,Email\nDuda,duda@exemplo.com\n'),
+    );
+    expect(r).toEqual({ added: 1, updated: 0, kind: 'csv' });
+    expect((await db.contacts.get('duda@exemplo.com'))?.source).toBe('csv');
+  });
+});
+
+describe('apagar todos os contatos', () => {
+  it('apaga a lista inteira e diz quantos eram', async () => {
+    await db.contacts.clear();
+    await importContactsFile(new TextEncoder().encode('Nome,Email\nA,a@x.com\nB,b@x.com\n'));
+    expect(await deleteAllContacts()).toBe(2);
+    expect(await db.contacts.count()).toBe(0);
   });
 });

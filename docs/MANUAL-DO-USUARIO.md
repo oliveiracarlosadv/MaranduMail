@@ -81,7 +81,15 @@ O e-mail sai formatado, com versão em texto simples, e as imagens coladas vão 
 
 ## Contatos
 
-Na aba **Contatos**: salve nome, e-mail, telefone, empresa e observações; busque, marque favoritos, edite e exclua. **Importar (.vcf)** traz contatos do Google Contatos, Outlook ou celular; **Exportar (.vcf)** leva para eles. **Salvar contatos dos e-mails** cria contatos com quem já trocou mensagens com você; quem recebe seus e-mails é salvo automaticamente; na mensagem aberta, **+ Salvar contato**. Ao digitar em Para, Cc ou Cco, os contatos aparecem como sugestão.
+Na aba **Contatos**: salve nome, e-mail, telefone, empresa e observações; busque, marque favoritos, edite e exclua. **Importar (.vcf ou .csv)** traz contatos do Google Contatos, Outlook, celular ou planilha; **Exportar (.vcf)** leva para eles; **Apagar todos** limpa a lista (pede que você digite APAGAR). Quem recebe seus e-mails é salvo automaticamente; no Escrever, endereços novos aparecem abaixo do Para para salvar; na mensagem aberta, **+ Salvar contato**. Ao digitar em Para, Cc ou Cco, os contatos aparecem como sugestão.
+
+### Estilos, fontes, parágrafo e régua
+
+Em **Configurações → Estilos do editor**, salve o seu perfil (Títulos 1–3, Subtítulos 1–3, Texto destacado e Corpo), com fonte, tamanho, alinhamento, espaçamento e recuos. Modelos prontos: Padrão (Arial), Jurídico (Times New Roman) e Clássico (Palatino Linotype). Tamanho de 8 a 40, padrão 12, justificado. A setinha do grupo **Parágrafo** abre recuos, primeira linha/deslocamento e espaçamentos; as réguas (em cm) ficam em cima e na lateral, com marcadores arrastáveis.
+
+### Programar, imprimir e confirmação de leitura
+
+**Programar** marca dia e hora; o e-mail fica em **Programados** e sai com o app aberto. **Imprimir** está na mensagem, nas listas e no Escrever; o cabeçalho traz remetente, destinatário, data de envio e assunto, e o PDF recebe o nome do assunto. **Solicitar confirmação de leitura** pede o aviso; acompanhe em **Relatório de leitura** (depende do programa de quem recebe: nem todos enviam).
 
 ## Assinatura de e-mail
 

@@ -3,8 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Folder, Paperclip, Printer, Star, Users } from 'lucide-react';
 import { useState } from 'react';
 import { printStoredMessage } from '../lib/print-message';
-import { Link, useParams } from 'react-router';
-import { db } from '../lib/db';
+import { Link, useNavigate, useParams } from 'react-router';
+import { db, type AccountRecord, type MessageRecord } from '../lib/db';
 import { findMailbox, type MailboxDef } from '../lib/mailboxes';
 import { useSettings } from '../lib/settings';
 import { NotFoundPage } from './NotFoundPage';
@@ -15,6 +15,130 @@ const timeFmt = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-d
 function formatDate(ts: number): string {
   const d = new Date(ts);
   return d.toDateString() === new Date().toDateString() ? timeFmt.format(d) : dateFmt.format(d);
+}
+
+const sentFmt = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+const weekdayFmt = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' });
+
+/** Enviados: tabela com conta que enviou, data, assunto e destinatário (nome dos Contatos). */
+function SentTable({
+  messages,
+  accounts,
+  printing,
+  onPrint,
+}: {
+  messages: MessageRecord[];
+  accounts: Map<string, AccountRecord>;
+  printing: string | null;
+  onPrint: (m: MessageRecord) => void;
+}) {
+  const navigate = useNavigate();
+  const emails = [...new Set(messages.flatMap((m) => m.to.map((a) => a.address.toLowerCase())))];
+  const names = useLiveQuery(
+    async () => {
+      const list = await db.contacts.bulkGet(emails);
+      return new Map(list.filter(Boolean).map((c) => [c!.id, c!.name]));
+    },
+    [emails.join('|')],
+    new Map<string, string>(),
+  );
+  const who = (a: { name?: string; address: string }) =>
+    names.get(a.address.toLowerCase()) || a.name || a.address;
+  const th =
+    'px-3 py-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase';
+  return (
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <table className="w-full table-fixed border-collapse text-sm">
+        <caption className="sr-only">E-mails enviados</caption>
+        <thead className="hidden border-b border-border bg-muted/40 md:table-header-group">
+          <tr>
+            <th scope="col" className={cn(th, 'w-[22%]')}>
+              Enviado de
+            </th>
+            <th scope="col" className={cn(th, 'w-[17%]')}>
+              Data
+            </th>
+            <th scope="col" className={th}>
+              Assunto
+            </th>
+            <th scope="col" className={cn(th, 'w-[26%]')}>
+              Destinatário
+            </th>
+            <th scope="col" className={cn(th, 'w-12')}>
+              <span className="sr-only">Ações</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {messages.map((m) => {
+            const acc = accounts.get(m.accountId);
+            const open = () => navigate(`/mensagem/${encodeURIComponent(m.key)}`);
+            const to = m.to.length ? m.to : m.cc;
+            return (
+              <tr
+                key={m.key}
+                className="grid cursor-pointer grid-cols-[1fr_auto] gap-x-2 px-3 py-2 hover:bg-accent md:table-row md:px-0 md:py-0"
+                onClick={open}
+              >
+                <td className="col-span-2 truncate text-xs text-muted-foreground md:px-3 md:py-2.5 md:text-sm md:text-foreground">
+                  <span className="md:hidden">De: </span>
+                  <span
+                    className="mr-1.5 inline-block size-2 rounded-full align-middle"
+                    style={{ backgroundColor: acc?.color ?? '#999' }}
+                    aria-hidden
+                  />
+                  {m.from.address || acc?.email}
+                </td>
+                <td className="order-3 text-xs whitespace-nowrap text-muted-foreground md:px-3 md:py-2.5 md:text-sm">
+                  {sentFmt.format(m.receivedAt)}
+                  <span className="hidden text-xs lg:inline">
+                    , {weekdayFmt.format(m.receivedAt)}
+                  </span>
+                </td>
+                <td className="col-span-2 md:px-3 md:py-2.5">
+                  <Link
+                    to={`/mensagem/${encodeURIComponent(m.key)}`}
+                    className="block truncate font-medium hover:underline"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {m.subject || '(sem assunto)'}
+                  </Link>
+                </td>
+                <td
+                  className="order-2 truncate md:px-3 md:py-2.5"
+                  title={to.map((a) => a.address).join(', ')}
+                >
+                  <span className="text-xs text-muted-foreground md:hidden">Para: </span>
+                  {to.length ? to.map(who).join(', ') : '—'}
+                </td>
+                <td className="order-4 text-right md:px-2 md:py-1.5">
+                  <button
+                    type="button"
+                    title="Imprimir ou salvar como PDF"
+                    aria-label={`Imprimir: ${m.subject || '(sem assunto)'}`}
+                    disabled={printing === m.key}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPrint(m);
+                    }}
+                    className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground disabled:opacity-60"
+                  >
+                    <Printer className="size-4" aria-hidden />
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 export function MailboxPage() {
@@ -95,79 +219,98 @@ export function MailboxPage() {
               {printError}
             </p>
           )}
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-            {messages.map((m) => {
-              const acc = colorOf.get(m.accountId);
-              return (
-                <li key={m.key} className="group relative">
-                  <Link
-                    to={`/mensagem/${encodeURIComponent(m.key)}`}
-                    className={cn(
-                      'flex items-start gap-3 px-4 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none',
-                      density === 'compact' ? 'py-1.5' : 'py-3',
-                      m.unread && 'bg-primary/5',
-                    )}
-                  >
-                    <span
-                      className="mt-1.5 size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: acc?.color ?? '#999' }}
-                      title={acc?.email}
-                      aria-label={`Conta: ${acc?.email ?? 'desconhecida'}`}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline gap-2">
-                        <span className={cn('truncate text-sm', m.unread && 'font-semibold')}>
-                          {m.from.name || m.from.address}
-                        </span>
-                        {m.unread && <span className="sr-only">(não lida)</span>}
-                        <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                          {formatDate(m.receivedAt)}
-                        </span>
-                      </div>
-                      <p
-                        className={cn(
-                          'truncate text-sm',
-                          m.unread ? 'font-medium' : 'text-foreground/80',
-                        )}
-                      >
-                        {m.subject || '(sem assunto)'}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">{m.snippet}</p>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5 text-muted-foreground">
-                      {m.starred && (
-                        <Star
-                          className="size-4 fill-amber-400 text-amber-500"
-                          aria-label="Favorita"
-                        />
+          {mailbox.role === 'sent' ? (
+            <SentTable
+              messages={messages}
+              accounts={colorOf}
+              printing={printing}
+              onPrint={(m) => {
+                setPrinting(m.key);
+                setPrintError(null);
+                printStoredMessage(m, !blockRemoteImages)
+                  .catch((e: unknown) =>
+                    setPrintError(e instanceof Error ? e.message : 'Não foi possível imprimir.'),
+                  )
+                  .finally(() => setPrinting(null));
+              }}
+            />
+          ) : (
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+              {messages.map((m) => {
+                const acc = colorOf.get(m.accountId);
+                return (
+                  <li key={m.key} className="group relative">
+                    <Link
+                      to={`/mensagem/${encodeURIComponent(m.key)}`}
+                      className={cn(
+                        'flex items-start gap-3 px-4 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none',
+                        density === 'compact' ? 'py-1.5' : 'py-3',
+                        m.unread && 'bg-primary/5',
                       )}
-                      {m.hasAttachments && <Paperclip className="size-4" aria-label="Com anexo" />}
-                    </div>
-                  </Link>
-                  <button
-                    type="button"
-                    title="Imprimir ou salvar como PDF"
-                    aria-label={`Imprimir: ${m.subject || '(sem assunto)'}`}
-                    disabled={printing === m.key}
-                    onClick={() => {
-                      setPrinting(m.key);
-                      setPrintError(null);
-                      printStoredMessage(m, !blockRemoteImages)
-                        .catch((e: unknown) =>
-                          setPrintError(
-                            e instanceof Error ? e.message : 'Não foi possível imprimir.',
-                          ),
-                        )
-                        .finally(() => setPrinting(null));
-                    }}
-                    className="absolute right-3 bottom-2 inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground shadow-sm transition-opacity hover:text-foreground focus-visible:opacity-100 disabled:opacity-60 sm:opacity-0 sm:group-hover:opacity-100"
-                  >
-                    <Printer className="size-4" aria-hidden />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+                    >
+                      <span
+                        className="mt-1.5 size-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: acc?.color ?? '#999' }}
+                        title={acc?.email}
+                        aria-label={`Conta: ${acc?.email ?? 'desconhecida'}`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-2">
+                          <span className={cn('truncate text-sm', m.unread && 'font-semibold')}>
+                            {m.from.name || m.from.address}
+                          </span>
+                          {m.unread && <span className="sr-only">(não lida)</span>}
+                          <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                            {formatDate(m.receivedAt)}
+                          </span>
+                        </div>
+                        <p
+                          className={cn(
+                            'truncate text-sm',
+                            m.unread ? 'font-medium' : 'text-foreground/80',
+                          )}
+                        >
+                          {m.subject || '(sem assunto)'}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">{m.snippet}</p>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5 text-muted-foreground">
+                        {m.starred && (
+                          <Star
+                            className="size-4 fill-amber-400 text-amber-500"
+                            aria-label="Favorita"
+                          />
+                        )}
+                        {m.hasAttachments && (
+                          <Paperclip className="size-4" aria-label="Com anexo" />
+                        )}
+                      </div>
+                    </Link>
+                    <button
+                      type="button"
+                      title="Imprimir ou salvar como PDF"
+                      aria-label={`Imprimir: ${m.subject || '(sem assunto)'}`}
+                      disabled={printing === m.key}
+                      onClick={() => {
+                        setPrinting(m.key);
+                        setPrintError(null);
+                        printStoredMessage(m, !blockRemoteImages)
+                          .catch((e: unknown) =>
+                            setPrintError(
+                              e instanceof Error ? e.message : 'Não foi possível imprimir.',
+                            ),
+                          )
+                          .finally(() => setPrinting(null));
+                      }}
+                      className="absolute right-3 bottom-2 inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground shadow-sm transition-opacity hover:text-foreground focus-visible:opacity-100 disabled:opacity-60 sm:opacity-0 sm:group-hover:opacity-100"
+                    >
+                      <Printer className="size-4" aria-hidden />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </>
       )}
     </div>

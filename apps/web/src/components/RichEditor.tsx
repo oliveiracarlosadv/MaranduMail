@@ -40,6 +40,7 @@ import {
   Scissors,
   SeparatorHorizontal,
   SquareDashed,
+  SquareArrowOutDownRight,
   Strikethrough,
   Subscript as SubIcon,
   Superscript as SupIcon,
@@ -48,41 +49,47 @@ import {
   Undo2,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  profileCss,
+  useActiveStyles,
+  type StyleKey,
+  type TextStyleDef,
+} from '../lib/style-profiles';
+import { Link } from 'react-router';
 import { textToEditorHtml } from '../lib/email-out';
+import { ParagraphDialog } from './ParagraphDialog';
+import { EditorRulers } from './EditorRulers';
+import { ALL_FONTS, FONT_GROUPS } from '../lib/fonts';
 import { changeCase, PageBreak, sortSelection, WordFormat, type PageLayout } from './editor-format';
 
-export const FONTS = [
-  ['Arial', 'Arial, Helvetica, sans-serif'],
-  ['Calibri', 'Calibri, Carlito, sans-serif'],
-  ['Cambria', 'Cambria, Caladea, serif'],
-  ['Courier New', '"Courier New", Courier, monospace'],
-  ['Garamond', 'Garamond, "EB Garamond", serif'],
-  ['Georgia', 'Georgia, serif'],
-  ['Open Sans', '"Open Sans", Arial, sans-serif'],
-  ['Tahoma', 'Tahoma, Geneva, sans-serif'],
-  ['Times New Roman', '"Times New Roman", Times, serif'],
-  ['Trebuchet MS', '"Trebuchet MS", sans-serif'],
-  ['Verdana', 'Verdana, Geneva, sans-serif'],
-] as const;
+/** Fontes do editor (padrão, gratuitas e do sistema). */
+export { FONT_GROUPS } from '../lib/fonts';
 
+/** Tamanhos permitidos ao escrever: de 8 a 40 pontos (padrão 12). */
+export const MIN_SIZE = 8;
+export const MAX_SIZE = 40;
 export const SIZES = [
   '8',
   '9',
   '10',
+  '10,5',
   '11',
   '12',
+  '13',
   '14',
   '16',
   '18',
   '20',
+  '22',
   '24',
+  '26',
   '28',
+  '32',
   '36',
-  '48',
-  '72',
+  '40',
 ];
-const DEFAULT_SIZE = 11;
+const DEFAULT_SIZE = 12;
 const MAX_IMAGE = 5 * 1024 * 1024;
 
 const STANDARD_COLORS = [
@@ -303,7 +310,16 @@ function Palette({
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  children,
+  onLaunch,
+}: {
+  title: string;
+  children: ReactNode;
+  /** Abre a janela completa do grupo (a setinha no canto, como no Word). */
+  onLaunch?: () => void;
+}) {
   return (
     <div
       role="group"
@@ -311,9 +327,23 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       className="flex flex-none flex-col justify-between border-r border-border/70 px-2.5 last:border-r-0"
     >
       <div className="flex flex-col justify-center gap-1">{children}</div>
-      <span className="mt-1.5 hidden text-center text-[10px] tracking-wide text-muted-foreground @4xl:block">
-        {title}
-      </span>
+      <div className="mt-1.5 flex items-center justify-center gap-1">
+        <span className="hidden text-center text-[10px] tracking-wide text-muted-foreground @4xl:block">
+          {title}
+        </span>
+        {onLaunch && (
+          <button
+            type="button"
+            title={`${title}…`}
+            aria-label={`Mais opções de ${title}`}
+            onMouseDown={keep}
+            onClick={onLaunch}
+            className="inline-flex size-4 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            <SquareArrowOutDownRight className="size-3" aria-hidden />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -324,31 +354,47 @@ const Row = ({ children }: { children: ReactNode }) => (
 const Sep = () => <span className="mx-0.5 h-6 w-px bg-border" aria-hidden />;
 
 const STYLES = [
-  { id: 'normal', label: 'Normal', preview: { fontSize: '13px' } },
-  {
-    id: 'nospace',
-    label: 'Sem Espaçamento',
-    preview: { fontSize: '13px', letterSpacing: '-0.3px' },
-  },
-  { id: 'h1', label: 'Título 1', preview: { fontSize: '17px', fontWeight: 700 } },
-  { id: 'h2', label: 'Título 2', preview: { fontSize: '15px', fontWeight: 700 } },
-  { id: 'h3', label: 'Título 3', preview: { fontSize: '13px', fontWeight: 700 } },
-  {
-    id: 'quote',
-    label: 'Citação',
-    preview: { fontSize: '13px', fontStyle: 'italic', color: '#555' },
-  },
-] as const;
+  { id: 'normal', label: 'Normal', key: 'corpo' },
+  { id: 'nospace', label: 'Sem Espaçamento', key: 'corpo' },
+  { id: 'h1', label: 'Título 1', key: 'titulo1' },
+  { id: 'h2', label: 'Título 2', key: 'titulo2' },
+  { id: 'h3', label: 'Título 3', key: 'titulo3' },
+  { id: 'h4', label: 'Subtítulo 1', key: 'subtitulo1' },
+  { id: 'h5', label: 'Subtítulo 2', key: 'subtitulo2' },
+  { id: 'h6', label: 'Subtítulo 3', key: 'subtitulo3' },
+  { id: 'destaque', label: 'Texto destacado', key: 'destaque' },
+  { id: 'quote', label: 'Citação', key: 'corpo' },
+] as const satisfies readonly { id: string; label: string; key: StyleKey }[];
 type StyleId = (typeof STYLES)[number]['id'];
+
+/** Amostra do estilo na galeria (tamanho reduzido para caber). */
+function previewStyle(d: TextStyleDef, id: StyleId): CSSProperties {
+  return {
+    fontFamily: d.font,
+    fontSize: `${Math.min(Math.max(d.size * 1.05, 11), 18)}px`,
+    fontWeight: d.bold ? 700 : 400,
+    fontStyle: d.italic || id === 'quote' ? 'italic' : 'normal',
+    textDecoration: d.underline ? 'underline' : 'none',
+    textTransform: d.caps ? 'uppercase' : 'none',
+    color: id === 'quote' ? '#555555' : d.color,
+    background: d.background || 'transparent',
+    letterSpacing: id === 'nospace' ? '-0.3px' : undefined,
+  };
+}
 
 function currentStyle(e: Editor): StyleId {
   if (e.isActive('blockquote')) return 'quote';
-  for (const l of [1, 2, 3] as const) if (e.isActive('heading', { level: l })) return `h${l}`;
-  const p = e.getAttributes('paragraph') as { spaceAfter?: string | null };
+  for (const l of [1, 2, 3, 4, 5, 6] as const)
+    if (e.isActive('heading', { level: l })) return `h${l}`;
+  const p = e.getAttributes('paragraph') as { spaceAfter?: string | null; estilo?: string | null };
+  if (p.estilo === 'destaque') return 'destaque';
   return p.spaceAfter === '0' ? 'nospace' : 'normal';
 }
 
 function Ribbon({
+  showRuler,
+  setShowRuler,
+  styles,
   editor,
   showMarks,
   setShowMarks,
@@ -359,6 +405,9 @@ function Ribbon({
 }: {
   page?: PageLayout;
   onPageChange?: (p: PageLayout) => void;
+  showRuler?: boolean;
+  setShowRuler?: (v: boolean) => void;
+  styles: Record<StyleKey, TextStyleDef>;
   editor: Editor;
   showMarks: boolean;
   setShowMarks: (v: boolean) => void;
@@ -370,6 +419,7 @@ function Ribbon({
   const [linkOpen, setLinkOpen] = useState(false);
   const [href, setHref] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+  const [paraOpen, setParaOpen] = useState(false);
   const [fontColor, setFontColor] = useState('#C00000');
   const [hlColor, setHlColor] = useState('#FFFF00');
   const [shade, setShade] = useState('#D9E2F3');
@@ -388,11 +438,12 @@ function Ribbon({
     indent?: number;
     border?: string | null;
   };
-  const family = FONTS.find(([, v]) => v === ts.fontFamily)?.[1] ?? '';
-  const size = Number(ts.fontSize?.replace('pt', '')) || DEFAULT_SIZE;
+  const family = ALL_FONTS.find((f) => f.stack === ts.fontFamily)?.stack ?? '';
+  const blockSize = styles[STYLES.find((x) => x.id === currentStyle(editor))?.key ?? 'corpo'].size;
+  const size = Number(ts.fontSize?.replace('pt', '')) || blockSize || DEFAULT_SIZE;
   // Texto digitado no tamanho da fonte (null = mostra o tamanho atual do texto).
   const [typed, setTyped] = useState<string | null>(null);
-  const sizeText = typed ?? String(size);
+  const sizeText = typed ?? String(size).replace('.', ',');
   const setSizeText = setTyped;
   const inList = editor.isActive('bulletList') || editor.isActive('orderedList');
   const inTable = editor.isActive('table');
@@ -400,14 +451,17 @@ function Ribbon({
   const setPara = (attrs: Record<string, unknown>) =>
     c().updateAttributes('paragraph', attrs).updateAttributes('heading', attrs).run();
   const setSize = (n: number) => {
-    if (n >= 1 && n <= 400) c().setFontSize(`${n}pt`).run();
+    if (!Number.isFinite(n)) return;
+    const v = Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.round(n * 2) / 2));
+    c().setFontSize(`${v}pt`).run();
+    setTyped(null);
   };
   const step = (dir: 1 | -1) => {
-    const list = SIZES.map(Number);
+    const list = SIZES.map((x) => Number(x.replace(',', '.')));
     const next =
       dir > 0
-        ? (list.find((s) => s > size) ?? size + 10)
-        : ([...list].reverse().find((s) => s < size) ?? 1);
+        ? (list.find((s) => s > size) ?? MAX_SIZE)
+        : ([...list].reverse().find((s) => s < size) ?? MIN_SIZE);
     setSize(next);
   };
   const say = (t: string) => {
@@ -481,12 +535,15 @@ function Ribbon({
     };
     const chain = c();
     if (id !== 'quote' && editor.isActive('blockquote')) chain.lift('blockquote');
-    if (id === 'normal' || id === 'nospace') chain.setParagraph();
-    if (id === 'h1' || id === 'h2' || id === 'h3')
-      chain.setHeading({ level: Number(id[1]) as 1 | 2 | 3 });
+    if (id === 'normal' || id === 'nospace' || id === 'destaque') chain.setParagraph();
+    if (/^h[1-6]$/.test(id)) chain.setHeading({ level: Number(id[1]) as 1 | 2 | 3 | 4 | 5 | 6 });
     if (id === 'quote' && !editor.isActive('blockquote')) chain.setParagraph().setBlockquote();
     chain.run();
-    const base = { textAlign: keepAttrs.textAlign ?? null, indent: keepAttrs.indent ?? 0 };
+    const base = {
+      textAlign: keepAttrs.textAlign ?? null,
+      indent: keepAttrs.indent ?? 0,
+      estilo: id === 'destaque' ? 'destaque' : null,
+    };
     if (id === 'nospace') setPara({ ...base, spaceAfter: '0', lineHeight: '1' });
     else setPara({ ...base, spaceAfter: null, lineHeight: null });
   };
@@ -533,6 +590,17 @@ function Ribbon({
         {tabBtn('inicio', 'Página Inicial')}
         {tabBtn('inserir', 'Inserir')}
         {onPageChange && tabBtn('layout', 'Layout')}
+        {setShowRuler && (
+          <label className="ml-auto flex cursor-pointer items-center gap-1.5 px-2 text-xs text-muted-foreground select-none hover:text-foreground">
+            <input
+              type="checkbox"
+              className="size-3.5 accent-primary"
+              checked={!!showRuler}
+              onChange={(e) => setShowRuler(e.target.checked)}
+            />
+            Régua
+          </label>
+        )}
       </div>
 
       {tab === 'inicio' ? (
@@ -587,24 +655,28 @@ function Ribbon({
                     : c().unsetFontFamily().run()
                 }
               >
-                <option value="">Arial (padrão)</option>
-                {FONTS.map(([name, v]) => (
-                  <option key={name} value={v} style={{ fontFamily: v }}>
-                    {name}
-                  </option>
+                <option value="">Fonte do estilo</option>
+                {FONT_GROUPS.map(([group, fonts]) => (
+                  <optgroup key={group} label={group}>
+                    {fonts.map((f) => (
+                      <option key={f.name} value={f.stack} style={{ fontFamily: f.stack }}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
               <input
                 aria-label="Tamanho da fonte"
                 list="marandu-sizes"
+                title="Tamanho da fonte: de 8 a 40"
                 inputMode="decimal"
                 className={cn(select, 'w-14')}
                 value={sizeText}
                 onChange={(e) => {
                   setSizeText(e.target.value);
                   if (SIZES.includes(e.target.value)) {
-                    setSize(Number(e.target.value));
-                    setTyped(null);
+                    setSize(Number(e.target.value.replace(',', '.')));
                   }
                 }}
                 onKeyDown={(e) => {
@@ -808,7 +880,7 @@ function Ribbon({
             </Row>
           </Section>
 
-          <Section title="Parágrafo">
+          <Section title="Parágrafo" onLaunch={() => setParaOpen(true)}>
             <Row>
               <Tool
                 icon={List}
@@ -893,7 +965,9 @@ function Ribbon({
                 onClick={() =>
                   inList
                     ? c().liftListItem('listItem').run()
-                    : setPara({ indent: Math.max(0, (para.indent ?? 0) - 1) })
+                    : setPara({
+                        indent: Math.max(0, Math.round(((para.indent ?? 0) - 1.25) * 100) / 100),
+                      })
                 }
               />
               <Tool
@@ -902,7 +976,9 @@ function Ribbon({
                 onClick={() =>
                   inList
                     ? c().sinkListItem('listItem').run()
-                    : setPara({ indent: Math.min(10, (para.indent ?? 0) + 1) })
+                    : setPara({
+                        indent: Math.min(15, Math.round(((para.indent ?? 0) + 1.25) * 100) / 100),
+                      })
                 }
               />
               <Sep />
@@ -980,6 +1056,7 @@ function Ribbon({
                 <Item onClick={() => setPara({ spaceAfter: null })}>
                   Adicionar espaço depois do parágrafo
                 </Item>
+                <Item onClick={() => setParaOpen(true)}>Opções de Espaçamento de Linha…</Item>
               </Menu>
               <Sep />
               <Tool label="Sombreamento" onClick={() => setPara({ shading: shade })}>
@@ -1053,7 +1130,10 @@ function Ribbon({
                       active ? 'border-primary ring-1 ring-primary' : 'border-border',
                     )}
                   >
-                    <span className="truncate" style={s.preview}>
+                    <span
+                      className="max-w-full truncate px-0.5"
+                      style={previewStyle(styles[s.key], s.id)}
+                    >
                       AaBbCc
                     </span>
                     <span className="w-full truncate text-center text-[10px]">{s.label}</span>
@@ -1061,6 +1141,12 @@ function Ribbon({
                 );
               })}
             </div>
+            <Link
+              to="/configuracoes#estilos"
+              className="mt-1 text-center text-[11px] text-primary underline-offset-2 hover:underline"
+            >
+              Editar estilos…
+            </Link>
           </Section>
         </div>
       ) : tab === 'layout' && onPageChange ? (
@@ -1296,6 +1382,13 @@ function Ribbon({
           {notice}
         </p>
       )}
+      {paraOpen && (
+        <ParagraphDialog
+          editor={editor}
+          base={styles[STYLES.find((x) => x.id === currentStyle(editor))?.key ?? 'corpo']}
+          onClose={() => setParaOpen(false)}
+        />
+      )}
     </div>
   );
 }
@@ -1323,6 +1416,13 @@ export function RichEditor({
 }) {
   const [showMarks, setShowMarks] = useState(false);
   const [painter, setPainter] = useState<Mark[] | null>(null);
+  const styles = useActiveStyles();
+  // Régua: escolha de exibição guardada neste computador (não é dado pessoal).
+  const [showRuler, setShowRuler] = useState(() => localStorage.getItem('marandu-regua') !== '0');
+  const toggleRuler = (v: boolean) => {
+    setShowRuler(v);
+    localStorage.setItem('marandu-regua', v ? '1' : '0');
+  };
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -1384,28 +1484,39 @@ export function RichEditor({
   return (
     <div
       className={cn(
-        'max-w-full min-w-0 rounded-lg border border-input bg-background shadow-sm focus-within:border-primary/50',
+        'marandu-perfil max-w-full min-w-0 rounded-lg border border-input bg-background shadow-sm focus-within:border-primary/50',
         showMarks && 'show-marks',
         painter && 'painter-on',
       )}
     >
+      <style>{profileCss(styles)}</style>
       <Ribbon
+        styles={styles}
         editor={editor}
         {...(page && onPageChange ? { page, onPageChange } : {})}
         showMarks={showMarks}
         setShowMarks={setShowMarks}
+        {...(compact ? {} : { showRuler, setShowRuler: toggleRuler })}
         painter={painter}
         setPainter={setPainter}
       />
-      {page && page !== 'livre' ? (
-        <div className="overflow-x-auto bg-muted/60 px-3 py-6">
-          <div className={page === 'a4-paisagem' ? 'folha-a4 paisagem' : 'folha-a4'}>
+      {(() => {
+        const content =
+          page && page !== 'livre' ? (
+            <div className="overflow-x-auto bg-muted/60 px-3 py-6">
+              <div className={page === 'a4-paisagem' ? 'folha-a4 paisagem' : 'folha-a4'}>
+                <EditorContent editor={editor} />
+              </div>
+            </div>
+          ) : (
             <EditorContent editor={editor} />
-          </div>
-        </div>
-      ) : (
-        <EditorContent editor={editor} />
-      )}
+          );
+        return showRuler && !compact ? (
+          <EditorRulers editor={editor}>{content}</EditorRulers>
+        ) : (
+          content
+        );
+      })()}
     </div>
   );
 }

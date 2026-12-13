@@ -216,3 +216,139 @@ export async function importVCard(text: string): Promise<{ added: number; update
   }
   return { added, updated };
 }
+
+/** Decodifica o arquivo: UTF-8 e, se não for, Windows-1252 (Excel/Outlook no Windows). */
+export function decodeText(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/^\uFEFF/, '');
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+/** Divide um CSV em linhas e colunas (aspas, quebras de linha dentro de aspas, ; , ou tab). */
+export function parseCsvRows(text: string): string[][] {
+  const first = text.split(/\r?\n/, 1)[0] ?? '';
+  const count = (c: string) => first.split(c).length - 1;
+  const sep = [';', ',', '\t'].reduce((a, b) => (count(b) > count(a) ? b : a), ',');
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"' && cell === '') quoted = true;
+    else if (ch === sep) {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else cell += ch;
+  }
+  if (cell !== '' || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows.filter((r) => r.some((c) => c.trim()));
+}
+
+const EMAIL_RE = /[^\s<>"',;:]+@[^\s<>"',;:]+\.[^\s<>"',;:]+/g;
+
+/**
+ * Lê contatos de um .csv: Google Contatos, Outlook, ou uma planilha com colunas
+ * como Nome, E-mail, Telefone, Empresa. Linhas sem e-mail são ignoradas.
+ */
+export function parseContactsCsv(text: string): ContactInput[] {
+  const rows = parseCsvRows(text);
+  const head = (rows[0] ?? []).map((h) =>
+    h.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''),
+  );
+  const find = (re: RegExp, not?: RegExp) =>
+    head.flatMap((h, i) => (re.test(h) && !(not && not.test(h)) ? [i] : []));
+  const emailCols = find(/e-?mail|correo/, /type|tipo|label|rotulo|display/);
+  const hasHeader = emailCols.length > 0;
+  const data = hasHeader ? rows.slice(1) : rows;
+  const middle = find(/^(middle name|additional name|nome do meio)$/);
+  const lastName = find(/^(last name|family name|sobrenome|ultimo nome)$/);
+  // "Nome" sozinho é o nome completo; com uma coluna "Sobrenome", é o primeiro nome.
+  const fullName = lastName.length
+    ? find(/^(name|nome completo|full name|display name|nome de exibicao)$/)
+    : find(/^(name|nome|nome completo|full name|display name|nome de exibicao)$/);
+  const firstName = find(/^(first name|given name|nome|primeiro nome)$/);
+  const phone = find(/phone|telefone|celular|mobile|fone/, /type|tipo|label|rotulo/);
+  const company = find(
+    /company|organization|empresa|organizacao/,
+    /title|cargo|type|tipo|label|department|departamento|location/,
+  );
+  const notes = find(/^(notes|notas|observacoes|observacao|anotacoes)$/);
+  const pick = (r: string[], cols: number[]) =>
+    cols.map((i) => (r[i] ?? '').trim()).find((v) => v) ?? '';
+  const out: ContactInput[] = [];
+  for (const r of data) {
+    const source = hasHeader ? emailCols.map((i) => r[i] ?? '').join(' ') : r.join(' ');
+    const emails = [...new Set((source.match(EMAIL_RE) ?? []).map((e) => e.toLowerCase()))];
+    if (!emails.length) continue;
+    let name = hasHeader ? pick(r, fullName) : '';
+    if (hasHeader && !name) {
+      // Sem "Nome completo": junta primeiro nome, nome do meio e sobrenome.
+      name = [
+        pick(
+          r,
+          firstName.filter((i) => !fullName.includes(i)),
+        ),
+        pick(r, middle),
+        pick(r, lastName),
+      ]
+        .filter(Boolean)
+        .join(' ');
+    }
+    if (!hasHeader) name = r.map((c) => c.trim()).find((c) => c && !c.includes('@')) ?? '';
+    const ph = hasHeader ? pick(r, phone).split(':::')[0]!.trim() : '';
+    const co = hasHeader ? pick(r, company) : '';
+    const no = hasHeader ? pick(r, notes) : '';
+    for (const email of emails)
+      out.push({
+        email,
+        ...(name ? { name } : {}),
+        ...(ph ? { phone: ph } : {}),
+        ...(co ? { company: co } : {}),
+        ...(no ? { notes: no } : {}),
+      });
+  }
+  return out;
+}
+
+/** Importa .vcf ou .csv (o tipo é reconhecido pelo conteúdo). */
+export async function importContactsFile(
+  bytes: Uint8Array,
+): Promise<{ added: number; updated: number; kind: 'vcf' | 'csv' }> {
+  const text = decodeText(bytes);
+  const isVcf = /BEGIN:VCARD/i.test(text);
+  const list = isVcf ? parseVCard(text) : parseContactsCsv(text);
+  let added = 0;
+  let updated = 0;
+  for (const c of list) {
+    const had = await db.contacts.get(c.email);
+    await saveContact(c, isVcf ? 'vcard' : 'csv');
+    if (had) updated++;
+    else added++;
+  }
+  return { added, updated, kind: isVcf ? 'vcf' : 'csv' };
+}
+
+/** Apaga todos os contatos salvos neste computador (os e-mails ficam). Devolve quantos eram. */
+export async function deleteAllContacts(database: MaranduDB = db): Promise<number> {
+  const n = await database.contacts.count();
+  await database.contacts.clear();
+  return n;
+}

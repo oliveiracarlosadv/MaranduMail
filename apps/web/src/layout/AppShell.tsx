@@ -5,6 +5,7 @@ import {
   Folder,
   Info,
   CalendarClock,
+  MailCheck,
   Contact,
   LayoutDashboard,
   Menu,
@@ -106,6 +107,9 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
           </span>
         )}
       </NavLink>
+      <NavLink to="/leitura" className={navClass} onClick={onNavigate}>
+        <MailCheck className="size-4" aria-hidden /> Relatório de leitura
+      </NavLink>
 
       <p className="mt-4 mb-1 px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         Contas
@@ -200,7 +204,7 @@ export function AppShell() {
   }, [location.pathname, location.hash]);
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div className="relative flex h-dvh overflow-hidden">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-2">
         Pular para o conteúdo
       </a>
@@ -252,7 +256,7 @@ export function AppShell() {
           <SyncStatusBar className="ml-auto w-full max-w-md" />
         </header>
         <AuthBanner />
-        <main id="conteudo" className="flex-1 overflow-y-auto">
+        <main id="conteudo" className="relative flex-1 overflow-y-auto">
           <Outlet />
         </main>
       </div>

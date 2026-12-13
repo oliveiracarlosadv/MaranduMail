@@ -1,7 +1,8 @@
 import { sanitizeIncomingHtml } from '@marandu/email-html';
 import { resolveAdapter } from './adapters';
-import type { MessageRecord } from './db';
-import { printMessage } from './print';
+import type { EmailAddress } from '@marandu/email-core';
+import { db, type MessageRecord } from './db';
+import { printMessage, type PrintableMessage } from './print';
 import { bytesToBase64 } from '../providers/encoding';
 
 const escText = (t: string) =>
@@ -27,7 +28,7 @@ export async function printStoredMessage(
   const bodyHtml = d.body.html
     ? sanitizeIncomingHtml(d.body.html, { allowRemoteImages, inlineImages: inline }).html
     : escText(d.body.text ?? '');
-  printMessage({
+  await printWithContacts({
     subject: d.subject,
     from: d.from,
     to: d.to,
@@ -36,4 +37,35 @@ export async function printStoredMessage(
     attachments: d.attachments.filter((a) => !a.inline).map((a) => a.filename),
     bodyHtml,
   });
+}
+
+/** Troca os nomes pelos salvos nos Contatos (nome completo) antes de imprimir. */
+export async function withContactNames(list: EmailAddress[]): Promise<EmailAddress[]> {
+  const [accounts, profile] = await Promise.all([db.accounts.toArray(), db.profile.get('me')]);
+  return Promise.all(
+    list.map(async (a) => {
+      const email = a.address.trim().toLowerCase();
+      // Endereço de uma conta sua: nome de exibição da conta ou o nome do seu Perfil.
+      const own = accounts.find((x) => x.email.toLowerCase() === email);
+      if (own) {
+        const display =
+          own.displayName && own.displayName.toLowerCase() !== email
+            ? own.displayName
+            : profile?.name.trim();
+        if (display) return { name: display, address: a.address };
+      }
+      const c = await db.contacts.get(email);
+      return c?.name ? { name: c.name, address: a.address } : a;
+    }),
+  );
+}
+
+/** Imprime com os nomes completos dos Contatos no cabeçalho. */
+export async function printWithContacts(m: PrintableMessage): Promise<void> {
+  const [from, to, cc] = await Promise.all([
+    withContactNames([m.from]),
+    withContactNames(m.to),
+    withContactNames(m.cc),
+  ]);
+  printMessage({ ...m, from: from[0] ?? m.from, to, cc });
 }

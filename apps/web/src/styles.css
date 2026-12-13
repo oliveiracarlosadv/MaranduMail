@@ -244,3 +244,13 @@ body {
 .folha-a4 .marandu-editor div[data-page-break]::after {
   background: #ffffff;
 }
+
+/* "Não adicionar espaço entre parágrafos do mesmo estilo" */
+.marandu-editor p[data-contextual] + p[data-contextual],
+.marandu-perfil .marandu-editor p[data-contextual] + p[data-contextual] {
+  margin-top: 0;
+}
+.marandu-editor p[data-contextual]:has(+ p[data-contextual]),
+.marandu-perfil .marandu-editor p[data-contextual]:has(+ p[data-contextual]) {
+  margin-bottom: 0;
+}

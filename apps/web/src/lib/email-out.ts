@@ -1,9 +1,8 @@
 import { base64ToBytes } from '../providers/encoding';
 import type { OutgoingAttachment } from '../providers/mime';
+import { DEFAULT_STYLES, styleCss, type StyleKey, type TextStyleDef } from './style-profiles';
 
 export type InlineImage = OutgoingAttachment & { contentId: string };
-
-const FONT = 'font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.4;color:#000000';
 
 /**
  * Converte o HTML do editor em HTML para e-mail: estilos no próprio elemento (os programas de
@@ -12,15 +11,39 @@ const FONT = 'font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:
 export function toEmailHtml(
   editorHtml: string,
   page: 'livre' | 'a4-retrato' | 'a4-paisagem' = 'livre',
+  styles: Record<StyleKey, TextStyleDef> = DEFAULT_STYLES,
 ): { html: string; inlineImages: InlineImage[] } {
+  const FONT = styleCss(styles.corpo, false);
   const doc = new DOMParser().parseFromString(`<body>${editorHtml}</body>`, 'text/html');
   const add = (el: Element, css: string) => {
     const old = el.getAttribute('style')?.trim();
     el.setAttribute('style', old ? `${css};${old}` : css);
   };
 
+  // "Pelo menos X pt": muitos leitores de e-mail não entendem max(); vai o valor em pontos.
+  doc
+    .querySelectorAll('[style*="max(1.15em"]')
+    .forEach((el) =>
+      el.setAttribute(
+        'style',
+        (el.getAttribute('style') ?? '').replace(/max\(1\.15em,\s*([\d.]+pt)\)/g, '$1'),
+      ),
+    );
+  // Parágrafos seguidos com "não adicionar espaço entre parágrafos do mesmo estilo".
+  doc.querySelectorAll('p[data-contextual]').forEach((p) => {
+    const next = p.nextElementSibling;
+    if (next?.tagName === 'P' && next.hasAttribute('data-contextual')) {
+      p.setAttribute('style', `${p.getAttribute('style') ?? ''};margin-bottom:0`);
+      next.setAttribute('style', `${next.getAttribute('style') ?? ''};margin-top:0`);
+    }
+  });
   doc.querySelectorAll('p').forEach((p) => {
-    add(p, p.closest('td,th,li') ? 'margin:0' : 'margin:0 0 0.6em 0');
+    add(
+      p,
+      p.closest('td,th,li')
+        ? 'margin:0'
+        : styleCss(p.getAttribute('data-estilo') === 'destaque' ? styles.destaque : styles.corpo),
+    );
     if (!p.textContent?.trim() && !p.querySelector('img,br'))
       p.appendChild(doc.createElement('br'));
   });
@@ -56,9 +79,18 @@ export function toEmailHtml(
     .forEach((b) =>
       add(b, 'margin:0 0 0 0.8ex;border-left:2px solid #cccccc;padding-left:1ex;color:#444444'),
     );
-  doc.querySelectorAll('h1').forEach((h) => add(h, 'font-size:20pt;margin:0.4em 0'));
-  doc.querySelectorAll('h2').forEach((h) => add(h, 'font-size:16pt;margin:0.4em 0'));
-  doc.querySelectorAll('h3').forEach((h) => add(h, 'font-size:13pt;margin:0.4em 0'));
+  (
+    [
+      ['h1', 'titulo1'],
+      ['h2', 'titulo2'],
+      ['h3', 'titulo3'],
+      ['h4', 'subtitulo1'],
+      ['h5', 'subtitulo2'],
+      ['h6', 'subtitulo3'],
+    ] as const
+  ).forEach(([tag, key]) =>
+    doc.querySelectorAll(tag).forEach((h) => add(h, styleCss(styles[key]))),
+  );
   doc.querySelectorAll('a').forEach((a) => {
     a.setAttribute('target', '_blank');
     a.setAttribute('rel', 'noopener noreferrer');

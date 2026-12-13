@@ -1,7 +1,16 @@
 import type { EmailAddress, MessageDetail } from '@marandu/email-core';
 import { Button, Input, Label } from '@marandu/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowLeft, CalendarClock, LoaderCircle, Paperclip, Printer, Send, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarClock,
+  LoaderCircle,
+  MailCheck,
+  Paperclip,
+  Printer,
+  Send,
+  X,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { resolveAdapter } from '../lib/adapters';
@@ -14,10 +23,19 @@ import type { PageLayout } from '../components/editor-format';
 import { SignaturePreview } from '../components/SignatureSettings';
 import { saveContact } from '../lib/contacts';
 import { signatureFor, signatureHtml, withSignature } from '../lib/signatures';
+import { activeStyles } from '../lib/style-profiles';
+import { trackSent } from '../lib/read-receipts';
+import { playSentSound } from '../lib/sounds';
+import { UnsavedRecipients } from '../components/UnsavedRecipients';
 import { htmlToPlainText, textToEditorHtml, toEmailHtml } from '../lib/email-out';
-import { buildMime, type OutgoingAttachment, type OutgoingMessage } from '../providers/mime';
+import {
+  buildMime,
+  newMessageId,
+  type OutgoingAttachment,
+  type OutgoingMessage,
+} from '../providers/mime';
 import { sanitizeIncomingHtml } from '@marandu/email-html';
-import { printMessage } from '../lib/print';
+import { printWithContacts } from '../lib/print-message';
 import { nowMs, quickTimes, scheduleMessage, toLocalInput, whenFmt } from '../lib/scheduled';
 
 const MAX_ATTACHMENTS_BYTES = 24 * 1024 * 1024; // limite do Gmail: 25 MB por mensagem
@@ -87,6 +105,7 @@ export function ComposePage() {
   const signatures = useLiveQuery(() => db.signatures.toArray(), [], []);
   // undefined = a assinatura da conta (ou a padrão); '' = sem assinatura; id = a escolhida.
   const [page, setPage] = useState<PageLayout>('livre');
+  const [askReceipt, setAskReceipt] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [customWhen, setCustomWhen] = useState('');
   const [sigChoice, setSigChoice] = useState<string | undefined>(undefined);
@@ -192,7 +211,7 @@ export function ComposePage() {
       })),
     );
     const fullBody = withSignature(draft.body, signature ? signatureHtml(signature) : '');
-    const email = toEmailHtml(fullBody, page);
+    const email = toEmailHtml(fullBody, page, await activeStyles());
     const message: OutgoingMessage = {
       from:
         account.displayName && account.displayName !== account.email
@@ -207,6 +226,8 @@ export function ComposePage() {
       inlineImages: email.inlineImages,
       ...(draft.inReplyTo ? { inReplyTo: draft.inReplyTo } : {}),
       ...(draft.references ? { references: draft.references } : {}),
+      messageId: newMessageId(account.email),
+      ...(askReceipt ? { requestReadReceipt: true } : {}),
       attachments,
     };
     const all = [...to.ok, ...cc.ok, ...bcc.ok];
@@ -230,11 +251,13 @@ export function ComposePage() {
         recipients: p.all.map((a) => a.address),
         ...(draft.threadId ? { threadId: draft.threadId } : {}),
       });
+      await trackSent(account.id, p.message);
       // Quem recebeu vira contato salvo (sem apagar o que você já editou).
       for (const r of p.all)
         await saveContact({ email: r.address, ...(r.name ? { name: r.name } : {}) }).catch(
           () => {},
         );
+      void playSentSound();
       setStatus({ kind: 'sent', text: 'Mensagem enviada.' });
       void checkNow();
       window.setTimeout(() => navigate('/caixa/entrada'), 1200);
@@ -280,7 +303,7 @@ export function ComposePage() {
   const printDraft = () => {
     if (!account) return;
     const fullBody = withSignature(draft.body, signature ? signatureHtml(signature) : '');
-    printMessage({
+    void printWithContacts({
       subject: draft.subject,
       from: account.displayName
         ? { name: account.displayName, address: account.email }
@@ -470,6 +493,7 @@ export function ComposePage() {
             </div>
           </>
         )}
+        <UnsavedRecipients fields={[draft.to, draft.cc, draft.bcc]} />
         <div className="grid gap-1 sm:grid-cols-[5rem_1fr] sm:items-center">
           <Label htmlFor="assunto">Assunto</Label>
           <Input
@@ -524,6 +548,18 @@ export function ComposePage() {
               e.target.value = '';
             }}
           />
+          <label
+            className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-input px-3 text-sm"
+            title="Pede ao programa de quem recebe que avise quando a mensagem for aberta. Nem todos atendem."
+          >
+            <input
+              type="checkbox"
+              className="size-4 accent-primary"
+              checked={askReceipt}
+              onChange={(e) => setAskReceipt(e.target.checked)}
+            />
+            <MailCheck className="size-4" aria-hidden /> Solicitar confirmação de leitura
+          </label>
           <Button
             type="button"
             variant="outline"
@@ -553,8 +589,9 @@ export function ComposePage() {
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        O editor completo (formatação estilo Word, assinatura e modelos) chega na Etapa 4. Por
-        enquanto, a mensagem vai em texto simples, que funciona em qualquer leitor de e-mail.
+        A mensagem vai formatada (HTML) e também em texto simples, para leitores de e-mail que não
+        mostram formatação. Os estilos seguem o perfil escolhido em Configurações → Estilos do
+        editor.
       </p>
     </form>
   );

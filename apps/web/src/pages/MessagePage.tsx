@@ -17,19 +17,88 @@ import {
   ShieldAlert,
   Star,
   Trash2,
+  MailCheck,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { resolveAdapter } from '../lib/adapters';
+import { answerReceipt, sendReadReceipt } from '../lib/read-receipts';
 import { db, type MessageRecord } from '../lib/db';
 import { saveGeneratedFile } from '../lib/folders';
 import { moveTo, setStarred, setUnread } from '../lib/message-actions';
-import { printMessage } from '../lib/print';
+import { printWithContacts } from '../lib/print-message';
 import { useSettings } from '../lib/settings';
 import { formatAddress } from '../providers/addresses';
 import { saveContact } from '../lib/contacts';
 
 /** Salva o remetente nos contatos (ou mostra que já está salvo). */
+/** Pedido de confirmação de leitura: pergunta uma vez; só envia se o usuário aceitar. */
+function ReadReceiptAsk({
+  msgKey,
+  detail,
+  account,
+}: {
+  msgKey: string;
+  detail: MessageDetail;
+  account: { id: string; email: string; displayName?: string };
+}) {
+  const answer = useLiveQuery(() => db.receiptAnswers.get(msgKey), [msgKey]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  if (!detail.readReceiptTo) return null;
+  if (detail.from.address.toLowerCase() === account.email.toLowerCase()) return null;
+  if (answer)
+    return (
+      <p className="text-xs text-muted-foreground">
+        {answer.sent
+          ? 'Confirmação de leitura enviada.'
+          : 'Você não enviou a confirmação de leitura.'}
+      </p>
+    );
+  return (
+    <div
+      role="region"
+      aria-label="Pedido de confirmação de leitura"
+      className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm"
+    >
+      <MailCheck className="size-4 text-primary" aria-hidden />
+      <span className="min-w-0 flex-1">
+        Quem enviou pediu uma confirmação de leitura. Enviar o aviso de que você abriu esta
+        mensagem?
+      </span>
+      <Button
+        type="button"
+        size="sm"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setErr(null);
+          try {
+            await sendReadReceipt(detail, account);
+            await answerReceipt(msgKey, true);
+          } catch (e) {
+            setErr(e instanceof Error ? e.message : 'Não foi possível enviar.');
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        Enviar confirmação
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        disabled={busy}
+        onClick={() => void answerReceipt(msgKey, false)}
+      >
+        Não enviar
+      </Button>
+      {err && <span className="w-full text-xs text-destructive">{err}</span>}
+    </div>
+  );
+}
+
 function SaveContactButton({ name, email }: { name: string; email: string }) {
   const saved = useLiveQuery(() => db.contacts.get(email.toLowerCase()), [email]);
   if (!email) return null;
@@ -215,7 +284,7 @@ export function MessagePage() {
             onClick={() =>
               detail &&
               body &&
-              printMessage({
+              void printWithContacts({
                 subject: m.subject,
                 from: m.from,
                 to: detail.to,
@@ -300,6 +369,17 @@ export function MessagePage() {
           )}
         </p>
       </header>
+      {detail && account && (
+        <ReadReceiptAsk
+          msgKey={key}
+          detail={detail}
+          account={{
+            id: account.id,
+            email: account.email,
+            ...(account.displayName ? { displayName: account.displayName } : {}),
+          }}
+        />
+      )}
 
       {error && (
         <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">

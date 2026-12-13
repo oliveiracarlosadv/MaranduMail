@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildMime } from '../providers/mime';
 import { htmlToPlainText, textToEditorHtml, toEmailHtml } from './email-out';
+import { PRESETS } from './style-profiles';
 
 const PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -14,7 +15,7 @@ describe('editor → e-mail', () => {
     expect(html).toContain('<strong>Olá</strong>');
     expect(html).toContain('color: #ff0000');
     expect(html).toContain('text-align: center');
-    expect(html).toContain('<p style="margin:0 0 0.6em 0"><br></p>');
+    expect(html).toMatch(/<p style="[^"]*margin:0pt 0 8pt 0cm[^"]*"><br><\/p>/);
     expect(html).toMatch(/<table[^>]*border-collapse:collapse/);
     expect(html).toMatch(/<td[^>]*border:1px solid #b5b5b5/);
   });
@@ -37,6 +38,21 @@ describe('editor → e-mail', () => {
     expect(mime).toMatch(/Content-Type: multipart\/related; type="multipart\/alternative"/);
     expect(mime).toContain(`Content-ID: <${inlineImages[0]!.contentId}>`);
     expect(mime).toContain('Content-Disposition: inline; filename="imagem-1.png"');
+  });
+
+  it('aplica o perfil de estilos (títulos, subtítulos, destaque e corpo)', () => {
+    const juridico = PRESETS.find((p) => p.name.startsWith('Jurídico'))!.styles;
+    const { html } = toEmailHtml(
+      '<h1>Petição</h1><h4>Dos fatos</h4><p>Texto.</p><p data-estilo="destaque">Atenção</p>',
+      'livre',
+      juridico,
+    );
+    expect(html).toMatch(/<h1 style="[^"]*Times New Roman[^"]*text-transform:uppercase/);
+    expect(html).toMatch(/<h4 style="[^"]*font-weight:bold/);
+    expect(html).toMatch(
+      /<p style="[^"]*text-align:justify[^"]*text-indent:1.25cm[^"]*">Texto.<\/p>/,
+    );
+    expect(html).toMatch(/data-estilo="destaque" style="[^"]*background-color:#FFF2CC/);
   });
 
   it('gera o texto puro e converte texto em parágrafos escapados', () => {

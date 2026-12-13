@@ -1,3 +1,4 @@
+import { DEFAULT_STYLES, STYLE_KEYS, type StyleProfile } from './style-profiles';
 import { saveContact, type ContactInput } from './contacts';
 import { z } from 'zod';
 import { DEFAULT_PROFILE, DEFAULT_SETTINGS, db, type MaranduDB } from './db';
@@ -82,6 +83,16 @@ export const backupSchema = z.object({
     )
     .max(50000)
     .optional(),
+  styleProfiles: z
+    .array(
+      z.object({
+        name: z.string().max(60),
+        active: z.boolean(),
+        styles: z.record(z.string(), z.record(z.string(), z.unknown())),
+      }),
+    )
+    .max(50)
+    .optional(),
 });
 
 export type BackupFile = z.infer<typeof backupSchema>;
@@ -158,6 +169,11 @@ export async function createBackup(
       displayName,
       color,
       isDefault,
+    })),
+    styleProfiles: (await database.styleProfiles.toArray()).map(({ name, active, styles }) => ({
+      name,
+      active,
+      styles: styles as unknown as Record<string, Record<string, unknown>>,
     })),
     contacts: (await database.contacts.toArray()).map(
       ({ email, name, phone, company, notes, favorite }) => ({
@@ -236,6 +252,24 @@ export async function restoreBackup(json: string, database: MaranduDB = db): Pro
       }
     },
   );
+  if (b.styleProfiles?.length) {
+    const now = Date.now();
+    await database.styleProfiles.clear();
+    for (const p of b.styleProfiles) {
+      // Campos que faltarem no arquivo vêm do modelo padrão.
+      const styles = Object.fromEntries(
+        STYLE_KEYS.map((k) => [k, { ...DEFAULT_STYLES[k], ...(p.styles[k] ?? {}) }]),
+      ) as StyleProfile['styles'];
+      await database.styleProfiles.add({
+        id: crypto.randomUUID(),
+        name: p.name,
+        active: p.active,
+        styles,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+  }
   for (const c of b.contacts ?? []) {
     try {
       await saveContact(defined(c) as ContactInput, 'manual', database);

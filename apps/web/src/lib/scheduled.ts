@@ -1,5 +1,7 @@
 import { resolveAdapter } from './adapters';
 import { saveContact } from './contacts';
+import { trackSent } from './read-receipts';
+import { playSentSound } from './sounds';
 import { db, type ScheduledRecord } from './db';
 import { showNotification } from './notifications';
 import { buildMime } from '../providers/mime';
@@ -74,12 +76,14 @@ export async function sendDueScheduled(now = Date.now()): Promise<number> {
           ...(r.threadId ? { threadId: r.threadId } : {}),
         });
         await db.scheduled.delete(r.id);
+        await trackSent(r.accountId, r.message).catch(() => undefined);
         sent++;
         for (const a of [...r.message.to, ...(r.message.cc ?? []), ...(r.message.bcc ?? [])])
           await saveContact({ email: a.address, ...(a.name ? { name: a.name } : {}) }).catch(
             () => undefined,
           );
         void showNotification('E-mail programado enviado', r.subject || '(sem assunto)');
+        void playSentSound();
       } catch (e) {
         await db.scheduled.update(r.id, {
           status: 'erro',

@@ -13,6 +13,9 @@ const TOPICS = [
   ['ia', 'IA de escrita'],
   ['escrever', 'Escrever (editor)'],
   ['contatos', 'Contatos'],
+  ['estilos', 'Estilos, fontes e régua'],
+  ['leitura', 'Confirmação de leitura'],
+  ['programar', 'Programar e imprimir'],
   ['assinatura', 'Assinatura'],
   ['backup', 'Backup e pastas'],
   ['instalar', 'Instalar e atualizar'],
@@ -305,13 +308,72 @@ export function ManualPage() {
       <Topic id="contatos" title="Contatos">
         <p>
           Na aba <strong>Contatos</strong> você salva nome, e-mail, telefone, empresa e observações;
-          busca, marca favoritos, edita e exclui. Para trazer seus contatos do Google, do Outlook ou
-          do celular, exporte um arquivo <strong>.vcf</strong> lá e use{' '}
-          <strong>Importar (.vcf)</strong>. <strong>Salvar contatos dos e-mails</strong> cria
-          contatos com quem já trocou mensagens com você, e quem recebe seus e-mails é salvo
-          automaticamente. Ao abrir uma mensagem, use <strong>+ Salvar contato</strong>.
+          busca, marca favoritos, edita e exclui. Para trazer seus contatos do Google, do Outlook,
+          do celular ou de uma planilha, use <strong>Importar (.vcf ou .csv)</strong>: o app
+          reconhece as colunas (Nome, Sobrenome, E-mail, Telefone, Empresa…), inclusive o CSV do
+          Outlook em português. <strong>Exportar (.vcf)</strong> leva os contatos para outros
+          programas. <strong>Apagar todos</strong> limpa a lista (pede que você digite APAGAR; os
+          e-mails não são apagados).
         </p>
-        <p>Ao digitar no Para, Cc ou Cco, os contatos aparecem como sugestão (setas e Enter).</p>
+        <p>
+          Quem recebe seus e-mails é salvo automaticamente. No Escrever, endereços que ainda não
+          estão nos Contatos aparecem abaixo do Para: clique para salvar com o nome completo. Ao
+          abrir uma mensagem, use <strong>+ Salvar contato</strong>. Ao digitar no Para, Cc ou Cco,
+          os contatos aparecem como sugestão (setas e Enter).
+        </p>
+      </Topic>
+
+      <Topic id="estilos" title="Estilos, fontes, parágrafo e régua">
+        <p>
+          Em <strong>Configurações → Estilos do editor</strong> você salva o seu perfil: Títulos 1,
+          2 e 3, Subtítulos 1, 2 e 3, Texto destacado e Corpo do texto, cada um com fonte, tamanho,
+          negrito/itálico/sublinhado, maiúsculas, cor, alinhamento, entre linhas, espaço antes e
+          depois e recuos. Há modelos prontos (Padrão em Arial, Jurídico em Times New Roman,
+          Clássico em Palatino Linotype) e você pode ter vários perfis. No editor, escolha o estilo
+          na caixa <strong>Estilos</strong>.
+        </p>
+        <p>
+          Fontes: Arial, Times New Roman e Palatino Linotype são as padrão; há também fontes
+          gratuitas incluídas no app (Lora, Merriweather, EB Garamond, Roboto, Open Sans e outras).
+          O tamanho vai de 8 a 40; o padrão é 12, com texto justificado.
+        </p>
+        <p>
+          A setinha no canto do grupo <strong>Parágrafo</strong> abre a janela com recuo à esquerda
+          e à direita, recuo especial (primeira linha ou deslocamento), espaço antes e depois,
+          espaçamento entre linhas (simples, 1,5, duplo, pelo menos, exatamente, múltiplos) e “não
+          adicionar espaço entre parágrafos do mesmo estilo”. As <strong>réguas</strong> em cima e
+          na lateral mostram centímetros; na de cima, arraste ▽ (primeira linha), △ (deslocamento),
+          ▭ (recuo à esquerda) e △ à direita. A caixa <strong>Régua</strong> mostra ou esconde.
+        </p>
+      </Topic>
+
+      <Topic id="leitura" title="Confirmação e relatório de leitura">
+        <p>
+          No Escrever, marque <strong>Solicitar confirmação de leitura</strong>. Em{' '}
+          <strong>Relatório de leitura</strong> você vê, para cada envio, quem confirmou e quando.
+          Atenção: quem decide é o programa de quem recebe. Alguns enviam sozinhos, outros
+          perguntam, e alguns (como o Gmail pessoal) nunca enviam; “aguardando” não quer dizer que
+          não foi lido.
+        </p>
+        <p>
+          Quando alguém pede confirmação a você, a mensagem aberta pergunta se quer enviar. Nada é
+          enviado sem você clicar.
+        </p>
+      </Topic>
+
+      <Topic id="programar" title="Programar envio e imprimir">
+        <p>
+          No Escrever, <strong>Programar</strong> escolhe dia e hora. O e-mail fica em{' '}
+          <strong>Programados</strong> (mudar horário, enviar agora ou cancelar) e sai sozinho com o
+          app aberto; se o app estiver fechado na hora, sai assim que você abri-lo.
+        </p>
+        <p>
+          <strong>Imprimir</strong> aparece na mensagem aberta, em cada e-mail das listas e no
+          Escrever. O cabeçalho traz REMETENTE, DESTINATÁRIO (com o nome completo salvo nos
+          Contatos; para as suas contas, o nome de exibição ou o nome do seu Perfil), DATA DE ENVIO
+          e ASSUNTO, e uma linha verde antes do texto. Ao salvar como PDF, o nome sugerido é o
+          assunto. Ao enviar, toca um som de vento (desligue em Configurações → Notificações).
+        </p>
       </Topic>
 
       <Topic id="assinatura" title="Assinatura de e-mail">

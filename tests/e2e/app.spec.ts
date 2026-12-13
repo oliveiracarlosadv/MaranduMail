@@ -301,3 +301,53 @@ test('Programar envio: aparece em Programados e pode ser cancelado', async ({ pa
   await lista.getByRole('button', { name: /Cancelar envio/ }).click();
   await expect(page.getByText('Nenhum envio programado.')).toBeVisible();
 });
+
+test('Estilos do editor: perfil com modelo Jurídico e Relatório de leitura', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  await page.goto('./configuracoes#estilos');
+  await page.getByRole('button', { name: 'Novo perfil' }).click();
+  await page.getByLabel('Nome do perfil de estilos').fill('Petições');
+  await page.getByLabel('Começar de').selectOption({ label: 'Modelo: Jurídico (Times New Roman)' });
+  await page.getByRole('button', { name: 'Criar perfil' }).click();
+  await expect(page.getByLabel('Perfil em uso')).toHaveValue(/.+/);
+  await expect(page.getByLabel('Perfil em uso').locator('option:checked')).toHaveText('Petições');
+  await expect(page.locator('#est-corpo-alin')).toHaveValue('justify');
+  await page.locator('#est-corpo-tam').fill('13');
+  await page.reload();
+  await expect(page.locator('#est-corpo-tam')).toHaveValue('13');
+  await page.getByRole('link', { name: 'Relatório de leitura' }).click();
+  await expect(page.getByRole('heading', { name: 'Relatório de leitura' })).toBeVisible();
+  await expect(page.getByText('Nenhum envio com confirmação de leitura.')).toBeVisible();
+});
+
+test('a janela nunca rola além do app (sem tela vazia/preta no fim)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Medido em tela grande.');
+  await page.setViewportSize({ width: 1300, height: 700 });
+  await page.goto('./');
+  await skipWelcome(page);
+  for (const name of [
+    'Configurações',
+    'Contatos',
+    'Manual',
+    'Relatório de leitura',
+    'Programados',
+  ]) {
+    await page.getByRole('link', { name, exact: true }).first().click();
+    await page.waitForTimeout(300);
+    const [doc, win] = await page.evaluate(() => [
+      document.scrollingElement!.scrollHeight,
+      window.innerHeight,
+    ]);
+    expect(doc, name).toBeLessThanOrEqual(win);
+    // Ids repetidos fazem um rótulo apontar para o campo errado.
+    const dup = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+      return ids.filter((id, i) => ids.indexOf(id) !== i);
+    });
+    expect(dup, `${name}: ids repetidos`).toEqual([]);
+  }
+});

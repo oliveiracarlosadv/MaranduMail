@@ -11,6 +11,20 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.7.0',
+    date: '2026-12-13',
+    items: [
+      'Programar envio: escolha dia e hora; acompanhe, mude ou cancele em Programados.',
+      'Botão Imprimir em cada e-mail da lista (Entrada, Enviados…) e no Escrever. O cabeçalho mostra remetente, destinatário, data e assunto, e o PDF recebe o nome do assunto.',
+      'Confirmação de leitura: peça ao enviar e acompanhe em Relatório de leitura.',
+      'Perfis de estilo: Títulos, Subtítulos, Texto destacado e Corpo do jeito que você quiser (Configurações → Estilos do editor).',
+      'Fontes gratuitas incluídas no app; padrão Arial, Times New Roman e Palatino Linotype. Tamanho de 8 a 40, padrão 12, justificado.',
+      'Janela Parágrafo (recuos, primeira linha, deslocamento, espaçamento) e réguas em cima e na lateral.',
+      'Contatos: importar .csv, salvar ao escrever, apagar todos. Enviados em tabela com data, assunto e destinatário.',
+      'Leitura do e-mail com margens confortáveis e som de vento ao enviar.',
+    ],
+  },
+  {
     version: '0.6.0',
     date: '2026-12-13',
     items: [

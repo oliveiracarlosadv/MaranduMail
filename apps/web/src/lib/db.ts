@@ -1,3 +1,5 @@
+import type { ReceiptRecord } from './read-receipts';
+import type { StyleProfile } from './style-profiles';
 import type { OutgoingMessage } from '../providers/mime';
 import Dexie, { type EntityTable } from 'dexie';
 import type { FolderRole, MessageSummary, ProviderKind } from '@marandu/email-core';
@@ -98,7 +100,7 @@ export interface ContactRecord {
   company?: string;
   notes?: string;
   favorite?: boolean;
-  source: 'manual' | 'mensagens' | 'vcard';
+  source: 'manual' | 'mensagens' | 'vcard' | 'csv';
   createdAt: number;
   updatedAt: number;
 }
@@ -113,6 +115,8 @@ export interface AppSettings {
   /** Intervalo de verificação de novos e-mails, em minutos (padrão 3). */
   syncIntervalMinutes: number;
   notificationsEnabled: boolean;
+  /** Som de vento ao enviar um e-mail. */
+  sendSound: boolean;
   blockRemoteImages: boolean;
   /** Assistente de escrita: desativado, IA embutida do navegador ou Ollama no computador. */
   aiProvider: AiProvider;
@@ -163,6 +167,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   density: 'comfortable',
   syncIntervalMinutes: DEFAULT_SYNC_INTERVAL_MINUTES,
   notificationsEnabled: false,
+  sendSound: true,
   blockRemoteImages: true,
   aiProvider: 'off',
   ollamaUrl: 'http://localhost:11434',
@@ -195,6 +200,10 @@ export class MaranduDB extends Dexie {
   contacts!: EntityTable<ContactRecord, 'id'>;
   signatures!: EntityTable<SignatureRecord, 'id'>;
   scheduled!: EntityTable<ScheduledRecord, 'id'>;
+  styleProfiles!: EntityTable<StyleProfile, 'id'>;
+  receipts!: EntityTable<ReceiptRecord, 'messageId'>;
+  receiptScans!: EntityTable<{ key: string; at: number }, 'key'>;
+  receiptAnswers!: EntityTable<{ key: string; sent: boolean; at: number }, 'key'>;
 
   constructor(name = 'marandu-mail') {
     super(name);
@@ -207,7 +216,12 @@ export class MaranduDB extends Dexie {
       folderHandles: 'id',
     });
     this.version(2).stores({ contacts: 'id, name, updatedAt', signatures: 'id, name' });
-    this.version(3).stores({ scheduled: 'id, sendAt, accountId' });
+    this.version(3).stores({ scheduled: 'id, sendAt, accountId', styleProfiles: 'id' });
+    this.version(4).stores({
+      receipts: 'messageId, sentAt, accountId',
+      receiptScans: 'key',
+      receiptAnswers: 'key',
+    });
   }
 }
 

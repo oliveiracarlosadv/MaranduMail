@@ -15,7 +15,9 @@ import { MAX_SYNC_INTERVAL_MINUTES, MIN_SYNC_INTERVAL_MINUTES } from '@marandu/s
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AVATAR_COLORS, AVATAR_ICONS, Avatar } from '../components/Avatar';
+import { playWind } from '../lib/sounds';
 import { SignatureSettings } from '../components/SignatureSettings';
+import { StyleProfileSettings } from '../components/StyleProfileSettings';
 import {
   browserAiAvailability,
   browserAiReview,
@@ -55,6 +57,7 @@ import { THEME_STORAGE_KEY } from '../lib/theme';
 const SECTIONS = [
   ['perfil', 'Perfil'],
   ['assinaturas', 'Assinaturas'],
+  ['estilos', 'Estilos do editor'],
   ['aparencia', 'Aparência'],
   ['sincronizacao', 'Sincronização'],
   ['notificacoes', 'Notificações'],
@@ -371,8 +374,19 @@ function NotificationsSection() {
     <Section
       id="notificacoes"
       title="Notificações"
-      description="Aviso na tela quando chega e-mail novo e o app está em segundo plano."
+      description="Aviso na tela quando chega e-mail novo e o app está em segundo plano, e o som ao enviar."
     >
+      <div className="flex flex-wrap items-center gap-3">
+        <Switch
+          id="som-envio"
+          checked={s.sendSound}
+          onCheckedChange={(v) => void updateSettings({ sendSound: v })}
+        />
+        <Label htmlFor="som-envio">Som de vento ao enviar um e-mail</Label>
+        <Button variant="outline" size="sm" onClick={() => playWind()}>
+          Ouvir
+        </Button>
+      </div>
       {perm === 'unsupported' ? (
         <p className="text-sm text-muted-foreground">Este navegador não oferece notificações.</p>
       ) : (
@@ -921,6 +935,13 @@ export function SettingsPage() {
         description="Crie, edite e guarde assinaturas com texto, imagem ou HTML. A assinatura padrão entra no fim de cada e-mail novo, e você pode escolher outra para cada conta."
       >
         <SignatureSettings />
+      </Section>
+      <Section
+        id="estilos"
+        title="Estilos do editor"
+        description="Salve o seu perfil de estilos: Títulos 1, 2 e 3, Subtítulos 1, 2 e 3, Texto destacado e o Corpo do texto (fonte, tamanho, recuo, alinhamento e parágrafo). Crie vários perfis e escolha o que está em uso."
+      >
+        <StyleProfileSettings />
       </Section>
       <AppearanceSection />
       <SyncSection />

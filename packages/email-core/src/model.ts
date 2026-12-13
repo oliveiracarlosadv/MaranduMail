@@ -64,6 +64,10 @@ export interface MessageDetail extends MessageSummary {
   internetMessageId?: string;
   /** Cabeçalho References, para manter a conversa nas respostas. */
   references?: string;
+  /** Quem enviou pediu confirmação de leitura para este endereço (Disposition-Notification-To). */
+  readReceiptTo?: string;
+  /** Se esta mensagem é uma confirmação de leitura: o texto da parte message/disposition-notification. */
+  dispositionReport?: string;
 }
 
 export interface Capabilities {

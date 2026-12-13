@@ -270,6 +270,11 @@ export function createImapAdapter(
     });
     const date = p.date ? Date.parse(p.date) : Date.now();
     const pop = isPop;
+    const dnt = p.headers.find((h) => h.key === 'disposition-notification-to')?.value;
+    const reportAtt = attachments.find(
+      (a) => a.mimeType.toLowerCase() === 'message/disposition-notification',
+    );
+    const report = reportAtt ? new TextDecoder().decode(contents.get(reportAtt.id)) : undefined;
     const detail: MessageDetail = {
       id,
       accountId,
@@ -289,6 +294,8 @@ export function createImapAdapter(
       attachments,
       ...(p.messageId ? { internetMessageId: p.messageId } : {}),
       ...(p.references ? { references: p.references } : {}),
+      ...(dnt ? { readReceiptTo: dnt } : {}),
+      ...(report ? { dispositionReport: report } : {}),
     };
     const entry = { detail, contents };
     parsed.set(id, entry);

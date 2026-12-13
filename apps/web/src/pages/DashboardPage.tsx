@@ -125,7 +125,7 @@ export function DashboardPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
           {greeting()}
-          {profile.name ? `, ${profile.name.split(' ')[0]}` : ''}!
+          {profile.name.trim() ? `, ${profile.name.trim()}` : ''}!
         </h1>
         <p className="text-sm text-muted-foreground">Resumo das suas contas e da sincronização.</p>
       </div>

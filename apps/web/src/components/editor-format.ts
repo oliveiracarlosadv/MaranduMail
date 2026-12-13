@@ -49,6 +49,23 @@ const dataAttr = (name: string, table: Record<string, string>) => ({
   },
 });
 
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/** "12pt" → "12"; "0px" → "0"; outro valor → null. */
+function ptOf(v: string): string | null {
+  if (v === '0' || v === '0px' || v === '0pt') return '0';
+  const m = /^(\d+(?:\.\d+)?)pt$/.exec(v);
+  return m ? m[1]! : null;
+}
+
+/** CSS do espaçamento entre linhas. */
+export function lineHeightCss(v: string): string {
+  const [mode, n] = v.split(':');
+  if (mode === 'exato') return `${Number(n)}pt`;
+  if (mode === 'minimo') return `max(1.15em, ${Number(n)}pt)`;
+  return String(Number(v) || 1.15);
+}
+
 /** Formatação de parágrafo e de caractere além do básico (espaçamento, recuo, bordas, efeitos…). */
 export const WordFormat = Extension.create({
   name: 'wordFormat',
@@ -57,26 +74,88 @@ export const WordFormat = Extension.create({
       {
         types: ['paragraph', 'heading'],
         attributes: {
-          lineHeight: styleAttr(
-            'lineHeight',
-            (v) => `line-height:${v}`,
-            (el) => el.style.lineHeight || null,
-          ),
-          spaceAfter: styleAttr(
-            'spaceAfter',
-            (v) => `margin-bottom:${v}`,
-            (el) => (el.style.marginBottom === '0px' ? '0' : null),
-          ),
+          // Entre linhas: "1.5" (múltiplo), "exato:18" (pontos exatos) ou "minimo:18" (pelo menos).
+          lineHeight: {
+            default: null,
+            parseHTML: (el: HTMLElement) => {
+              if (el.dataset.lineHeight) return el.dataset.lineHeight;
+              const v = el.style.lineHeight;
+              if (!v) return null;
+              const pt = /^(\d+(?:\.\d+)?)pt$/.exec(v);
+              return pt ? `exato:${pt[1]}` : v;
+            },
+            renderHTML: (a: Record<string, unknown>) => {
+              const v = a.lineHeight;
+              if (typeof v !== 'string' || !v) return {};
+              return { 'data-line-height': v, style: `line-height:${lineHeightCss(v)}` };
+            },
+          },
+          // Espaço antes e depois do parágrafo, em pontos ("0", "6", "12"…).
+          spaceBefore: {
+            default: null,
+            parseHTML: (el: HTMLElement) => ptOf(el.style.marginTop),
+            renderHTML: (a: Record<string, unknown>) =>
+              typeof a.spaceBefore === 'string' && a.spaceBefore !== ''
+                ? { style: `margin-top:${a.spaceBefore}pt` }
+                : {},
+          },
+          spaceAfter: {
+            default: null,
+            parseHTML: (el: HTMLElement) => ptOf(el.style.marginBottom),
+            renderHTML: (a: Record<string, unknown>) =>
+              typeof a.spaceAfter === 'string' && a.spaceAfter !== ''
+                ? { style: `margin-bottom:${a.spaceAfter}pt` }
+                : {},
+          },
+          // Recuo à esquerda em cm (com o deslocamento somado, quando houver).
           indent: {
             default: 0,
             parseHTML: (el: HTMLElement) => {
-              const m = /^(\d+(?:\.\d+)?)em$/.exec(el.style.marginLeft);
-              return m ? Math.round(Number(m[1]) / 2) : 0;
+              if (el.dataset.indent) return Number(el.dataset.indent) || 0;
+              const em = /^(\d+(?:\.\d+)?)em$/.exec(el.style.marginLeft);
+              if (em) return (Number(em[1]) / 2) * 1.25; // formato antigo (níveis de 2em)
+              const cm = /^(-?\d+(?:\.\d+)?)cm$/.exec(el.style.marginLeft);
+              return cm ? Number(cm[1]) : 0;
+            },
+            renderHTML: (a: Record<string, unknown>) => {
+              const left = typeof a.indent === 'number' ? a.indent : 0;
+              const first = typeof a.firstLine === 'number' ? a.firstLine : 0;
+              // Deslocamento (primeira linha para fora): a margem leva o recuo todo.
+              const margin = left + (first < 0 ? -first : 0);
+              return margin > 0 || left !== 0
+                ? { 'data-indent': String(left), style: `margin-left:${round(margin)}cm` }
+                : {};
+            },
+          },
+          indentRight: {
+            default: 0,
+            parseHTML: (el: HTMLElement) => {
+              const cm = /^(\d+(?:\.\d+)?)cm$/.exec(el.style.marginRight);
+              return cm ? Number(cm[1]) : 0;
             },
             renderHTML: (a: Record<string, unknown>) =>
-              typeof a.indent === 'number' && a.indent > 0
-                ? { style: `margin-left:${a.indent * 2}em` }
+              typeof a.indentRight === 'number' && a.indentRight > 0
+                ? { style: `margin-right:${round(a.indentRight)}cm` }
                 : {},
+          },
+          // Primeira linha: positivo = recuo da primeira linha; negativo = deslocamento.
+          firstLine: {
+            default: 0,
+            parseHTML: (el: HTMLElement) => {
+              const cm = /^(-?\d+(?:\.\d+)?)cm$/.exec(el.style.textIndent);
+              return cm ? Number(cm[1]) : 0;
+            },
+            renderHTML: (a: Record<string, unknown>) =>
+              typeof a.firstLine === 'number' && a.firstLine !== 0
+                ? { style: `text-indent:${round(a.firstLine)}cm` }
+                : {},
+          },
+          // Não adicionar espaço entre parágrafos do mesmo estilo.
+          contextual: {
+            default: false,
+            parseHTML: (el: HTMLElement) => el.hasAttribute('data-contextual'),
+            renderHTML: (a: Record<string, unknown>) =>
+              a.contextual ? { 'data-contextual': '' } : {},
           },
           shading: styleAttr(
             'shading',
@@ -84,6 +163,13 @@ export const WordFormat = Extension.create({
             (el) => el.style.backgroundColor || null,
           ),
           border: dataAttr('border', BORDERS),
+          // Estilo de parágrafo do perfil (ex.: "destaque" = Texto destacado).
+          estilo: {
+            default: null,
+            parseHTML: (el: HTMLElement) => el.getAttribute('data-estilo'),
+            renderHTML: (a: Record<string, unknown>) =>
+              a.estilo === 'destaque' ? { 'data-estilo': 'destaque' } : {},
+          },
         },
       },
       {

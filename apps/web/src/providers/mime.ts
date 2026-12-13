@@ -17,6 +17,10 @@ export interface OutgoingMessage {
   text: string;
   inReplyTo?: string;
   references?: string;
+  /** Message-ID próprio (com <>), para reconhecer a confirmação de leitura. */
+  messageId?: string;
+  /** Pede confirmação de leitura (Disposition-Notification-To, RFC 8098). */
+  requestReadReceipt?: boolean;
   attachments?: OutgoingAttachment[];
   /** Imagens dentro do texto, referenciadas no HTML como cid:<contentId>. */
   inlineImages?: (OutgoingAttachment & { contentId: string })[];
@@ -62,6 +66,9 @@ export function buildMime(msg: OutgoingMessage, date = new Date()): string {
   headers.push(`Subject: ${encodeHeaderWord(clean(msg.subject))}`);
   headers.push(`Date: ${date.toUTCString().replace('GMT', '+0000')}`);
   headers.push('MIME-Version: 1.0');
+  if (msg.messageId) headers.push(`Message-ID: ${clean(msg.messageId)}`);
+  if (msg.requestReadReceipt)
+    headers.push(`Disposition-Notification-To: ${encodeAddress(msg.from)}`);
   if (msg.inReplyTo) headers.push(`In-Reply-To: ${clean(msg.inReplyTo)}`);
   if (msg.references) headers.push(`References: ${clean(msg.references)}`);
 
@@ -140,4 +147,60 @@ export function textToHtml(text: string): string {
     .split(/\r?\n/)
     .map((l) => (l ? l : '<br>'))
     .join('<br>\n')}</div>`;
+}
+
+/** Novo Message-ID no domínio do remetente: <uuid@dominio>. */
+export function newMessageId(fromAddress: string): string {
+  const domain = fromAddress.split('@')[1]?.replace(/[^a-z0-9.-]/gi, '') || 'marandu.local';
+  return `<${crypto.randomUUID()}@${domain}>`;
+}
+
+/**
+ * Confirmação de leitura (MDN, RFC 8098): multipart/report com uma parte legível
+ * e a parte message/disposition-notification que o programa de quem enviou reconhece.
+ */
+export function buildReadReceipt(
+  o: {
+    from: EmailAddress;
+    to: EmailAddress;
+    originalMessageId?: string;
+    originalSubject: string;
+    readAt: Date;
+  },
+  date = new Date(),
+): string {
+  const b = boundary();
+  const when = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full', timeStyle: 'short' }).format(
+    o.readAt,
+  );
+  const human = `A mensagem "${clean(o.originalSubject) || '(sem assunto)'}" foi aberta por ${o.from.address} em ${when}.\r\nIsto não garante que ela foi lida ou entendida.`;
+  const report = [
+    'Reporting-UA: MARANDU MAIL',
+    `Final-Recipient: rfc822;${clean(o.from.address)}`,
+    ...(o.originalMessageId ? [`Original-Message-ID: ${clean(o.originalMessageId)}`] : []),
+    'Disposition: manual-action/MDN-sent-manually; displayed',
+  ].join('\r\n');
+  return [
+    `From: ${encodeAddress(o.from)}`,
+    `To: ${encodeAddress(o.to)}`,
+    `Subject: ${encodeHeaderWord(`Lida: ${clean(o.originalSubject)}`)}`,
+    `Date: ${date.toUTCString().replace('GMT', '+0000')}`,
+    ...(o.originalMessageId
+      ? [`In-Reply-To: ${clean(o.originalMessageId)}`, `References: ${clean(o.originalMessageId)}`]
+      : []),
+    'MIME-Version: 1.0',
+    `Content-Type: multipart/report; report-type=disposition-notification; boundary="${b}"`,
+    '',
+    `--${b}`,
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    wrap76(textToBase64(human)),
+    `--${b}`,
+    'Content-Type: message/disposition-notification',
+    '',
+    report,
+    `--${b}--`,
+    '',
+  ].join('\r\n');
 }

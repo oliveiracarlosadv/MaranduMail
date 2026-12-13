@@ -14,9 +14,9 @@ import {
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
-  contactsFromMessages,
   deleteContact,
-  importVCard,
+  deleteAllContacts,
+  importContactsFile,
   renameContact,
   saveContact,
   toVCard,
@@ -130,6 +130,7 @@ function ContactForm({ initial, onDone }: { initial: ContactRecord | null; onDon
 
 export function ContactsPage() {
   const contacts = useLiveQuery(() => db.contacts.toArray(), [], []);
+  const total = contacts.length;
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<ContactRecord | 'new' | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -181,30 +182,36 @@ export function ContactsPage() {
           <Button onClick={() => setEditing('new')}>
             <UserPlus className="size-4" aria-hidden /> Novo contato
           </Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              void contactsFromMessages().then((n) =>
-                say(
-                  n
-                    ? `${n} contato(s) novo(s) salvos a partir dos seus e-mails.`
-                    : 'Nenhum contato novo encontrado nos seus e-mails.',
-                ),
-              )
-            }
-          >
-            <Mail className="size-4" aria-hidden /> Salvar contatos dos e-mails
-          </Button>
           <Button variant="outline" onClick={() => fileRef.current?.click()}>
-            <Upload className="size-4" aria-hidden /> Importar (.vcf)
+            <Upload className="size-4" aria-hidden /> Importar (.vcf ou .csv)
           </Button>
           <Button variant="outline" onClick={exportAll} disabled={!list.length}>
             <Download className="size-4" aria-hidden /> Exportar (.vcf)
           </Button>
+          <Button
+            variant="outline"
+            className="text-destructive hover:text-destructive"
+            disabled={!total}
+            onClick={async () => {
+              const typed = window.prompt(
+                `Apagar TODOS os ${total} contatos deste computador?\n\n` +
+                  'Isso não pode ser desfeito. Se quiser guardar uma cópia, cancele e use “Exportar (.vcf)” antes.\n' +
+                  'Os e-mails não são apagados, só a lista de contatos.\n\n' +
+                  'Para confirmar, digite APAGAR:',
+              );
+              if (typed === null) return;
+              if (typed.trim().toUpperCase() !== 'APAGAR')
+                return say('Nada foi apagado (a confirmação não foi digitada).');
+              const n = await deleteAllContacts();
+              say(`${n} contato(s) apagado(s).`);
+            }}
+          >
+            <Trash2 className="size-4" aria-hidden /> Apagar todos
+          </Button>
           <input
             ref={fileRef}
             type="file"
-            accept=".vcf,text/vcard,text/x-vcard"
+            accept=".vcf,.csv,text/vcard,text/x-vcard,text/csv"
             className="sr-only"
             tabIndex={-1}
             aria-hidden
@@ -214,8 +221,8 @@ export function ContactsPage() {
               if (!f) return;
               if (f.size > 20 * 1024 * 1024) return say('Arquivo grande demais (máximo 20 MB).');
               void f
-                .text()
-                .then(importVCard)
+                .arrayBuffer()
+                .then((b) => importContactsFile(new Uint8Array(b)))
                 .then(({ added, updated }) =>
                   say(
                     added || updated
@@ -269,7 +276,7 @@ export function ContactsPage() {
         <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
           {contacts.length
             ? 'Nenhum contato encontrado com essa busca.'
-            : 'Nenhum contato ainda. Clique em “Novo contato”, importe um arquivo .vcf (Google Contatos, Outlook, celular) ou salve os contatos dos seus e-mails.'}
+            : 'Nenhum contato ainda. Clique em “Novo contato”, importe um arquivo .vcf ou .csv (Google Contatos, Outlook, celular, planilha) ou envie um e-mail: quem recebe vira contato.'}
         </div>
       ) : (
         <ul

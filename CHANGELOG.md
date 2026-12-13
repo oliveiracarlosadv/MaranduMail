@@ -2,6 +2,31 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.7.0] - 2026-12-13
+
+### Adicionado
+
+- **Programar envio** no Escrever (atalhos e data/hora). Tela **Programados** (`/programados`): enviar agora, mudar horário, cancelar. O envio sai do próprio computador com o app aberto (verificação a cada 30 s; se estava fechado, sai ao abrir), até 3 tentativas com intervalo de 5 min.
+- **Imprimir** em cada mensagem das listas (Entrada, Enviados, pastas) e no Escrever (respeita A4). Cabeçalho da impressão: REMETENTE, DESTINATÁRIO (nome completo dos Contatos; nas suas contas, nome de exibição ou nome do Perfil), DATA DE ENVIO (DD/MM/AAAA, dia da semana) e ASSUNTO, seguido de uma linha verde. Nome sugerido do arquivo = assunto.
+- **Confirmação de leitura** (RFC 8098): opção "Solicitar confirmação de leitura" (Disposition-Notification-To e Message-ID próprio); tela **Relatório de leitura** (`/leitura`) que reconhece confirmações na Entrada pelo relatório técnico (Original-Message-ID) ou pelo assunto ("Lida:", "Read:"…). Pedidos recebidos: o app pergunta antes de enviar a confirmação.
+- **Perfis de estilo** (Configurações → Estilos do editor): Corpo, Títulos 1–3, Subtítulos 1–3 e Texto destacado com fonte, tamanho, negrito/itálico/sublinhado, maiúsculas, cor, alinhamento, entre linhas, espaço antes/depois e recuos; modelos Padrão (Arial), Jurídico (Times New Roman) e Clássico (Palatino Linotype); vários perfis; entram no backup. Os estilos vão no próprio HTML enviado.
+- **Fontes gratuitas** incluídas no app (licença SIL Open Font, via Fontsource): Arimo, Tinos, Crimson Pro, EB Garamond, Inter, Lato, Libre Baskerville, Lora, Merriweather, Montserrat, Open Sans, Playfair Display, PT Serif, Roboto, Source Serif 4. Padrão: Arial, Times New Roman, Palatino Linotype.
+- Janela **Parágrafo** (recuo à esquerda/direita, especial primeira linha/deslocamento, espaço antes/depois, simples/1,5/duplo/pelo menos/exatamente/múltiplos, "não adicionar espaço entre parágrafos do mesmo estilo") e **réguas** horizontal (com marcadores arrastáveis) e vertical, em cm.
+- **Contatos**: importar **.csv** (Google, Outlook em português, planilhas; UTF-8 ou Windows-1252), salvar destinatários no Escrever, **Apagar todos** (com confirmação).
+- **Enviados** em tabela: enviado de, data, assunto e destinatário (nomes dos Contatos).
+- **Som de vento** ao enviar (gerado pelo próprio app, sem arquivo de áudio; desligável).
+
+### Alterado
+
+- Tamanho da fonte de 8 a 40; padrão 12 e texto justificado.
+- Leitura do e-mail com margens internas e quebra de linhas longas.
+- Painel cumprimenta com o nome completo do Perfil.
+- Instaladores na pasta local levam a versão no nome do arquivo.
+
+### Removido
+
+- Botão "Salvar contatos dos e-mails" (os contatos continuam sendo salvos ao enviar e um a um).
+
 ## [0.6.0] - 2026-12-13
 
 ### Adicionado
