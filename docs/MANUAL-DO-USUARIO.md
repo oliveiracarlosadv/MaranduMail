@@ -13,6 +13,8 @@
 - [IA de escrita](#ia-de-escrita-gratuita-e-local)
 - [Escrever (editor estilo Word)](#escrever-editor-estilo-word)
 - [Contatos](#contatos)
+- [Grupos de contatos](#grupos-de-contatos)
+- [Rascunhos](#rascunhos)
 - [Assinatura de e-mail](#assinatura-de-e-mail)
 - [Backup e pastas](#backup-e-pastas)
 - [Instalar o app](#instalar-o-app)
@@ -50,7 +52,7 @@ Entrar com Outlook / Microsoft 365: **FUTURA IMPLEMENTAÇÃO**.
 ## Sincronização
 
 - Verifica e-mails novos **a cada 3 minutos** (padrão). Mude em **Configurações → Sincronização** (1 a 60 minutos).
-- A barra no topo mostra quanto falta. **Sincronizar agora** verifica na hora e reinicia a contagem.
+- A barra no topo mostra quanto falta. **Sincronizar agora** verifica na hora e reinicia a contagem. A **engrenagem** ao lado abre as Configurações.
 - Também verifica quando a internet volta e quando você volta para a janela do app.
 - Com o app fechado não há verificação (limite dos navegadores). Ao abrir, sincroniza imediatamente.
 
@@ -75,13 +77,29 @@ A tela **Escrever** tem uma faixa de opções como a do Word:
 
 - **Página Inicial:** colar, recortar, copiar e pincel de formatação; fonte, tamanho, aumentar/diminuir, maiúsculas e minúsculas, negrito, itálico, sublinhado (simples, duplo, pontilhado…), tachado, subscrito, sobrescrito, efeitos, realce e cor; marcadores, numeração, vários níveis (Tab desce um nível), recuo, classificar, mostrar ¶, alinhamento, espaçamento, sombreamento e bordas; estilos (Normal, Sem Espaçamento, Título 1 a 3, Citação).
 - **Inserir:** tabela, imagens, link, quebra de página e linha.
-- **Layout:** folha **Livre** (padrão), **A4 Retrato** ou **A4 Paisagem** e **Quebra de Página** (Ctrl+Enter). Em A4, linhas cinza mostram o fim de cada folha e, ao imprimir, o e-mail usa papel A4 na orientação escolhida.
+- **Layout:** folha **A4 Retrato** (padrão), **A4 Paisagem** ou **Livre** (largura do e-mail) e **Quebra de Página** (Ctrl+Enter). Em A4, linhas cinza mostram o fim de cada folha e, ao imprimir, o e-mail usa papel A4 na orientação escolhida.
+
+Acima do editor, **Perfil do editor** mostra qual perfil de estilos está em uso (fontes, tamanhos e parágrafos); com mais de um perfil, troque ali mesmo. **Editar perfis** abre Configurações → Estilos do editor.
 
 O e-mail sai formatado, com versão em texto simples, e as imagens coladas vão dentro dele.
 
 ## Contatos
 
 Na aba **Contatos**: salve nome, e-mail, telefone, empresa e observações; busque, marque favoritos, edite e exclua. **Importar (.vcf ou .csv)** traz contatos do Google Contatos, Outlook, celular ou planilha; **Exportar (.vcf)** leva para eles; para apagar, marque um ou mais contatos (ou **Selecionar todos**) e use **Apagar selecionados**. Quem recebe seus e-mails é salvo automaticamente; no Escrever, endereços novos aparecem abaixo do Para para salvar; na mensagem aberta, **+ Salvar contato**. Ao digitar em Para, Cc ou Cco, os contatos aparecem como sugestão.
+
+## Grupos de contatos
+
+Logo abaixo de **Contatos**, no menu, fica **Grupos de contatos**. Clique em **Novo grupo**, dê um nome (por exemplo, Clientes), marque os contatos (ou **Marcar todos**) e, se quiser, cole outros e-mails. Cada grupo tem:
+
+- **Escrever:** abre o Escrever com todos no **Para**.
+- **Em cópia oculta:** coloca todos no **Cco**, para que ninguém veja o e-mail dos outros.
+- **Editar** e **Excluir** (só o grupo é apagado; contatos e e-mails continuam).
+
+No Escrever, digite o nome do grupo no Para, Cc ou Cco e escolha a sugestão marcada como **grupo**: todos os e-mails entram de uma vez. Os grupos entram no backup.
+
+## Rascunhos
+
+O e-mail que você começa e não envia fica salvo sozinho em **Rascunhos**, poucos segundos depois de cada alteração e ao sair da tela (aparece "Rascunho salvo às…"). Clique no rascunho para continuar; **Descartar** apaga. Ao enviar ou programar, ele sai de Rascunhos e o e-mail enviado aparece em **Enviados** na hora. Os rascunhos ficam neste computador; os **anexos não são guardados** e precisam ser anexados de novo.
 
 ### Estilos, fontes, parágrafo e régua
 

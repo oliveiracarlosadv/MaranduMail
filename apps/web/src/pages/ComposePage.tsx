@@ -9,19 +9,22 @@ import {
   Paperclip,
   Printer,
   Send,
+  Trash2,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { resolveAdapter } from '../lib/adapters';
 import { db } from '../lib/db';
-import { useSync } from '../lib/sync-context';
+import { addLocalSent, requestSyncAfterSend } from '../lib/local-sent';
 import { formatAddress, parseRecipientsInput } from '../providers/addresses';
 import { RecipientInput } from '../components/RecipientInput';
 import { RichEditor } from '../components/RichEditor';
+import { EditorProfileBar } from '../components/EditorProfileBar';
 import type { PageLayout } from '../components/editor-format';
 import { SignaturePreview } from '../components/SignatureSettings';
 import { saveContact } from '../lib/contacts';
+import { deleteLocalDraft, saveLocalDraft } from '../lib/local-drafts';
 import { signatureFor, signatureHtml, withSignature } from '../lib/signatures';
 import { activeStyles } from '../lib/style-profiles';
 import { trackSent } from '../lib/read-receipts';
@@ -72,6 +75,8 @@ function quoted(d: MessageDetail, forward: boolean): string {
   return `<p></p><p></p>${textToEditorHtml(head)}<blockquote>${textToEditorHtml(text)}</blockquote>`;
 }
 
+const savedFmt = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
 interface Draft {
   accountId: string;
   to: string;
@@ -88,23 +93,28 @@ interface Draft {
 export function ComposePage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { checkNow } = useSync();
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], []);
   const replyKey = params.get('responder') ?? params.get('encaminhar');
   const forward = params.has('encaminhar');
   const replyAll = params.get('todos') === '1';
+  // Rascunho: o e-mail começado e não enviado fica salvo sozinho em Rascunhos.
+  const openDraft = params.get('rascunho');
+  const [draftId] = useState(() => openDraft ?? crypto.randomUUID());
+  const touched = useRef(false);
+  const finished = useRef(false);
+  const [savedAt, setSavedAt] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft>({
     accountId: '',
     to: params.get('para') ?? '',
     cc: '',
-    bcc: '',
+    bcc: params.get('cco') ?? '',
     subject: '',
     body: '',
   });
-  const [showCc, setShowCc] = useState(false);
+  const [showCc, setShowCc] = useState(params.has('cco'));
   const signatures = useLiveQuery(() => db.signatures.toArray(), [], []);
   // undefined = a assinatura da conta (ou a padrão); '' = sem assinatura; id = a escolhida.
-  const [page, setPage] = useState<PageLayout>('livre');
+  const [page, setPage] = useState<PageLayout>('a4-retrato');
   const [askReceipt, setAskReceipt] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [customWhen, setCustomWhen] = useState('');
@@ -116,11 +126,14 @@ export function ComposePage() {
     kind: 'idle' | 'loading' | 'sending' | 'error' | 'sent';
     text?: string;
   }>({
-    kind: replyKey ? 'loading' : 'idle',
+    kind: replyKey || openDraft ? 'loading' : 'idle',
   });
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
+  const set = (patch: Partial<Draft>) => {
+    touched.current = true;
+    setDraft((d) => ({ ...d, ...patch }));
+  };
   const accountId =
     draft.accountId || accounts.find((a) => a.isDefault)?.id || accounts[0]?.id || '';
   const account = accounts.find((a) => a.id === accountId);
@@ -129,6 +142,68 @@ export function ComposePage() {
     sigChoice === undefined
       ? signatureFor(account, signatures)
       : (signatures.find((s) => s.id === sigChoice) ?? null);
+
+  // Abrir um rascunho salvo.
+  useEffect(() => {
+    if (!openDraft) return;
+    let alive = true;
+    void db.localDrafts.get(openDraft).then((r) => {
+      if (!alive) return;
+      if (r) {
+        setDraft({
+          accountId: r.accountId,
+          to: r.to,
+          cc: r.cc,
+          bcc: r.bcc,
+          subject: r.subject,
+          body: r.body,
+          ...(r.threadId ? { threadId: r.threadId } : {}),
+          ...(r.inReplyTo ? { inReplyTo: r.inReplyTo } : {}),
+          ...(r.references ? { references: r.references } : {}),
+        });
+        setSeed(r.body);
+        setPage(r.page);
+        if (r.cc || r.bcc) setShowCc(true);
+        setSavedAt(r.updatedAt);
+      }
+      setStatus({ kind: 'idle' });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [openDraft]);
+
+  // Salva o rascunho sozinho, logo depois de cada alteração e ao sair da tela.
+  const saveNow = useRef<() => Promise<void>>(async () => {});
+  useEffect(() => {
+    saveNow.current = async () => {
+      if (!touched.current || finished.current || status.kind === 'loading') return;
+      const r = await saveLocalDraft(draftId, {
+        accountId,
+        to: draft.to,
+        cc: draft.cc,
+        bcc: draft.bcc,
+        subject: draft.subject,
+        body: draft.body,
+        page,
+        ...(draft.threadId ? { threadId: draft.threadId } : {}),
+        ...(draft.inReplyTo ? { inReplyTo: draft.inReplyTo } : {}),
+        ...(draft.references ? { references: draft.references } : {}),
+      });
+      setSavedAt(r ? r.updatedAt : null);
+    };
+  });
+  useEffect(() => {
+    const t = window.setTimeout(() => void saveNow.current(), 800);
+    return () => window.clearTimeout(t);
+  }, [draft, page, accountId]);
+  useEffect(() => () => void saveNow.current(), []);
+
+  /** Enviado ou programado: o rascunho sai de Rascunhos. */
+  const finishDraft = async () => {
+    finished.current = true;
+    await deleteLocalDraft(draftId);
+  };
 
   // Resposta/encaminhamento: carrega a mensagem original.
   useEffect(() => {
@@ -251,6 +326,8 @@ export function ComposePage() {
         recipients: p.all.map((a) => a.address),
         ...(draft.threadId ? { threadId: draft.threadId } : {}),
       });
+      await finishDraft();
+      await addLocalSent(db, account.id, p.message);
       await trackSent(account.id, p.message);
       // Quem recebeu vira contato salvo (sem apagar o que você já editou).
       for (const r of p.all)
@@ -259,7 +336,7 @@ export function ComposePage() {
         );
       void playSentSound();
       setStatus({ kind: 'sent', text: 'Mensagem enviada.' });
-      void checkNow();
+      requestSyncAfterSend();
       window.setTimeout(() => navigate('/caixa/entrada'), 1200);
     } catch (e) {
       setStatus({
@@ -289,6 +366,7 @@ export function ComposePage() {
         recipients: p.all.map((a) => a.address),
         ...(draft.threadId ? { threadId: draft.threadId } : {}),
       });
+      await finishDraft();
       setScheduleOpen(false);
       setStatus({ kind: 'sent', text: `Envio programado para ${whenFmt.format(when)}.` });
       window.setTimeout(() => navigate('/programados'), 1200);
@@ -345,9 +423,34 @@ export function ComposePage() {
           <ArrowLeft /> Voltar
         </Button>
         <h1 className="text-xl font-semibold">
-          {forward ? 'Encaminhar' : replyKey ? 'Responder' : 'Nova mensagem'}
+          {forward
+            ? 'Encaminhar'
+            : replyKey
+              ? 'Responder'
+              : openDraft
+                ? 'Rascunho'
+                : 'Nova mensagem'}
         </h1>
+        {savedAt && (
+          <span className="hidden text-xs text-muted-foreground md:inline" aria-live="polite">
+            Rascunho salvo às {savedFmt.format(savedAt)}
+          </span>
+        )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
+          {(savedAt || openDraft) && (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy}
+              title="Apagar este rascunho"
+              onClick={async () => {
+                await finishDraft();
+                navigate('/caixa/rascunhos');
+              }}
+            >
+              <Trash2 /> <span className="hidden sm:inline">Descartar</span>
+            </Button>
+          )}
           <Button
             type="button"
             variant="outline"
@@ -502,11 +605,15 @@ export function ComposePage() {
             onChange={(e) => set({ subject: e.target.value })}
           />
         </div>
+        <EditorProfileBar />
         <RichEditor
           initialHtml={seed}
           onChange={(html) => set({ body: html })}
           page={page}
-          onPageChange={setPage}
+          onPageChange={(p) => {
+            touched.current = true;
+            setPage(p);
+          }}
         />
         <div className="space-y-2 rounded-lg border border-border bg-muted/20 p-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">

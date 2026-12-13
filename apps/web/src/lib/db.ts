@@ -105,6 +105,34 @@ export interface ContactRecord {
   updatedAt: number;
 }
 
+/** Grupo de contatos: um nome e uma lista de e-mails, para escrever a todos de uma vez. */
+export interface ContactGroupRecord {
+  id: string;
+  name: string;
+  /** E-mails em minúsculas, sem repetição. */
+  emails: string[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** E-mail começado e ainda não enviado (salvo sozinho, só neste computador). Anexos não são guardados. */
+export interface LocalDraftRecord {
+  id: string;
+  accountId: string;
+  to: string;
+  cc: string;
+  bcc: string;
+  subject: string;
+  /** Corpo em HTML do editor (sem a assinatura). */
+  body: string;
+  page: 'livre' | 'a4-retrato' | 'a4-paisagem';
+  threadId?: string;
+  inReplyTo?: string;
+  references?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type Density = 'comfortable' | 'compact';
 
@@ -198,6 +226,8 @@ export class MaranduDB extends Dexie {
   profile!: EntityTable<ProfileRecord, 'id'>;
   folderHandles!: EntityTable<FolderHandleRecord, 'id'>;
   contacts!: EntityTable<ContactRecord, 'id'>;
+  contactGroups!: EntityTable<ContactGroupRecord, 'id'>;
+  localDrafts!: EntityTable<LocalDraftRecord, 'id'>;
   signatures!: EntityTable<SignatureRecord, 'id'>;
   scheduled!: EntityTable<ScheduledRecord, 'id'>;
   styleProfiles!: EntityTable<StyleProfile, 'id'>;
@@ -222,6 +252,7 @@ export class MaranduDB extends Dexie {
       receiptScans: 'key',
       receiptAnswers: 'key',
     });
+    this.version(5).stores({ contactGroups: 'id, name, updatedAt', localDrafts: 'id, updatedAt' });
   }
 }
 

@@ -1,6 +1,7 @@
 import { DEFAULT_SYNC_INTERVAL_MINUTES, MINUTE, clampSyncInterval } from '@marandu/shared';
 
-export type SyncTrigger = 'interval' | 'manual' | 'online' | 'visible' | 'start';
+/** 'send': logo depois de enviar um e-mail (se já houver uma rodada em andamento, faz outra em seguida). */
+export type SyncTrigger = 'interval' | 'manual' | 'online' | 'visible' | 'start' | 'send';
 
 export interface SyncSchedulerOptions {
   /** Executa uma rodada de sincronização de todas as contas. */
@@ -51,6 +52,7 @@ export function createSyncScheduler(options: SyncSchedulerOptions): SyncSchedule
   let handle: unknown = null;
   let active = false;
   let inFlight: Promise<void> | null = null;
+  let rerun: Promise<void> | null = null;
   let failures = 0;
   let nextRunAt: number | null = null;
 
@@ -74,7 +76,15 @@ export function createSyncScheduler(options: SyncSchedulerOptions): SyncSchedule
   };
 
   async function trigger(reason: SyncTrigger): Promise<void> {
-    if (inFlight) return inFlight;
+    if (inFlight) {
+      // A rodada em andamento começou antes do envio e não traria o e-mail enviado.
+      if (reason !== 'send') return inFlight;
+      rerun ??= inFlight.then(() => {
+        rerun = null;
+        return trigger('send');
+      });
+      return rerun;
+    }
     if (!isOnline()) {
       schedule();
       return;

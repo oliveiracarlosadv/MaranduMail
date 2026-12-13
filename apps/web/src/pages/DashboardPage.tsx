@@ -107,7 +107,10 @@ export function DashboardPage() {
           .filter((m) => m.unread)
           .count(),
         db.messages.where('roles').equals('starred').count(),
-        db.messages.where('roles').equals('drafts').count(),
+        Promise.all([
+          db.messages.where('roles').equals('drafts').count(),
+          db.localDrafts.count(),
+        ]).then(([a, b]) => a + b),
         db.messages.where('roles').equals('spam').count(),
         db.accounts.toArray(),
       ]);

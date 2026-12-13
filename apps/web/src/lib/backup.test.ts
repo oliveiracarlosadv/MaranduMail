@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MaranduDB } from './db';
 import { backupFileName, createBackup, restoreBackup } from './backup';
+import { saveGroup } from './contact-groups';
 import { getProfile, updateProfile } from './profile';
 import { getSettings, updateSettings } from './settings';
 
@@ -46,6 +47,20 @@ describe('backup', () => {
     expect(p.photo?.size).toBe(3);
     const acc = await destino.accounts.get('gmail:ana@exemplo.com');
     expect(acc?.status).toBe('auth_required');
+  });
+
+  it('leva os grupos de contatos no backup, sem duplicar ao restaurar de novo', async () => {
+    await saveGroup(
+      { name: 'Clientes', emails: ['ana@exemplo.com', 'joao@exemplo.com'] },
+      undefined,
+      origem,
+    );
+    const json = JSON.stringify(await createBackup(origem, '1'));
+    await restoreBackup(json, destino);
+    await restoreBackup(json, destino);
+    const gs = await destino.contactGroups.toArray();
+    expect(gs).toHaveLength(1);
+    expect(gs[0]?.emails).toEqual(['ana@exemplo.com', 'joao@exemplo.com']);
   });
 
   it('recusa arquivos inválidos ou adulterados', async () => {

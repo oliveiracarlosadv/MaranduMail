@@ -1159,8 +1159,8 @@ function Ribbon({
             <div className="flex items-center gap-1" role="radiogroup" aria-label="Folha">
               {(
                 [
-                  ['livre', 'Livre', 'Largura do e-mail (padrão)', 'h-6 w-8'],
-                  ['a4-retrato', 'A4 Retrato', 'Folha A4 em pé', 'h-8 w-6'],
+                  ['livre', 'Livre', 'Largura do e-mail', 'h-6 w-8'],
+                  ['a4-retrato', 'A4 Retrato', 'Folha A4 em pé (padrão)', 'h-8 w-6'],
                   ['a4-paisagem', 'A4 Paisagem', 'Folha A4 deitada', 'h-6 w-8'],
                 ] as const
               ).map(([v, label, hint, shape]) => (

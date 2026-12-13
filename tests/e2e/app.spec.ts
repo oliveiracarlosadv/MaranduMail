@@ -169,6 +169,17 @@ test('Escrever: editor estilo Word formata o texto', async ({ page }, info) => {
   await page.getByRole('link', { name: 'Escrever' }).first().click();
   const ribbon = page.getByRole('toolbar', { name: 'Página Inicial' });
   await expect(ribbon).toBeVisible();
+  // Perfil de estilos em uso, folha A4 Retrato por padrão e engrenagem ao lado da sincronização.
+  await expect(page.getByRole('group', { name: 'Perfil do editor' })).toContainText('Meu estilo');
+  await expect(
+    page.getByRole('link', { name: 'Configurações', exact: true }).first(),
+  ).toBeVisible();
+  await page.getByRole('tab', { name: 'Layout' }).click();
+  await expect(page.getByRole('radio', { name: 'A4 Retrato' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await page.getByRole('tab', { name: 'Página Inicial' }).click();
   for (const group of ['Área de Transferência', 'Fonte', 'Parágrafo', 'Estilos'])
     await expect(ribbon.getByRole('group', { name: group })).toBeVisible();
 
@@ -190,8 +201,8 @@ test('Contatos: criar, buscar e sugerir no Para', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
   await page.goto('./');
   await skipWelcome(page);
-  await page.getByRole('link', { name: 'Contatos' }).click();
-  await expect(page.getByRole('heading', { name: 'Contatos' })).toBeVisible();
+  await page.getByRole('link', { name: 'Contatos', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Contatos', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Novo contato' }).click();
   await page.getByLabel('Nome').fill('Beatriz Lima');
   await page.getByLabel('E-mail').fill('bia@exemplo.com');
@@ -235,7 +246,7 @@ test('Assinatura (HTML) aparece no Escrever e folha A4 com quebra de página', a
       }),
   );
   await page.reload();
-  await page.getByRole('link', { name: 'Configurações' }).click();
+  await page.getByRole('link', { name: 'Configurações', exact: true }).click();
   await page.getByRole('button', { name: 'Nova assinatura' }).click();
   await page.getByLabel('Nome da assinatura').fill('Escritório');
   await page.getByRole('radio', { name: 'HTML' }).click();
@@ -332,6 +343,7 @@ test('a janela nunca rola além do app (sem tela vazia/preta no fim)', async ({ 
   for (const name of [
     'Configurações',
     'Contatos',
+    'Grupos de contatos',
     'Manual',
     'Relatório de leitura',
     'Programados',
@@ -378,4 +390,132 @@ test('Contatos: selecionar um, vários ou todos e apagar', async ({ page }, info
   await expect(page.getByText('Apagar todos os 2 contatos?')).toBeVisible();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Apagar' }).click();
   await expect(page.getByText(/Nenhum contato ainda/)).toBeVisible();
+});
+
+test('Grupos de contatos: criar, escrever para o grupo e sugerir no Para', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  // Conta de teste (fictícia), sem senha, só para abrir a tela de escrita.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('marandu-mail');
+        req.onerror = () => reject(new Error('db'));
+        req.onsuccess = () => {
+          const tx = req.result.transaction('accounts', 'readwrite');
+          tx.objectStore('accounts').put({
+            id: 'imap:teste@exemplo.com',
+            kind: 'imap',
+            email: 'teste@exemplo.com',
+            displayName: 'Teste',
+            color: '#3b5b2e',
+            isDefault: true,
+            status: 'ok',
+            createdAt: Date.now(),
+          });
+          tx.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'Contatos', exact: true }).first().click();
+  for (const [n, e] of [
+    ['Ana Souza', 'ana@x.com'],
+    ['Beto Lima', 'beto@x.com'],
+  ]) {
+    await page.getByRole('button', { name: 'Novo contato' }).click();
+    await page.getByLabel('Nome', { exact: true }).fill(n!);
+    await page.getByLabel('E-mail', { exact: true }).fill(e!);
+    await page.locator('form').getByRole('button', { name: 'Salvar contato' }).click();
+  }
+  // O item fica logo abaixo de Contatos no menu.
+  const nav = page.getByRole('link', { name: /^(Contatos|Grupos de contatos)$/ });
+  await expect(nav.nth(1)).toHaveText('Grupos de contatos');
+  await page.getByRole('link', { name: 'Grupos de contatos' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Grupos de contatos' })).toBeVisible();
+  await page.getByRole('button', { name: 'Novo grupo' }).click();
+  await page.getByLabel('Nome do grupo').fill('Clientes');
+  await page.getByLabel(/Marcar todos/).check();
+  await page.getByLabel(/Outros e-mails/).fill('caio@x.com; Ana <ana@x.com>');
+  await expect(page.getByText('3 e-mail(s) no grupo')).toBeVisible();
+  await page.getByRole('button', { name: 'Salvar grupo' }).click();
+  const lista = page.getByRole('list', { name: 'Lista de grupos' });
+  await expect(lista.getByText('Clientes')).toBeVisible();
+  await expect(lista.getByText('· 3 e-mail(s)')).toBeVisible();
+
+  await lista.getByRole('link', { name: 'Em cópia oculta' }).click();
+  await expect(page.locator('#cco')).toHaveValue(
+    'Ana Souza <ana@x.com>, Beto Lima <beto@x.com>, caio@x.com',
+  );
+
+  await page.getByRole('link', { name: 'Grupos de contatos' }).first().click();
+  await page
+    .getByRole('list', { name: 'Lista de grupos' })
+    .getByRole('link', { name: 'Escrever' })
+    .click();
+  await expect(page.getByLabel('Para', { exact: true })).toHaveValue(
+    /Ana Souza <ana@x.com>, Beto Lima/,
+  );
+
+  await page.getByLabel('Para', { exact: true }).fill('clie');
+  await page.getByRole('option', { name: /Clientes/ }).click();
+  await expect(page.getByLabel('Para', { exact: true })).toHaveValue(
+    'Ana Souza <ana@x.com>, Beto Lima <beto@x.com>, caio@x.com, ',
+  );
+  if (info.project.name === 'desktop')
+    await page.screenshot({ path: test.info().outputPath('grupos.png') });
+});
+
+test('Rascunhos: e-mail começado e não enviado fica em Rascunhos', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  // Conta de teste (fictícia), sem senha, só para abrir a tela de escrita.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('marandu-mail');
+        req.onerror = () => reject(new Error('db'));
+        req.onsuccess = () => {
+          const tx = req.result.transaction('accounts', 'readwrite');
+          tx.objectStore('accounts').put({
+            id: 'imap:teste@exemplo.com',
+            kind: 'imap',
+            email: 'teste@exemplo.com',
+            displayName: 'Teste',
+            color: '#3b5b2e',
+            isDefault: true,
+            status: 'ok',
+            createdAt: Date.now(),
+          });
+          tx.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.reload();
+  // Abrir e sair sem escrever nada não cria rascunho.
+  await page.getByRole('link', { name: 'Escrever' }).first().click();
+  await page.getByRole('link', { name: 'Rascunhos' }).first().click();
+  await expect(page.getByText('Nenhum rascunho.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Escrever' }).first().click();
+  await page.getByLabel('Para', { exact: true }).fill('ana@exemplo.com');
+  await page.getByLabel('Assunto').fill('Proposta de honorários');
+  await page.getByRole('textbox', { name: 'Mensagem' }).click();
+  await page.keyboard.type('Bom dia, segue a proposta.');
+  await expect(page.getByText(/Rascunho salvo às/)).toBeVisible();
+  await page.getByRole('link', { name: 'Rascunhos' }).first().click();
+  const lista = page.getByRole('region', { name: 'Rascunhos neste computador' });
+  await expect(lista.getByText('Proposta de honorários')).toBeVisible();
+  await expect(lista.getByText('Bom dia, segue a proposta.')).toBeVisible();
+
+  await lista.getByText('Proposta de honorários').click();
+  await expect(page.getByRole('heading', { name: 'Rascunho' })).toBeVisible();
+  await expect(page.getByLabel('Assunto')).toHaveValue('Proposta de honorários');
+  await expect(page.getByRole('textbox', { name: 'Mensagem' })).toContainText('segue a proposta');
+  await page.getByRole('button', { name: 'Descartar' }).click();
+  await expect(page.getByText('Nenhum rascunho.')).toBeVisible();
 });

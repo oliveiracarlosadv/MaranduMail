@@ -1,4 +1,5 @@
 import { DEFAULT_STYLES, STYLE_KEYS, type StyleProfile } from './style-profiles';
+import { saveGroup } from './contact-groups';
 import { saveContact, type ContactInput } from './contacts';
 import { z } from 'zod';
 import { DEFAULT_PROFILE, DEFAULT_SETTINGS, db, type MaranduDB } from './db';
@@ -82,6 +83,15 @@ export const backupSchema = z.object({
       }),
     )
     .max(50000)
+    .optional(),
+  contactGroups: z
+    .array(
+      z.object({
+        name: z.string().max(80),
+        emails: z.array(z.string().max(320)).max(500),
+      }),
+    )
+    .max(1000)
     .optional(),
   styleProfiles: z
     .array(
@@ -185,6 +195,10 @@ export async function createBackup(
         ...(favorite ? { favorite } : {}),
       }),
     ),
+    contactGroups: (await database.contactGroups.toArray()).map(({ name, emails }) => ({
+      name,
+      emails,
+    })),
   };
 }
 
@@ -275,6 +289,17 @@ export async function restoreBackup(json: string, database: MaranduDB = db): Pro
       await saveContact(defined(c) as ContactInput, 'manual', database);
     } catch {
       // contato com e-mail inválido no arquivo: ignorado
+    }
+  }
+  const groups = await database.contactGroups.toArray();
+  for (const g of b.contactGroups ?? []) {
+    const same = groups.find(
+      (x) => x.name.toLocaleLowerCase('pt-BR') === g.name.trim().toLocaleLowerCase('pt-BR'),
+    );
+    try {
+      await saveGroup(g, same?.id, database);
+    } catch {
+      // grupo vazio ou inválido no arquivo: ignorado
     }
   }
   return b;

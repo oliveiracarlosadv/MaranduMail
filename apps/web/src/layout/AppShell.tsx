@@ -7,6 +7,7 @@ import {
   CalendarClock,
   MailCheck,
   Contact,
+  UsersRound,
   LayoutDashboard,
   Menu,
   PenSquare,
@@ -87,6 +88,9 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
       </NavLink>
       <NavLink to="/contatos" className={navClass} onClick={onNavigate}>
         <Contact className="size-4" aria-hidden /> Contatos
+      </NavLink>
+      <NavLink to="/grupos" className={navClass} onClick={onNavigate}>
+        <UsersRound className="size-4" aria-hidden /> Grupos de contatos
       </NavLink>
 
       <p className="mt-4 mb-1 px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -254,6 +258,11 @@ export function AppShell() {
             <span>MARANDU MAIL</span>
           </Link>
           <SyncStatusBar className="ml-auto w-full max-w-md" />
+          <Button asChild size="icon" variant="ghost" className="shrink-0">
+            <Link to="/configuracoes" aria-label="Abrir configurações" title="Configurações">
+              <Settings className="size-5" aria-hidden />
+            </Link>
+          </Button>
         </header>
         <AuthBanner />
         <main id="conteudo" className="relative flex-1 overflow-y-auto">

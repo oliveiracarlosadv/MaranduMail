@@ -5,6 +5,7 @@ import {
   type MessageSummary,
 } from '@marandu/email-core';
 import type { AccountRecord, FolderRecord, MaranduDB, MessageRecord } from './db';
+import { reconcileLocalSent } from './local-sent';
 
 export interface AccountSyncResult {
   accountId: string;
@@ -26,7 +27,8 @@ function toRecord(m: MessageSummary, roleByFolder: Map<string, FolderRole>): Mes
 /**
  * Executa uma rodada de sincronização incremental de UMA conta:
  * atualiza pastas, aplica o delta de mensagens no IndexedDB e guarda o novo cursor.
- * Mensagens só aparecem depois de confirmadas pelo provedor — nada é inventado localmente.
+ * Mensagens só aparecem depois de confirmadas pelo provedor. Exceção: a cópia local de um e-mail
+ * que o servidor acabou de aceitar (Enviados), trocada pela do servidor quando ela chega.
  */
 export async function syncAccount(
   database: MaranduDB,
@@ -77,6 +79,7 @@ export async function syncAccount(
           }
         });
         await database.messages.bulkPut(records);
+        await reconcileLocalSent(database, account.id, records);
         for (const c of delta.flagChanges ?? []) {
           const key = keyOf(account.id, c.id);
           const cur = await database.messages.get(key);

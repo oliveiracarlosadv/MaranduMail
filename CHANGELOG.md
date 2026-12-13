@@ -2,6 +2,25 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.0] - 2026-12-13
+
+### Adicionado
+
+- **Grupos de contatos** (`/grupos`, no menu logo abaixo de Contatos): nome, contatos marcados e outros e-mails colados (até 500); **Escrever** (Para) e **Em cópia oculta** (Cco); editar e excluir com confirmação no app. No Escrever, o nome do grupo aparece como sugestão no Para, Cc e Cco e insere todos os e-mails. Grupos entram no backup (tabela `contactGroups`, banco versão 5).
+- **Rascunhos locais**: o e-mail começado e não enviado é salvo sozinho (0,8 s após cada alteração e ao sair da tela) na tabela `localDrafts` e aparece em Rascunhos ("Rascunhos neste computador"), com abrir, continuar e **Descartar**; sai de Rascunhos ao enviar ou programar. Anexos não são guardados.
+- **Perfil do editor** acima do editor, no Escrever: mostra o perfil de estilos em uso e permite trocar.
+- **Engrenagem** de Configurações ao lado da barra de sincronização.
+- Escrever aceita `?cco=` para abrir com destinatários em cópia oculta.
+
+### Alterado
+
+- Folha padrão do Escrever: **A4 Retrato** (antes, Livre).
+- Painel: a contagem de rascunhos inclui os rascunhos locais.
+
+### Corrigido
+
+- E-mails enviados demoravam a aparecer em Enviados: se uma sincronização já estava em andamento, o pedido feito após o envio era ignorado e o e-mail só vinha na rodada seguinte (até 3 minutos). Agora o envio dispara uma nova rodada em seguida (gatilho `send`, outra em 10 s) e uma cópia local aparece em Enviados na hora, trocada pela do servidor quando ela chega.
+
 ## [0.7.1] - 2026-12-13
 
 ### Corrigido

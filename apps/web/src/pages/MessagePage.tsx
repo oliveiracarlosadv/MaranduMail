@@ -29,6 +29,7 @@ import { moveTo, setStarred, setUnread } from '../lib/message-actions';
 import { printWithContacts } from '../lib/print-message';
 import { useSettings } from '../lib/settings';
 import { formatAddress } from '../providers/addresses';
+import { isLocalSent } from '../lib/local-sent';
 import { saveContact } from '../lib/contacts';
 
 /** Salva o remetente nos contatos (ou mostra que já está salvo). */
@@ -165,9 +166,13 @@ export function MessagePage() {
   const [busy, setBusy] = useState(false);
 
   const accountId = summary?.accountId;
+  const localNote = isLocalSent(summary?.id)
+    ? 'E-mail enviado agora há pouco. O texto completo aparece aqui assim que o servidor terminar de colocá-lo em Enviados (em instantes).'
+    : null;
   const messageId = summary?.id;
   useEffect(() => {
     if (!accountId || !messageId) return;
+    if (isLocalSent(messageId)) return;
     const adapter = resolveAdapter({ id: accountId });
     if (!adapter) return;
     let alive = true;
@@ -381,9 +386,9 @@ export function MessagePage() {
         />
       )}
 
-      {error && (
+      {(error ?? localNote) && (
         <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-          {error}
+          {error ?? localNote}
         </p>
       )}
       {!connected && (
@@ -406,7 +411,7 @@ export function MessagePage() {
         </div>
       )}
 
-      {connected && !detail && !error && (
+      {connected && !detail && !error && !localNote && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <LoaderCircle className="size-4 animate-spin" /> Abrindo a mensagem…
         </p>

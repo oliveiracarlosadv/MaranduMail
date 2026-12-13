@@ -42,6 +42,23 @@ describe('createSyncScheduler', () => {
     expect(s.running).toBe(false);
   });
 
+  it('depois de enviar, faz outra rodada se já havia uma em andamento', async () => {
+    const releases: (() => void)[] = [];
+    const run = vi.fn(() => new Promise<void>((r) => releases.push(r)));
+    const s = createSyncScheduler({ run });
+    const a = s.trigger('interval');
+    const b = s.trigger('send');
+    const c = s.trigger('send');
+    expect(run).toHaveBeenCalledTimes(1);
+    releases[0]!();
+    await a;
+    await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(2));
+    releases[1]!();
+    await Promise.all([b, c]);
+    expect(run).toHaveBeenCalledTimes(2);
+    s.stop();
+  });
+
   it('pula a rodada quando está sem conexão', async () => {
     const run = vi.fn().mockResolvedValue(undefined);
     const s = createSyncScheduler({ run, isOnline: () => false });

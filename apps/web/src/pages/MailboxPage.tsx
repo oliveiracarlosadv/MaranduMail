@@ -1,10 +1,11 @@
 import { Badge, Button, cn } from '@marandu/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Folder, Paperclip, Printer, Star, Users } from 'lucide-react';
+import { FilePen, Folder, Paperclip, Printer, Star, Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
 import { printStoredMessage } from '../lib/print-message';
 import { Link, useNavigate, useParams } from 'react-router';
 import { db, type AccountRecord, type MessageRecord } from '../lib/db';
+import { deleteLocalDraft, draftSnippet } from '../lib/local-drafts';
 import { findMailbox, type MailboxDef } from '../lib/mailboxes';
 import { useSettings } from '../lib/settings';
 import { NotFoundPage } from './NotFoundPage';
@@ -182,6 +183,12 @@ export function MailboxPage() {
     [mailbox?.role, conta, pastaId],
     [],
   );
+  const isDrafts = mailbox?.role === 'drafts' && !conta;
+  const localDrafts = useLiveQuery(
+    async () => (isDrafts ? (await db.localDrafts.orderBy('updatedAt').toArray()).reverse() : []),
+    [isDrafts],
+    [],
+  );
   if (!mailbox) return <NotFoundPage />;
   const colorOf = new Map(accounts.map((a) => [a.id, a]));
 
@@ -190,7 +197,9 @@ export function MailboxPage() {
       <div className="mb-4 flex items-center gap-3">
         <mailbox.icon className="size-5 text-primary" aria-hidden />
         <h1 className="text-xl font-semibold">{mailbox.label}</h1>
-        {messages.length > 0 && <Badge variant="secondary">{messages.length}</Badge>}
+        {messages.length + localDrafts.length > 0 && (
+          <Badge variant="secondary">{messages.length + localDrafts.length}</Badge>
+        )}
       </div>
 
       {accounts.length === 0 ? (
@@ -205,7 +214,62 @@ export function MailboxPage() {
             <Link to="/contas">Conectar minha conta</Link>
           </Button>
         </div>
-      ) : messages.length === 0 ? (
+      ) : (
+        localDrafts.length > 0 && (
+          <section aria-label="Rascunhos neste computador" className="mb-4">
+            <p className="mb-2 text-xs text-muted-foreground">
+              E-mails começados e ainda não enviados. Ficam salvos neste computador (anexos não são
+              guardados).
+            </p>
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+              {localDrafts.map((d) => {
+                const acc = colorOf.get(d.accountId);
+                return (
+                  <li key={d.id} className="relative">
+                    <Link
+                      to={`/escrever?rascunho=${encodeURIComponent(d.id)}`}
+                      className={cn(
+                        'flex items-start gap-3 px-4 pr-14 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none',
+                        density === 'compact' ? 'py-1.5' : 'py-3',
+                      )}
+                    >
+                      <FilePen className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-2">
+                          <span className="truncate text-sm">
+                            <span className="text-destructive">Rascunho</span>
+                            {d.to ? ` · Para: ${d.to}` : ''}
+                          </span>
+                          <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                            {formatDate(d.updatedAt)}
+                          </span>
+                        </div>
+                        <p className="truncate text-sm text-foreground/80">
+                          {d.subject || '(sem assunto)'}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {draftSnippet(d) || acc?.email}
+                        </p>
+                      </div>
+                    </Link>
+                    <button
+                      type="button"
+                      title="Descartar rascunho"
+                      aria-label={`Descartar rascunho: ${d.subject || '(sem assunto)'}`}
+                      onClick={() => void deleteLocalDraft(d.id)}
+                      className="absolute top-1/2 right-3 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="size-4" aria-hidden />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )
+      )}
+      {accounts.length === 0 ? null : messages.length === 0 &&
+        localDrafts.length > 0 ? null : messages.length === 0 ? (
         <p className="rounded-xl border border-border p-10 text-center text-sm text-muted-foreground">
           {mailbox.emptyText}
         </p>

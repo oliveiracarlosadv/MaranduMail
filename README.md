@@ -18,7 +18,7 @@
 [![CI](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml)
 [![Instaladores](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/release.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/release.yml)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-374D29)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.5.0-457029)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.8.0-457029)
 ![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-556B2F)
 
 ### Qualquer e-mail numa só caixa de entrada.<br />Grátis, sem propaganda, sem servidor no meio e sem guardar a sua senha.
@@ -40,7 +40,7 @@
   </tr>
 </table>
 
-> **Estado atual:** versão **0.5.0**. Conecte qualquer e-mail, leia, escreva, responda, encaminhe e organize. O editor completo vem nas próximas entregas (🚧).
+> **Estado atual:** versão **0.8.0**. Conecte qualquer e-mail, leia, escreva com editor no estilo do Word, responda, encaminhe, programe envios, organize contatos e grupos de contatos, e continue rascunhos.
 
 ## Baixar e instalar
 
@@ -94,24 +94,26 @@ Manual completo: **[docs/SENHA-DE-APP.md](docs/SENHA-DE-APP.md)**.
 
 ## Funcionalidades
 
-| Recurso                                                                                          | Situação                  |
-| ------------------------------------------------------------------------------------------------ | ------------------------- |
-| **Qualquer e-mail** por IMAP, POP3 e SMTP                                                        | ✅ Pronto                 |
-| Configuração **automática** pelo endereço ou **manual**                                          | ✅ Pronto                 |
-| Senha **nunca guardada**; só conexões criptografadas                                             | ✅ Pronto                 |
-| Caixa de entrada unificada e pastas (Favoritos, Enviados, Rascunhos, Arquivados, Spam, Lixeira)  | ✅ Pronto                 |
-| Verificação a cada **3 minutos**, com contagem e **Sincronizar agora**                           | ✅ Pronto                 |
-| Ler mensagens com segurança (scripts removidos, imagens externas bloqueadas até liberar), anexos | ✅ Pronto                 |
-| **Escrever**, responder, responder a todos, encaminhar, com anexos                               | ✅ Pronto (texto simples) |
-| Arquivar, excluir, spam, favoritar, marcar como não lida                                         | ✅ Pronto                 |
-| Painel, perfil com foto, tema claro/escuro, notificações                                         | ✅ Pronto                 |
-| **Diretórios** (pasta de arquivos e de backups) e backup **automático**                          | ✅ Pronto                 |
-| Tela de novidades depois de atualizar                                                            | ✅ Pronto                 |
-| IA de escrita gratuita e local (Ollama)                                                          | ✅ Configuração e teste   |
-| Entrar com a conta Microsoft (Outlook/Hotmail pessoal)                                           | 🚧 Em desenvolvimento     |
-| Editor estilo Word, assinaturas responsivas, modelos, revisão com IA no editor                   | 🚧 Etapa 4                |
-| Pesquisa, rascunhos, agendamento                                                                 | 🚧 Etapas 3 e 5           |
-| Contatos, filtros, marcadores, atalhos                                                           | 🚧 Etapa 6                |
+| Recurso                                                                                                                                   | Situação                |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| **Qualquer e-mail** por IMAP, POP3 e SMTP                                                                                                 | ✅ Pronto               |
+| Configuração **automática** pelo endereço ou **manual**                                                                                   | ✅ Pronto               |
+| Senha **nunca guardada**; só conexões criptografadas                                                                                      | ✅ Pronto               |
+| Caixa de entrada unificada e pastas (Favoritos, Enviados, Rascunhos, Arquivados, Spam, Lixeira)                                           | ✅ Pronto               |
+| Verificação a cada **3 minutos**, com contagem e **Sincronizar agora**                                                                    | ✅ Pronto               |
+| Ler mensagens com segurança (scripts removidos, imagens externas bloqueadas até liberar), anexos                                          | ✅ Pronto               |
+| **Escrever**, responder, responder a todos, encaminhar, com anexos                                                                        | ✅ Pronto               |
+| Editor no estilo do Word (fontes, parágrafo, estilos, tabelas, A4 Retrato por padrão), perfil de estilos visível ao escrever, assinaturas | ✅ Pronto               |
+| **Contatos** e **Grupos de contatos** (escrever para todos, no Para ou em cópia oculta)                                                   | ✅ Pronto               |
+| **Rascunhos** salvos sozinhos; programar envio; imprimir; confirmação de leitura                                                          | ✅ Pronto               |
+| Arquivar, excluir, spam, favoritar, marcar como não lida                                                                                  | ✅ Pronto               |
+| Painel, perfil com foto, tema claro/escuro, notificações, engrenagem de Configurações ao lado da sincronização                            | ✅ Pronto               |
+| **Diretórios** (pasta de arquivos e de backups) e backup **automático**                                                                   | ✅ Pronto               |
+| Tela de novidades depois de atualizar                                                                                                     | ✅ Pronto               |
+| IA de escrita gratuita e local (Ollama)                                                                                                   | ✅ Configuração e teste |
+| Entrar com a conta Microsoft (Outlook/Hotmail pessoal)                                                                                    | 🚧 Em desenvolvimento   |
+| Revisão com IA dentro do editor, modelos de e-mail                                                                                        | 🚧 Próximas etapas      |
+| Pesquisa, filtros, marcadores, atalhos                                                                                                    | 🚧 Próximas etapas      |
 
 ## Capturas de tela
 

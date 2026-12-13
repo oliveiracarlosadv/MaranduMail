@@ -13,6 +13,8 @@ const TOPICS = [
   ['ia', 'IA de escrita'],
   ['escrever', 'Escrever (editor)'],
   ['contatos', 'Contatos'],
+  ['grupos', 'Grupos de contatos'],
+  ['rascunhos', 'Rascunhos'],
   ['estilos', 'Estilos, fontes e régua'],
   ['leitura', 'Confirmação de leitura'],
   ['programar', 'Programar e imprimir'],
@@ -232,7 +234,8 @@ export function ManualPage() {
           </li>
           <li>
             A barra no topo mostra quanto falta para a próxima verificação.{' '}
-            <strong>Sincronizar agora</strong> verifica na hora e reinicia a contagem.
+            <strong>Sincronizar agora</strong> verifica na hora e reinicia a contagem. A{' '}
+            <strong>engrenagem</strong> ao lado abre as Configurações.
           </li>
           <li>Também verifica ao voltar a internet e ao voltar para a janela do app.</li>
           <li>
@@ -294,10 +297,15 @@ export function ManualPage() {
         </p>
         <p>
           Em <strong>Inserir</strong>: tabela (escolha o tamanho na grade), imagens, link e linha.
-          Em <strong>Layout</strong>: folha <strong>Livre</strong> (padrão do e-mail),{' '}
-          <strong>A4 Retrato</strong> ou <strong>A4 Paisagem</strong>, e{' '}
+          Em <strong>Layout</strong>: folha <strong>A4 Retrato</strong> (padrão),{' '}
+          <strong>A4 Paisagem</strong> ou <strong>Livre</strong> (largura do e-mail), e{' '}
           <strong>Quebra de Página</strong> (Ctrl+Enter). Em A4, as linhas cinza mostram o fim de
           cada folha e, ao imprimir, o e-mail usa papel A4 na orientação escolhida.
+        </p>
+        <p>
+          Acima do editor, <strong>Perfil do editor</strong> mostra qual perfil de estilos está em
+          uso (fontes, tamanhos e parágrafos). Com mais de um perfil, troque ali mesmo;{' '}
+          <strong>Editar perfis</strong> abre Configurações → Estilos do editor.
         </p>
         <p>
           O e-mail sai formatado e com uma versão em texto simples para quem não lê formatação. As
@@ -321,6 +329,32 @@ export function ManualPage() {
           estão nos Contatos aparecem abaixo do Para: clique para salvar com o nome completo. Ao
           abrir uma mensagem, use <strong>+ Salvar contato</strong>. Ao digitar no Para, Cc ou Cco,
           os contatos aparecem como sugestão (setas e Enter).
+        </p>
+      </Topic>
+
+      <Topic id="grupos" title="Grupos de contatos">
+        <p>
+          Logo abaixo de <strong>Contatos</strong>, no menu, fica{' '}
+          <strong>Grupos de contatos</strong>. Clique em <strong>Novo grupo</strong>, dê um nome
+          (por exemplo, Clientes), marque os contatos (ou <strong>Marcar todos</strong>) e, se
+          quiser, cole outros e-mails.
+        </p>
+        <p>
+          Em cada grupo, <strong>Escrever</strong> coloca todos no Para e{' '}
+          <strong>Em cópia oculta</strong> coloca todos no Cco, para ninguém ver o e-mail dos
+          outros. No Escrever, digite o nome do grupo no Para, Cc ou Cco e escolha a sugestão
+          marcada como grupo: todos entram de uma vez. Excluir um grupo não apaga os contatos. Os
+          grupos entram no backup.
+        </p>
+      </Topic>
+
+      <Topic id="rascunhos" title="Rascunhos">
+        <p>
+          O e-mail que você começa e não envia fica salvo sozinho em <strong>Rascunhos</strong>,
+          poucos segundos depois de cada alteração e ao sair da tela (aparece “Rascunho salvo às…”).
+          Clique no rascunho para continuar; <strong>Descartar</strong> apaga. Ao enviar ou
+          programar, ele sai de Rascunhos e o e-mail enviado aparece em Enviados na hora. Os rascunhos ficam neste computador e os anexos não são
+          guardados: anexe de novo antes de enviar.
         </p>
       </Topic>
 

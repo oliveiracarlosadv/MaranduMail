@@ -5,6 +5,7 @@ import { playSentSound } from './sounds';
 import { db, type ScheduledRecord } from './db';
 import { showNotification } from './notifications';
 import { buildMime } from '../providers/mime';
+import { addLocalSent, requestSyncAfterSend } from './local-sent';
 
 /** Tentativas automáticas antes de deixar o envio parado com erro. */
 export const MAX_ATTEMPTS = 3;
@@ -76,6 +77,8 @@ export async function sendDueScheduled(now = Date.now()): Promise<number> {
           ...(r.threadId ? { threadId: r.threadId } : {}),
         });
         await db.scheduled.delete(r.id);
+        await addLocalSent(db, r.accountId, r.message).catch(() => undefined);
+        requestSyncAfterSend();
         await trackSent(r.accountId, r.message).catch(() => undefined);
         sent++;
         for (const a of [...r.message.to, ...(r.message.cc ?? []), ...(r.message.bcc ?? [])])

@@ -11,6 +11,18 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.8.0',
+    date: '2026-12-13',
+    items: [
+      'Grupos de contatos (no menu, abaixo de Contatos): junte vários e-mails num grupo e escreva para todos de uma vez, no Para ou em cópia oculta. No Escrever, digite o nome do grupo no Para.',
+      'Rascunhos: o e-mail começado e não enviado fica salvo sozinho em Rascunhos. Clique para continuar ou descarte.',
+      'No Escrever, aparece qual perfil de estilos do editor está em uso, com troca ali mesmo.',
+      'Engrenagem de Configurações ao lado da barra de sincronização.',
+      'A folha padrão do Escrever agora é A4 Retrato.',
+      'Enviados: o e-mail enviado aparece na hora, sem esperar a próxima sincronização.',
+    ],
+  },
+  {
     version: '0.7.1',
     date: '2026-12-13',
     items: [

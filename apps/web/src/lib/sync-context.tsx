@@ -16,6 +16,7 @@ import { db } from './db';
 import { showNotification } from './notifications';
 import { getSettings, useSettings } from './settings';
 import { sendDueScheduled } from './scheduled';
+import { setAfterSend } from './local-sent';
 import { syncAllAccounts } from './sync-engine';
 
 interface SyncState {
@@ -125,6 +126,14 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       window.clearInterval(id);
       window.removeEventListener('online', tick);
     };
+  }, []);
+
+  useEffect(() => {
+    setAfterSend(() => {
+      void schedulerRef.current?.trigger('send');
+      window.setTimeout(() => void schedulerRef.current?.trigger('send'), 10_000);
+    });
+    return () => setAfterSend(null);
   }, []);
 
   const checkNow = useCallback(async () => {
