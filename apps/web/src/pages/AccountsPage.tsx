@@ -11,7 +11,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Download, KeyRound, LogIn, Mail, Monitor, Trash2 } from 'lucide-react';
 import { MailAccountForm } from '../components/MailAccountForm';
 import { UnlockDialog } from '../components/UnlockDialog';
-import { hasPassword } from '../lib/accounts';
+import { hasPassword, setDisplayName } from '../lib/accounts';
 import { isDesktop, RELEASES_URL } from '../lib/desktop';
 import { useState } from 'react';
 import { GoogleClientIdForm } from '../components/GoogleClientIdForm';
@@ -30,6 +30,51 @@ const STATUS: Record<
   auth_required: { label: 'Precisa entrar', variant: 'warning' },
   error: { label: 'Erro', variant: 'destructive' },
 };
+
+function DisplayNameField({ account }: { account: AccountRecord }) {
+  const current = account.displayName === account.email ? '' : account.displayName;
+  const [value, setValue] = useState(current);
+  const [saved, setSaved] = useState(false);
+  const id = `nome-${account.id}`;
+  return (
+    <form
+      className="mt-1 flex flex-wrap items-center gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void setDisplayName(account.id, value).then(() => {
+          setSaved(true);
+          window.setTimeout(() => setSaved(false), 2000);
+        });
+      }}
+    >
+      <label htmlFor={id} className="text-xs text-muted-foreground">
+        Nome de exibição
+      </label>
+      <input
+        id={id}
+        className="h-7 w-56 max-w-full rounded-md border border-input bg-background px-2 text-xs"
+        placeholder="Nome que aparece para quem recebe"
+        maxLength={80}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      <Button
+        type="submit"
+        size="sm"
+        variant="outline"
+        className="h-7"
+        disabled={value.trim() === current}
+      >
+        Salvar
+      </Button>
+      {saved && (
+        <span role="status" className="text-xs text-primary">
+          Salvo
+        </span>
+      )}
+    </form>
+  );
+}
 
 const KIND_LABEL: Record<AccountRecord['kind'], string> = {
   gmail: 'Gmail',
@@ -134,6 +179,7 @@ export function AccountsPage() {
               />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{a.email}</p>
+                <DisplayNameField account={a} />
                 <p className="text-xs text-muted-foreground">
                   {KIND_LABEL[a.kind]}
                   {a.servers ? ` · ${a.servers.incoming.host}` : ''}

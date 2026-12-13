@@ -28,6 +28,14 @@ if ('serviceWorker' in navigator) {
       .catch(() => undefined);
 }
 
+// Soltar um arquivo fora da área de anexos não abre o arquivo no lugar do app.
+for (const type of ['dragover', 'drop'] as const) {
+  window.addEventListener(type, (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target?.closest?.('[data-drop-zone]')) e.preventDefault();
+  });
+}
+
 const root = document.getElementById('root');
 if (!root) throw new Error('Elemento #root não encontrado');
 

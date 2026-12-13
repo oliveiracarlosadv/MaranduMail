@@ -18,6 +18,8 @@ export interface OutgoingMessage {
   inReplyTo?: string;
   references?: string;
   attachments?: OutgoingAttachment[];
+  /** Imagens dentro do texto, referenciadas no HTML como cid:<contentId>. */
+  inlineImages?: (OutgoingAttachment & { contentId: string })[];
 }
 
 const NON_ASCII = /[^\x20-\x7e]/;
@@ -78,20 +80,44 @@ export function buildMime(msg: OutgoingMessage, date = new Date()): string {
     `--${alt}--`,
   ].join('\r\n');
 
+  // Com imagens no texto: multipart/related (HTML + imagens), dentro do alternative.
+  const inline = msg.inlineImages ?? [];
+  let body = alternative;
+  let bodyType = `multipart/alternative; boundary="${alt}"`;
+  if (inline.length) {
+    const rel = boundary();
+    const relParts = [
+      `--${rel}`,
+      `Content-Type: multipart/alternative; boundary="${alt}"`,
+      '',
+      alternative,
+    ];
+    for (const img of inline) {
+      const name = encodeHeaderWord(clean(img.filename)).replace(/"/g, '');
+      relParts.push(
+        `--${rel}`,
+        `Content-Type: ${clean(img.mimeType)}; name="${name}"`,
+        `Content-Disposition: inline; filename="${name}"`,
+        `Content-ID: <${clean(img.contentId).replace(/[<>]/g, '')}>`,
+        'Content-Transfer-Encoding: base64',
+        '',
+        wrap76(bytesToBase64(img.data)),
+      );
+    }
+    relParts.push(`--${rel}--`);
+    body = relParts.join('\r\n');
+    bodyType = `multipart/related; type="multipart/alternative"; boundary="${rel}"`;
+  }
+
   const attachments = msg.attachments ?? [];
   if (attachments.length === 0) {
-    headers.push(`Content-Type: multipart/alternative; boundary="${alt}"`);
-    return `${headers.join('\r\n')}\r\n\r\n${alternative}\r\n`;
+    headers.push(`Content-Type: ${bodyType}`);
+    return `${headers.join('\r\n')}\r\n\r\n${body}\r\n`;
   }
 
   const mixed = boundary();
   headers.push(`Content-Type: multipart/mixed; boundary="${mixed}"`);
-  const parts = [
-    `--${mixed}`,
-    `Content-Type: multipart/alternative; boundary="${alt}"`,
-    '',
-    alternative,
-  ];
+  const parts = [`--${mixed}`, `Content-Type: ${bodyType}`, '', body];
   for (const a of attachments) {
     const name = encodeHeaderWord(clean(a.filename)).replace(/"/g, '');
     parts.push(

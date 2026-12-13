@@ -85,11 +85,44 @@ function createWindow() {
     if (/^(https?:|mailto:)/i.test(url)) void shell.openExternal(url);
     return { action: 'deny' };
   });
+  // Limites de navegação: a janela nunca sai do app.
+  const external = (url: string) => {
+    if (/^(https?:|mailto:)/i.test(url)) void shell.openExternal(url);
+  };
   win.webContents.on('will-navigate', (e, url) => {
     if (!url.startsWith('marandu://app/')) {
       e.preventDefault();
-      if (/^(https?:|mailto:)/i.test(url)) void shell.openExternal(url);
+      external(url);
     }
+  });
+  win.webContents.on('will-redirect', (e, url) => {
+    if (!url.startsWith('marandu://app/')) e.preventDefault();
+  });
+  // Quadros internos (a mensagem aberta) também não navegam para fora: links vão para o navegador.
+  win.webContents.on('will-frame-navigate', (e) => {
+    if (e.isMainFrame) return;
+    const url = e.url;
+    if (url === 'about:blank' || url === 'about:srcdoc' || url.startsWith('marandu://app/')) return;
+    e.preventDefault();
+    external(url);
+  });
+  win.webContents.on('will-attach-webview', (e) => e.preventDefault());
+  // Sem zoom por gesto (pinça), que deixava a tela fora do lugar.
+  void win.webContents.setVisualZoomLevelLimits(1, 1);
+  // Se a tela ficar em branco (falha de carregamento ou travamento), o app se recupera sozinho.
+  win.webContents.on('did-fail-load', (_e, code, _desc, url, isMainFrame) => {
+    if (isMainFrame && code !== -3 /* abortado */) {
+      setTimeout(() => void win.loadURL('marandu://app/'), 500);
+    }
+    void url;
+  });
+  win.webContents.on('render-process-gone', (_e, details) => {
+    if (details.reason !== 'clean-exit') setTimeout(() => void win.loadURL('marandu://app/'), 500);
+  });
+  win.on('unresponsive', () => {
+    setTimeout(() => {
+      if (!win.isDestroyed()) win.webContents.reload();
+    }, 5000);
   });
   void win.loadURL('marandu://app/');
   // Verificação automática (só em desenvolvimento): abre, confere a interface e a ponte, e fecha.
@@ -110,7 +143,7 @@ function createWindow() {
             console.warn('SMOKE ' + JSON.stringify(r));
             const shot = process.env.MARANDU_SMOKE_SHOT;
             if (shot) {
-              await win.loadURL('marandu://app/contas');
+              await win.loadURL(process.env.MARANDU_SMOKE_URL ?? 'marandu://app/contas');
               await new Promise((ok) => setTimeout(ok, 2000));
               await win.webContents.executeJavaScript(
                 `(() => { [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Pular apresentação'))?.click(); })()`,

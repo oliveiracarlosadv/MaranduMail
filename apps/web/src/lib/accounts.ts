@@ -174,11 +174,27 @@ async function testMail(email: string, servers: MailServers, cred: MailCredentia
 }
 
 /** Confere entrada e envio e cria a conta (sem guardar a senha). */
+/** Limpa o nome de exibição (sem quebras de linha nem caracteres de cabeçalho). */
+export function cleanDisplayName(name: string): string {
+  return name
+    .replace(/[\r\n<>"]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80);
+}
+
+/** Muda o nome que aparece para quem recebe os e-mails desta conta. */
+export async function setDisplayName(accountId: string, name: string): Promise<void> {
+  await db.accounts.update(accountId, { displayName: cleanDisplayName(name) });
+}
+
 export async function connectMailAccount(
   email: string,
   servers: MailServers,
   cred: MailCredentials,
+  displayName = '',
 ): Promise<AccountRecord> {
+  const name = cleanDisplayName(displayName);
   const address = email.trim().toLowerCase();
   cred = cleanCredentials(servers, cred);
   await testMail(address, servers, cred);
@@ -186,12 +202,18 @@ export async function connectMailAccount(
   const existing = await db.accounts.get(id);
   const count = await db.accounts.count();
   const record: AccountRecord = existing
-    ? { ...existing, servers, status: 'ok', lastError: undefined }
+    ? {
+        ...existing,
+        servers,
+        status: 'ok',
+        lastError: undefined,
+        ...(name ? { displayName: name } : {}),
+      }
     : {
         id,
         kind: servers.incoming.protocol,
         email: address,
-        displayName: address,
+        displayName: name,
         color: ACCOUNT_COLORS[count % ACCOUNT_COLORS.length] ?? '#457029',
         isDefault: count === 0,
         status: 'ok',

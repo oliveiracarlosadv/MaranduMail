@@ -75,3 +75,103 @@ html.dark {
 body {
   @apply bg-background text-foreground antialiased;
 }
+
+/* Editor de mensagens (estilo processador de texto). O Tailwind zera os estilos padrão; aqui eles
+   voltam, parecidos com o que o destinatário verá. */
+.marandu-editor {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11pt;
+  line-height: 1.4;
+}
+.marandu-editor p {
+  margin: 0 0 0.6em;
+}
+.marandu-editor h1 {
+  font-size: 20pt;
+  font-weight: 700;
+  margin: 0.4em 0;
+}
+.marandu-editor h2 {
+  font-size: 16pt;
+  font-weight: 700;
+  margin: 0.4em 0;
+}
+.marandu-editor h3 {
+  font-size: 13pt;
+  font-weight: 700;
+  margin: 0.4em 0;
+}
+.marandu-editor ul {
+  list-style: disc;
+  padding-left: 1.6em;
+  margin: 0 0 0.6em;
+}
+.marandu-editor ol {
+  list-style: decimal;
+  padding-left: 1.6em;
+  margin: 0 0 0.6em;
+}
+.marandu-editor ul ul {
+  list-style: circle;
+}
+.marandu-editor li p {
+  margin: 0;
+}
+.marandu-editor blockquote {
+  border-left: 2px solid #cccccc;
+  margin: 0 0 0.6em 0.8ex;
+  padding-left: 1ex;
+  color: var(--muted-foreground);
+}
+.marandu-editor a {
+  color: #1a5fb4;
+  text-decoration: underline;
+}
+.marandu-editor hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1em 0;
+}
+.marandu-editor img {
+  max-width: 100%;
+  height: auto;
+}
+.marandu-editor img.ProseMirror-selectednode {
+  outline: 2px solid var(--primary);
+}
+.marandu-editor table {
+  border-collapse: collapse;
+  margin: 0.4em 0;
+  table-layout: fixed;
+  width: 100%;
+}
+.marandu-editor td,
+.marandu-editor th {
+  border: 1px solid #b5b5b5;
+  padding: 4px 8px;
+  vertical-align: top;
+  position: relative;
+}
+.marandu-editor th {
+  background: color-mix(in oklab, var(--muted) 80%, transparent);
+  font-weight: 700;
+  text-align: left;
+}
+.marandu-editor .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+  pointer-events: none;
+}
+.marandu-editor mark {
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.marandu-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted-foreground);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}

@@ -8,7 +8,9 @@ import { resolveAdapter } from '../lib/adapters';
 import { db } from '../lib/db';
 import { useSync } from '../lib/sync-context';
 import { formatAddress, parseRecipientsInput } from '../providers/addresses';
-import { buildMime, textToHtml, type OutgoingAttachment } from '../providers/mime';
+import { RichEditor } from '../components/RichEditor';
+import { htmlToPlainText, textToEditorHtml, toEmailHtml } from '../lib/email-out';
+import { buildMime, type OutgoingAttachment } from '../providers/mime';
 
 const MAX_ATTACHMENTS_BYTES = 24 * 1024 * 1024; // limite do Gmail: 25 MB por mensagem
 const quoteDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -40,12 +42,8 @@ function quoted(d: MessageDetail, forward: boolean): string {
         '',
       ].join('\n')
     : `Em ${quoteDate.format(new Date(d.receivedAt))}, ${formatAddress(d.from)} escreveu:`;
-  return forward
-    ? `\n\n${head}\n${text}`
-    : `\n\n${head}\n${text
-        .split('\n')
-        .map((l) => `> ${l}`)
-        .join('\n')}`;
+  // Corpo em HTML do editor: duas linhas em branco para escrever e a mensagem original citada.
+  return `<p></p><p></p>${textToEditorHtml(head)}<blockquote>${textToEditorHtml(text)}</blockquote>`;
 }
 
 interface Draft {
@@ -54,6 +52,7 @@ interface Draft {
   cc: string;
   bcc: string;
   subject: string;
+  /** Corpo em HTML (editor). */
   body: string;
   threadId?: string;
   inReplyTo?: string;
@@ -77,6 +76,8 @@ export function ComposePage() {
     body: '',
   });
   const [showCc, setShowCc] = useState(false);
+  // Conteúdo inicial do editor (vazio ou a mensagem citada, ao responder/encaminhar).
+  const [seed, setSeed] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [status, setStatus] = useState<{
     kind: 'idle' | 'loading' | 'sending' | 'error' | 'sent';
@@ -130,6 +131,7 @@ export function ComposePage() {
             }
           : {}),
       });
+      setSeed(quoted(d, forward));
       if (cc.length) setShowCc(true);
       setStatus({ kind: 'idle' });
     })().catch(
@@ -177,14 +179,19 @@ export function ComposePage() {
           data: new Uint8Array(await f.arrayBuffer()),
         })),
       );
+      const email = toEmailHtml(draft.body);
       const mime = buildMime({
-        from: { address: account.email },
+        from:
+          account.displayName && account.displayName !== account.email
+            ? { name: account.displayName, address: account.email }
+            : { address: account.email },
         to: to.ok,
         cc: cc.ok,
         bcc: bcc.ok,
         subject: draft.subject,
-        text: draft.body,
-        html: textToHtml(draft.body),
+        text: htmlToPlainText(draft.body),
+        html: email.html,
+        inlineImages: email.inlineImages,
         ...(draft.inReplyTo ? { inReplyTo: draft.inReplyTo } : {}),
         ...(draft.references ? { references: draft.references } : {}),
         attachments,
@@ -274,7 +281,9 @@ export function ComposePage() {
           >
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.email}
+                {a.displayName && a.displayName !== a.email
+                  ? `${a.displayName} <${a.email}>`
+                  : a.email}
               </option>
             ))}
           </select>
@@ -318,16 +327,7 @@ export function ComposePage() {
             onChange={(e) => set({ subject: e.target.value })}
           />
         </div>
-        <Label htmlFor="mensagem" className="sr-only">
-          Mensagem
-        </Label>
-        <textarea
-          id="mensagem"
-          className="min-h-[45vh] w-full resize-y rounded-md border border-input bg-background p-3 text-sm leading-relaxed"
-          placeholder="Escreva sua mensagem…"
-          value={draft.body}
-          onChange={(e) => set({ body: e.target.value })}
-        />
+        <RichEditor initialHtml={seed} onChange={(html) => set({ body: html })} />
         <div className="flex flex-wrap items-center gap-2">
           <input
             ref={fileRef}

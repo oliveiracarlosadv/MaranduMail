@@ -5,6 +5,7 @@ import { connectMailAccount } from '../lib/accounts';
 import { AppPasswordHelp, needsAppPassword } from './AppPasswordHelp';
 import type { MailServers, ServerSettings } from '../lib/db';
 import { desktopApi } from '../lib/desktop';
+import { useProfile } from '../lib/profile';
 import { useSync } from '../lib/sync-context';
 import { isValidEmail } from '../providers/addresses';
 
@@ -132,6 +133,9 @@ export function MailAccountForm({ onDone }: { onDone?: () => void }) {
   const { checkNow } = useSync();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const profile = useProfile();
+  const [name, setName] = useState<string | null>(null);
+  const displayName = name ?? (profile.name && profile.name !== 'MARANDU MAIL' ? profile.name : '');
   const [outPassword, setOutPassword] = useState('');
   const [separate, setSeparate] = useState(false);
   const [config, setConfig] = useState<AutoConfig | null>(null);
@@ -191,10 +195,15 @@ export function MailAccountForm({ onDone }: { onDone?: () => void }) {
       ...(separate ? { separateOutgoingPassword: true } : {}),
     };
     try {
-      const acc = await connectMailAccount(email, servers, {
-        password,
-        ...(separate && outPassword ? { outgoingPassword: outPassword } : {}),
-      });
+      const acc = await connectMailAccount(
+        email,
+        servers,
+        {
+          password,
+          ...(separate && outPassword ? { outgoingPassword: outPassword } : {}),
+        },
+        displayName,
+      );
       setPassword('');
       setOutPassword('');
       setMsg({ ok: true, text: `${acc.email} conectada. Buscando os e-mails…` });
@@ -298,6 +307,20 @@ export function MailAccountForm({ onDone }: { onDone?: () => void }) {
               />
             </div>
           )}
+          <div>
+            <Label htmlFor="mail-name">Nome de exibição</Label>
+            <Input
+              id="mail-name"
+              autoComplete="name"
+              placeholder="Ex.: Carlos Oliveira · Escritório Silva"
+              maxLength={80}
+              value={displayName}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              É o nome que aparece para quem recebe os seus e-mails, ao lado do endereço.
+            </p>
+          </div>
           <div>
             <Label htmlFor="mail-password">Senha</Label>
             <Input

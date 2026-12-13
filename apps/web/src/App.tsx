@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppShell } from './layout/AppShell';
 import { OnboardingContext } from './lib/onboarding';
 import { useLoadedSettings, useSettings } from './lib/settings';
@@ -41,6 +42,7 @@ function Loading() {
 }
 
 export function App() {
+  const location = useLocation();
   const settings = useSettings();
   const loaded = useLoadedSettings();
   const [replay, setReplay] = useState(false);
@@ -58,32 +60,34 @@ export function App() {
   return (
     <OnboardingContext.Provider value={() => setReplay(true)}>
       <SyncProvider>
-        <Suspense fallback={<Loading />}>
-          <Routes>
-            <Route element={<AppShell />}>
-              {/* O app sempre abre na caixa de entrada. */}
-              <Route index element={<Navigate to="caixa/entrada" replace />} />
-              <Route path="caixa/:pasta" element={<MailboxPage />} />
-              <Route path="pasta/:conta/:pastaId" element={<MailboxPage />} />
-              <Route path="mensagem/:key" element={<MessagePage />} />
-              <Route path="escrever" element={<ComposePage />} />
-              <Route path="painel" element={<DashboardPage />} />
-              <Route path="contas" element={<AccountsPage />} />
-              <Route path="configuracoes" element={<SettingsPage />} />
-              <Route path="manual" element={<ManualPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-          </Routes>
-          {showWhatsNew && <WhatsNew lastSeenVersion={loaded.lastSeenVersion} />}
-          {showOnboarding && (
-            <Onboarding
-              onClose={() => {
-                setReplay(false);
-                setDismissed(true);
-              }}
-            />
-          )}
-        </Suspense>
+        <ErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<Loading />}>
+            <Routes>
+              <Route element={<AppShell />}>
+                {/* O app sempre abre na caixa de entrada. */}
+                <Route index element={<Navigate to="caixa/entrada" replace />} />
+                <Route path="caixa/:pasta" element={<MailboxPage />} />
+                <Route path="pasta/:conta/:pastaId" element={<MailboxPage />} />
+                <Route path="mensagem/:key" element={<MessagePage />} />
+                <Route path="escrever" element={<ComposePage />} />
+                <Route path="painel" element={<DashboardPage />} />
+                <Route path="contas" element={<AccountsPage />} />
+                <Route path="configuracoes" element={<SettingsPage />} />
+                <Route path="manual" element={<ManualPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+            {showWhatsNew && <WhatsNew lastSeenVersion={loaded.lastSeenVersion} />}
+            {showOnboarding && (
+              <Onboarding
+                onClose={() => {
+                  setReplay(false);
+                  setDismissed(true);
+                }}
+              />
+            )}
+          </Suspense>
+        </ErrorBoundary>
       </SyncProvider>
     </OnboardingContext.Provider>
   );
