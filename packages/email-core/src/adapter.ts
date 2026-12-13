@@ -9,6 +9,8 @@ export interface SyncDelta {
   cursor: string;
   /** true quando o cursor anterior expirou e foi feita uma sincronização completa. */
   fullResync: boolean;
+  /** Mudanças de marcação em mensagens já conhecidas (lida/favorita), sem reenviar o resumo inteiro. */
+  flagChanges?: { id: string; unread?: boolean; starred?: boolean }[];
 }
 
 export interface FlagChange {

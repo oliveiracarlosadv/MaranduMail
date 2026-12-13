@@ -3,7 +3,13 @@ import type { AccountRecord } from './db';
 
 /** Recursos extras que todo provedor conectado oferece além do contrato básico. */
 export interface MailAdapter extends EmailProviderAdapter {
-  send(options: { mime: string; threadId?: string }): Promise<{ id: string }>;
+  send(options: {
+    mime: string;
+    threadId?: string;
+    /** Envelope SMTP (usado por IMAP/POP3; o Gmail lê do próprio MIME). */
+    from: string;
+    recipients: string[];
+  }): Promise<{ id: string }>;
   getAttachment(messageId: string, attachmentId: string): Promise<Uint8Array>;
 }
 

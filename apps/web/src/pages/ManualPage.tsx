@@ -124,8 +124,25 @@ export function ManualPage() {
           navegador.
         </p>
         <p>
-          <strong>Gmail:</strong> clique em “Entrar com Google”, escolha a conta e marque todas as
-          permissões. Na primeira vez, cole o ID do cliente do Google (passo a passo em{' '}
+          <strong>Qualquer e-mail (app de computador):</strong> no app para Windows, macOS ou Linux,
+          digite o e-mail e clique em “Configurar automaticamente” (ou “Configurar manualmente” para
+          informar servidor, porta e segurança), digite a senha e clique em “Conectar”. A senha não
+          fica guardada: ao abrir o app de novo, aparece o aviso “Digite a senha”. Gmail, Yahoo e
+          iCloud pedem uma senha de app. Baixe em{' '}
+          <a
+            className="text-primary underline"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Releases
+          </a>
+          .
+        </p>
+        <p>
+          <strong>Gmail no navegador:</strong> clique em “Entrar com Google”, escolha a conta e
+          marque todas as permissões. Na primeira vez, cole o ID do cliente do Google (passo a passo
+          em{' '}
           <a
             className="text-primary underline"
             href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/docs/CONECTAR-GMAIL.md"

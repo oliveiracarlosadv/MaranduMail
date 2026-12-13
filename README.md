@@ -6,6 +6,7 @@
 
 <a href="https://oliveiracarlosadv.github.io/MaranduMail/app/"><img src="docs/images/readme/btn-acessar.svg" alt="ACESSAR O APP" height="98" /></a>
 <a href="https://oliveiracarlosadv.github.io/MaranduMail/app/caixa/entrada?instalar=1"><img src="docs/images/readme/btn-instalar.svg" alt="INSTALAR O WEB APP" height="98" /></a>
+<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest"><img src="docs/images/readme/btn-baixar.svg" alt="BAIXAR PARA COMPUTADOR" height="98" /></a>
 
 <a href="https://oliveiracarlosadv.github.io/MaranduMail/"><img src="docs/images/readme/btn-portal.svg" alt="PORTAL" height="76" /></a>
 <a href="docs/MANUAL-DO-USUARIO.md"><img src="docs/images/readme/btn-manual.svg" alt="MANUAL" height="76" /></a>
@@ -16,18 +17,18 @@
 [![CI](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml)
 [![Publicação](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/deploy.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/deploy.yml)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-374D29)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.3.0-457029)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.4.0-457029)
 ![PWA](https://img.shields.io/badge/PWA-instal%C3%A1vel-556B2F)
 
 ### Todas as suas contas de e-mail numa só caixa de entrada.<br />Grátis, sem propaganda e sem servidor no meio.
 
-**Abra no navegador, instale como app e use até sem internet.**
+**Abra no navegador, instale como app ou baixe para Windows, macOS e Linux.**
 
 </div>
 
 <table>
   <tr>
-    <td align="center" width="33%"><h3>📥 Uma caixa só</h3>Entre com o Gmail; cada conta com sua cor. Outlook em seguida.</td>
+    <td align="center" width="33%"><h3>📥 Qualquer e-mail</h3>IMAP, POP3 e SMTP no app de computador, com configuração automática. Senha nunca guardada.</td>
     <td align="center" width="33%"><h3>🔄 A cada 3 minutos</h3>Contagem até a próxima verificação e botão “Sincronizar agora”.</td>
     <td align="center" width="33%"><h3>🔒 Privado de verdade</h3>Seus dados ficam no seu aparelho. Sem servidor do app.</td>
   </tr>
@@ -38,7 +39,7 @@
   </tr>
 </table>
 
-> **Estado atual:** versão **0.3.0**. Já dá para **entrar com o Gmail**, ler, escrever, responder, encaminhar e organizar os e-mails. Outlook e o editor completo vêm nas próximas entregas (🚧).
+> **Estado atual:** versão **0.4.0**. O **app de computador** conecta **qualquer e-mail** (IMAP/POP3 + SMTP) só com o endereço e a senha; no navegador, entra-se com o Gmail. Dá para ler, escrever, responder, encaminhar e organizar. O editor completo vem nas próximas entregas (🚧).
 
 ## Índice
 
@@ -80,28 +81,34 @@ Profissionais e pequenos escritórios que usam mais de uma conta de e-mail (Gmai
 
 ## Funcionalidades
 
-| Recurso                                                                                          | Situação                                              |
-| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| **Entrar com o Gmail** (página oficial do Google; o app nunca vê a senha)                        | ✅ Pronto ([como configurar](docs/CONECTAR-GMAIL.md)) |
-| Caixa de entrada unificada e pastas (Favoritos, Enviados, Rascunhos, Arquivados, Spam, Lixeira)  | ✅ Pronto                                             |
-| Verificação de novos e-mails a cada **3 minutos**, com contagem e **Sincronizar agora**          | ✅ Pronto                                             |
-| Ler mensagens com segurança (scripts removidos, imagens externas bloqueadas até liberar), anexos | ✅ Pronto                                             |
-| **Escrever**, responder, responder a todos, encaminhar, com anexos                               | ✅ Pronto (texto simples)                             |
-| Arquivar, excluir, spam, favoritar, marcar como não lida                                         | ✅ Pronto                                             |
-| Painel com cartões clicáveis                                                                     | ✅ Pronto                                             |
-| Botão **Instalar o app** (PWA) e uso sem internet                                                | ✅ Pronto                                             |
-| Atualização automática ao abrir, com tela de novidades                                           | ✅ Pronto                                             |
-| Perfil com foto, ícone ou iniciais; tema claro/escuro; notificações                              | ✅ Pronto                                             |
-| **Diretórios**: pasta para arquivos e pasta para backups                                         | ✅ Pronto (Chrome e Edge no computador)               |
-| Backup manual e **automático** (diário ou semanal)                                               | ✅ Pronto                                             |
-| IA de escrita gratuita e local (IA do Chrome ou Ollama)                                          | ✅ Configuração e teste                               |
-| Entrar com Outlook e Microsoft 365                                                               | 🚧 Próxima entrega                                    |
-| Editor estilo Word, assinaturas responsivas, modelos, revisão com IA no editor                   | 🚧 Etapa 4                                            |
-| Pesquisa, rascunhos, agendamento                                                                 | 🚧 Etapas 3 e 5                                       |
-| Contatos, filtros, marcadores, atalhos                                                           | 🚧 Etapa 6                                            |
-| Escrever sem internet e enviar ao reconectar                                                     | 🚧 Etapa 7                                            |
+| Recurso                                                                                          | Situação                                                                               |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| **App de computador** (Windows, macOS, Linux): **qualquer e-mail** por IMAP, POP3 e SMTP         | ✅ Pronto ([baixar](https://github.com/oliveiracarlosadv/MaranduMail/releases/latest)) |
+| Configuração **automática** pelo endereço ou **manual**; senha **nunca guardada**                | ✅ Pronto                                                                              |
+| **Entrar com o Gmail** no navegador (página oficial do Google; o app nunca vê a senha)           | ✅ Pronto ([como configurar](docs/CONECTAR-GMAIL.md))                                  |
+| Caixa de entrada unificada e pastas (Favoritos, Enviados, Rascunhos, Arquivados, Spam, Lixeira)  | ✅ Pronto                                                                              |
+| Verificação de novos e-mails a cada **3 minutos**, com contagem e **Sincronizar agora**          | ✅ Pronto                                                                              |
+| Ler mensagens com segurança (scripts removidos, imagens externas bloqueadas até liberar), anexos | ✅ Pronto                                                                              |
+| **Escrever**, responder, responder a todos, encaminhar, com anexos                               | ✅ Pronto (texto simples)                                                              |
+| Arquivar, excluir, spam, favoritar, marcar como não lida                                         | ✅ Pronto                                                                              |
+| Painel com cartões clicáveis                                                                     | ✅ Pronto                                                                              |
+| Botão **Instalar o app** (PWA) e uso sem internet                                                | ✅ Pronto                                                                              |
+| Atualização automática ao abrir, com tela de novidades                                           | ✅ Pronto                                                                              |
+| Perfil com foto, ícone ou iniciais; tema claro/escuro; notificações                              | ✅ Pronto                                                                              |
+| **Diretórios**: pasta para arquivos e pasta para backups                                         | ✅ Pronto (Chrome e Edge no computador)                                                |
+| Backup manual e **automático** (diário ou semanal)                                               | ✅ Pronto                                                                              |
+| IA de escrita gratuita e local (IA do Chrome ou Ollama)                                          | ✅ Configuração e teste                                                                |
+| Entrar com Outlook e Microsoft 365                                                               | 🚧 Próxima entrega                                                                     |
+| Editor estilo Word, assinaturas responsivas, modelos, revisão com IA no editor                   | 🚧 Etapa 4                                                                             |
+| Pesquisa, rascunhos, agendamento                                                                 | 🚧 Etapas 3 e 5                                                                        |
+| Contatos, filtros, marcadores, atalhos                                                           | 🚧 Etapa 6                                                                             |
+| Escrever sem internet e enviar ao reconectar                                                     | 🚧 Etapa 7                                                                             |
 
 ## Capturas de tela
+
+**App de computador: qualquer e-mail com configuração automática** (dados de exemplo)
+
+<img src="docs/images/desktop-qualquer-email.png" alt="App de computador: tela Contas encontrou os servidores do UOL automaticamente" width="100%" />
 
 <sub>As capturas usam contas e mensagens **de exemplo** (endereços @exemplo.com).</sub>
 
@@ -145,7 +152,9 @@ Abra o endereço mostrado no terminal (normalmente http://localhost:5173). Outro
 
 ## Como conectar contas
 
-**Gmail:** abra **Contas → Entrar com Google**. Na primeira vez, o Google exige um **ID do cliente** gratuito do Google Cloud (não é senha). O passo a passo, de uns 10 minutos, está em [docs/CONECTAR-GMAIL.md](docs/CONECTAR-GMAIL.md). Se o dono da publicação já configurou o ID, basta clicar em **Entrar com Google**.
+**Qualquer e-mail (app de computador):** baixe o instalador em [Releases](https://github.com/oliveiracarlosadv/MaranduMail/releases/latest) (Windows `.exe`, macOS `.pkg` Apple Silicon ou Intel, Linux `.deb`). Em **Contas**, digite o e-mail e clique em **Configurar automaticamente**, ou em **Configurar manualmente** para informar servidor, porta e segurança. Digite a senha e clique em **Conectar**. A senha **não fica guardada**: ela vale até você fechar o app. Gmail, Yahoo e iCloud pedem uma **senha de app**. Guia: [docs/CONECTAR-QUALQUER-EMAIL.md](docs/CONECTAR-QUALQUER-EMAIL.md).
+
+**Gmail no navegador:** abra **Contas → Entrar com Google**. Na primeira vez, o Google exige um **ID do cliente** gratuito do Google Cloud (não é senha). O passo a passo, de uns 10 minutos, está em [docs/CONECTAR-GMAIL.md](docs/CONECTAR-GMAIL.md). Se o dono da publicação já configurou o ID, basta clicar em **Entrar com Google**.
 
 **Outlook e Microsoft 365:** próxima entrega.
 
@@ -211,6 +220,7 @@ Criado por **Carlos Alexandre Albuquerque Oliveira**, advogado em Belém (PA) e 
 
 <a href="https://oliveiracarlosadv.github.io/MaranduMail/app/"><img src="docs/images/readme/btn-acessar.svg" alt="ACESSAR O APP" height="98" /></a>
 <a href="https://oliveiracarlosadv.github.io/MaranduMail/app/caixa/entrada?instalar=1"><img src="docs/images/readme/btn-instalar.svg" alt="INSTALAR O WEB APP" height="98" /></a>
+<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest"><img src="docs/images/readme/btn-baixar.svg" alt="BAIXAR PARA COMPUTADOR" height="98" /></a>
 
 <sub>Funciona no navegador do computador e do celular · gratuito · sem cadastro no MARANDU MAIL</sub>
 

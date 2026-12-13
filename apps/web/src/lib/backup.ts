@@ -36,9 +36,24 @@ const profileSchema = z.object({
     .optional(),
 });
 
+const serverSchema = z.object({
+  host: z.string().regex(/^[a-z0-9.-]{1,253}$/i),
+  port: z.number().int().min(1).max(65535),
+  security: z.enum(['tls', 'starttls']),
+  username: z.string().max(320),
+});
+
 const accountSchema = z.object({
   id: z.string().min(1).max(200),
-  kind: z.enum(['gmail', 'outlook']),
+  kind: z.enum(['gmail', 'outlook', 'imap', 'pop3']),
+  /** Servidores de IMAP/POP3/SMTP. Senha NUNCA entra no backup. */
+  servers: z
+    .object({
+      incoming: serverSchema.extend({ protocol: z.enum(['imap', 'pop3']) }),
+      outgoing: serverSchema,
+      separateOutgoingPassword: z.boolean().optional(),
+    })
+    .optional(),
   email: z.string().email(),
   displayName: z.string().max(120),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
@@ -113,7 +128,16 @@ export async function createBackup(
       avatarColor: p.avatarColor,
       ...(p.photo ? { photoDataUrl: await blobToDataUrl(p.photo) } : {}),
     },
-    accounts: accounts.map(({ id, kind, email, displayName, color, isDefault }) => ({
+    accounts: accounts.map(({ id, kind, email, displayName, color, isDefault, servers }) => ({
+      ...(servers
+        ? {
+            servers: {
+              incoming: servers.incoming,
+              outgoing: servers.outgoing,
+              ...(servers.separateOutgoingPassword ? { separateOutgoingPassword: true } : {}),
+            },
+          }
+        : {}),
       id,
       kind,
       email,
@@ -168,8 +192,18 @@ export async function restoreBackup(json: string, database: MaranduDB = db): Pro
       });
       for (const a of b.accounts) {
         const existing = await database.accounts.get(a.id);
+        const { servers, ...rest } = a;
         await database.accounts.put({
-          ...a,
+          ...rest,
+          ...(servers
+            ? {
+                servers: {
+                  incoming: servers.incoming,
+                  outgoing: servers.outgoing,
+                  ...(servers.separateOutgoingPassword ? { separateOutgoingPassword: true } : {}),
+                },
+              }
+            : {}),
           status: existing?.status ?? 'auth_required',
           createdAt: existing?.createdAt ?? Date.now(),
           ...(existing?.syncCursor ? { syncCursor: existing.syncCursor } : {}),

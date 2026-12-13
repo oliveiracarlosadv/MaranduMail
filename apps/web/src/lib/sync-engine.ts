@@ -77,6 +77,19 @@ export async function syncAccount(
           }
         });
         await database.messages.bulkPut(records);
+        for (const c of delta.flagChanges ?? []) {
+          const key = keyOf(account.id, c.id);
+          const cur = await database.messages.get(key);
+          if (!cur) continue;
+          const roles = new Set(cur.roles);
+          if (c.starred === true) roles.add('starred');
+          if (c.starred === false) roles.delete('starred');
+          await database.messages.update(key, {
+            ...(c.unread !== undefined ? { unread: c.unread } : {}),
+            ...(c.starred !== undefined ? { starred: c.starred } : {}),
+            roles: [...roles],
+          });
+        }
         await database.messages.bulkDelete(delta.removed.map((id) => keyOf(account.id, id)));
         await database.accounts.update(account.id, {
           status: 'ok',
@@ -114,7 +127,10 @@ export async function syncAllAccounts(
     if (!adapter) {
       await database.accounts.update(account.id, {
         status: 'auth_required',
-        lastError: 'Entre novamente na conta para continuar sincronizando.',
+        lastError:
+          account.kind === 'imap' || account.kind === 'pop3'
+            ? 'Digite a senha da conta para continuar (ela não fica guardada).'
+            : 'Entre novamente na conta para continuar sincronizando.',
       });
       results.push({ accountId: account.id, ok: false, newInbox: [], error: 'auth_required' });
       continue;

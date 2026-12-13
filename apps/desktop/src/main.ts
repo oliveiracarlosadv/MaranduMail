@@ -1,0 +1,154 @@
+import { app, BrowserWindow, net, protocol, shell } from 'electron';
+import { ProtocolError } from '@marandu/mail-protocols';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { handleApi } from './api';
+
+/**
+ * MARANDU MAIL para computador.
+ * A interface é a mesma do app web, servida pelo esquema próprio marandu://app (origem fixa,
+ * então o IndexedDB fica guardado entre aberturas). Pedidos para marandu://app/api/… são
+ * atendidos aqui, conversando direto com o servidor de e-mail por IMAP, POP3 e SMTP.
+ * Nada escuta na rede: sites da internet não conseguem chamar essa ponte.
+ */
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'marandu',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      stream: true,
+      codeCache: true,
+    },
+  },
+]);
+
+const WEB_ROOT = app.isPackaged
+  ? path.join(process.resourcesPath, 'web')
+  : path.join(__dirname, '..', 'web');
+
+function json(status: number, data: unknown): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
+}
+
+async function serve(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  if (url.host !== 'app') return new Response('Não encontrado', { status: 404 });
+  if (url.pathname.startsWith('/api/')) {
+    if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
+    try {
+      const body = (await request.json()) as Record<string, unknown>;
+      return json(200, await handleApi(url.pathname.slice(5), body));
+    } catch (e) {
+      const err =
+        e instanceof ProtocolError ? e : new ProtocolError('protocol', 'Falha inesperada.');
+      // A mensagem de erro nunca inclui a senha.
+      return json(err.code === 'auth' ? 401 : err.code === 'not_found' ? 404 : 502, {
+        error: err.message,
+        code: err.code,
+      });
+    }
+  }
+  const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+  let file = path.normalize(path.join(WEB_ROOT, rel));
+  if (!file.startsWith(WEB_ROOT) || !existsSync(file) || rel === '')
+    file = path.join(WEB_ROOT, 'index.html');
+  return net.fetch(pathToFileURL(file).toString());
+}
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1280,
+    height: 820,
+    minWidth: 380,
+    minHeight: 500,
+    title: 'MARANDU MAIL',
+    backgroundColor: '#1a1f17',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      spellcheck: true,
+    },
+  });
+  win.webContents.session.setSpellCheckerLanguages(['pt-BR']);
+  // Links externos abrem no navegador do sistema.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^(https?:|mailto:)/i.test(url)) void shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (e, url) => {
+    if (!url.startsWith('marandu://app/')) {
+      e.preventDefault();
+      if (/^(https?:|mailto:)/i.test(url)) void shell.openExternal(url);
+    }
+  });
+  void win.loadURL('marandu://app/');
+  // Verificação automática (só em desenvolvimento): abre, confere a interface e a ponte, e fecha.
+  if (!app.isPackaged && process.env.MARANDU_SMOKE === '1') {
+    win.webContents.once('did-finish-load', () => {
+      setTimeout(() => {
+        void win.webContents
+          .executeJavaScript(
+            `(async () => ({
+              desktop: !!window.maranduDesktop,
+              title: document.title,
+              text: document.body.innerText.slice(0, 200),
+              auto: await fetch('marandu://app/api/autoconfig', { method: 'POST', body: JSON.stringify({ email: 'fulano@uol.com.br' }) }).then((r) => r.json()),
+              bad: await fetch('marandu://app/api/test', { method: 'POST', body: JSON.stringify({ account: { incoming: { host: 'x', port: 80, security: 'none' } } }) }).then((r) => r.status),
+            }))()`,
+          )
+          .then(async (r: unknown) => {
+            console.warn('SMOKE ' + JSON.stringify(r));
+            const shot = process.env.MARANDU_SMOKE_SHOT;
+            if (shot) {
+              await win.loadURL('marandu://app/contas');
+              await new Promise((ok) => setTimeout(ok, 2000));
+              await win.webContents.executeJavaScript(
+                `(() => { [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Pular apresentação'))?.click(); })()`,
+              );
+              await new Promise((ok) => setTimeout(ok, 800));
+              await win.webContents.executeJavaScript(
+                `(() => { const i = document.getElementById('mail-email'); if (!i) return; const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'fulano@uol.com.br'); i.dispatchEvent(new Event('input', { bubbles: true })); [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Configurar automaticamente'))?.click(); })()`,
+              );
+              await new Promise((ok) => setTimeout(ok, 2500));
+              const { writeFileSync } = await import('node:fs');
+              writeFileSync(shot, (await win.webContents.capturePage()).toPNG());
+            }
+          })
+          .catch((e: unknown) => console.warn('SMOKE-ERRO ' + String(e)))
+          .finally(() => app.quit());
+      }, 2500);
+    });
+  }
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const w = BrowserWindow.getAllWindows()[0];
+    if (w) {
+      if (w.isMinimized()) w.restore();
+      w.focus();
+    }
+  });
+  void app.whenReady().then(() => {
+    protocol.handle('marandu', serve);
+    createWindow();
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    });
+  });
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit();
+  });
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@marandu/desktop",
+  "productName": "MARANDU MAIL",
+  "version": "0.4.0",
+  "private": true,
+  "description": "MARANDU MAIL para computador: qualquer e-mail por IMAP, POP3 e SMTP.",
+  "author": {
+    "name": "Lex Tecnologias",
+    "email": "186873176+oliveiracarlosadv@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "dist/main.js",
+  "scripts": {
+    "build:web": "cd ../web && cross-env MARANDU_BASE=/ MARANDU_TARGET=desktop pnpm build && node -e \"require('fs').cpSync('dist','../desktop/web',{recursive:true})\"",
+    "build:main": "node build.mjs",
+    "build": "pnpm build:web && pnpm build:main",
+    "start": "pnpm build && electron .",
+    "dist": "pnpm build && electron-builder",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@marandu/mail-protocols": "workspace:*",
+    "@types/node": "^26.6.12",
+    "cross-env": "^10.1.0",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.28.2"
+  },
+  "homepage": "https://oliveiracarlosadv.github.io/MaranduMail/"
+}

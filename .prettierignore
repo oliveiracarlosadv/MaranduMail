@@ -5,3 +5,7 @@ coverage
 playwright-report
 test-results
 _site
+apps/desktop/web
+apps/desktop/dist
+apps/desktop/release
+apps/desktop/out

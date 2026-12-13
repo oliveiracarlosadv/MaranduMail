@@ -15,9 +15,25 @@ export interface AccountRecord {
   status: AccountStatus;
   lastError?: string | undefined;
   lastSyncAt?: number;
+  /** Servidores (IMAP/POP3 e SMTP). A senha NUNCA é gravada: é digitada a cada abertura. */
+  servers?: MailServers;
   /** Cursor opaco de sincronização incremental do provedor. */
   syncCursor?: string | null;
   createdAt: number;
+}
+
+export interface ServerSettings {
+  host: string;
+  port: number;
+  security: 'tls' | 'starttls';
+  username: string;
+}
+
+export interface MailServers {
+  incoming: ServerSettings & { protocol: 'imap' | 'pop3' };
+  outgoing: ServerSettings;
+  /** A senha de envio é diferente da de entrada (será pedida separadamente). */
+  separateOutgoingPassword?: boolean;
 }
 
 export interface FolderRecord {

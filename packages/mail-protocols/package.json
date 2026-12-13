@@ -1,0 +1,13 @@
+{
+  "name": "@marandu/mail-protocols",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "IMAP, POP3, SMTP e configuração automática, sobre um transporte genérico (usado pelo app de computador).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

@@ -1,0 +1,86 @@
+name: Instaladores (app de computador)
+
+# Ao criar uma etiqueta de versão (ex.: v0.4.0), gera os instaladores para Windows, macOS e Linux
+# e publica tudo no GitHub Releases, com os mesmos nomes de arquivo do Lex Calendário.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: --win nsis zip --x64
+          - os: macos-latest
+            args: --mac pkg zip --arm64 --x64
+          - os: ubuntu-latest
+            args: --linux deb tar.gz --x64
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Gerar o app
+        working-directory: apps/desktop
+        run: pnpm build
+      - name: Gerar os instaladores
+        working-directory: apps/desktop
+        run: pnpm exec electron-builder ${{ matrix.args }} --publish never
+      - name: Dar os nomes finais
+        shell: bash
+        working-directory: apps/desktop/release
+        run: |
+          mkdir -p ../out
+          for f in MaranduMail-*; do
+            case "$f" in
+              *.blockmap|*.yml) continue ;;
+            esac
+            n="$f"
+            n="${n/macOS-arm64.pkg/Instalador-macOS-AppleSilicon.pkg}"
+            n="${n/macOS-x64.pkg/Instalador-macOS-Intel.pkg}"
+            n="${n/macOS-arm64.zip/macOS-AppleSilicon.zip}"
+            n="${n/macOS-x64.zip/macOS-Intel.zip}"
+            cp "$f" "../out/$n"
+          done
+          ls -la ../out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: instaladores-${{ matrix.os }}
+          path: apps/desktop/out/*
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publicar no GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out && sha256sum * > SHA256SUMS.txt && cd ..
+          TAG="${GITHUB_REF_NAME}"
+          NOTES="docs/releases/${TAG}.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          else
+            gh release create "$TAG" out/* --title "MARANDU MAIL ${TAG#v}" --notes-file "$NOTES"
+          fi

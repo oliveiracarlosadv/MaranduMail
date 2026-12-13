@@ -1,3 +1,4 @@
+import { isDesktop } from '../lib/desktop';
 import { Badge, Button, cn } from '@marandu/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { BookOpen, Info, LayoutDashboard, Menu, PenSquare, Settings, Users, X } from 'lucide-react';
@@ -198,14 +199,14 @@ export function AppShell() {
             <span>MARANDU MAIL</span>
           </Link>
           <SyncStatusBar className="ml-auto w-full max-w-md" />
-          <InstallButton />
+          {!isDesktop() && <InstallButton />}
         </header>
         <AuthBanner />
         <main id="conteudo" className="flex-1 overflow-y-auto">
           <Outlet />
         </main>
       </div>
-      <PwaUpdatePrompt />
+      {!isDesktop() && <PwaUpdatePrompt />}
     </div>
   );
 }

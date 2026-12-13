@@ -36,9 +36,13 @@ Abrir, ler, responder, encaminhar, arquivar, excluir e pesquisar: **FUTURA IMPLE
 
 ## Contas
 
+**Qualquer e-mail (app de computador):** baixe o app para Windows, macOS ou Linux em [Releases](https://github.com/oliveiracarlosadv/MaranduMail/releases/latest). Em **Contas**, digite o e-mail e clique em **Configurar automaticamente** (ou **Configurar manualmente**), digite a senha e clique em **Conectar**. A senha não fica guardada: ao abrir o app de novo, aparece o aviso **Digite a senha**. Guia completo: [Conectar qualquer e-mail](CONECTAR-QUALQUER-EMAIL.md).
+
 Em **Contas conectadas** você vê o estado de cada conta, define a conta padrão e remove contas deste navegador (as mensagens continuam no provedor).
 
-Conectar Gmail e Outlook / Microsoft 365: **FUTURA IMPLEMENTAÇÃO** (Etapa 2).
+**Gmail no navegador:** clique em **Entrar com Google** (na primeira vez, cole o ID do cliente do Google; veja [Como conectar o Gmail](CONECTAR-GMAIL.md)).
+
+Entrar com Outlook / Microsoft 365: **FUTURA IMPLEMENTAÇÃO**.
 
 ## Sincronização
 

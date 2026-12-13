@@ -8,6 +8,10 @@ export default tseslint.config(
     ignores: [
       '**/dist/**',
       '_site/**',
+      'apps/desktop/web/**',
+      'apps/desktop/dist/**',
+      'apps/desktop/release/**',
+      'apps/desktop/out/**',
       '**/dev-dist/**',
       '**/coverage/**',
       'playwright-report/**',

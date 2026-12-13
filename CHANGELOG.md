@@ -2,7 +2,15 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [0.3.0] - 2026-12-13
+## [0.4.0] - 2026-12-13
+
+### Adicionado
+
+- **App de computador** (Electron) para Windows, macOS e Linux, no mesmo modelo do Lex Calendário: instaladores publicados no GitHub Releases pelo workflow `release.yml`.
+- Pacote `@marandu/mail-protocols`: clientes IMAP, POP3 e SMTP próprios (TLS e STARTTLS obrigatórios), configuração automática (provedores conhecidos, autoconfig do domínio, base do Thunderbird, MX e palpite) e serviço de sincronização incremental por UID.
+- Contas **IMAP/POP3 + SMTP**: configuração automática ou manual. A senha fica só na memória e é pedida a cada abertura; nunca vai para o banco local, para o backup nem para os registros.
+- O backup passa a levar os servidores das contas (sem senha).
+- No app web, a tela Contas indica o download do app de computador para conectar qualquer e-mail.
 
 ### Adicionado
 

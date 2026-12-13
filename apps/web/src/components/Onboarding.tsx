@@ -69,9 +69,9 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
             Seu e-mail. Suas contas. <strong>Uma única experiência.</strong>
           </p>
           <p className="text-sm text-muted-foreground">
-            Um cliente de e-mail gratuito e de código aberto que reúne suas contas do Gmail e do
-            Outlook numa só caixa de entrada, com um editor de mensagens completo e IA que roda no
-            seu computador.
+            Um cliente de e-mail gratuito e de código aberto que reúne suas contas de e-mail (Gmail,
+            Outlook, Yahoo, UOL, do seu domínio…) numa só caixa de entrada, com um editor de
+            mensagens completo e IA que roda no seu computador.
           </p>
           <p className="text-sm text-muted-foreground">
             <strong className="text-foreground">Objetivo:</strong> um e-mail moderno, organizado e
@@ -87,7 +87,7 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
           <Feature
             icon={Inbox}
             title="Todas as contas juntas"
-            text="Conecte Gmail e Outlook e veja tudo na caixa de entrada unificada; cada conta tem sua cor."
+            text="Conecte qualquer e-mail e veja tudo na caixa de entrada unificada; cada conta tem sua cor."
           />
           <Feature
             icon={RefreshCw}

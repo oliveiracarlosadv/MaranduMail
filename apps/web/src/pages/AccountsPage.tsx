@@ -8,7 +8,11 @@ import {
   CardTitle,
 } from '@marandu/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { LogIn, Mail, Trash2 } from 'lucide-react';
+import { Download, KeyRound, LogIn, Mail, Monitor, Trash2 } from 'lucide-react';
+import { MailAccountForm } from '../components/MailAccountForm';
+import { UnlockDialog } from '../components/UnlockDialog';
+import { hasPassword } from '../lib/accounts';
+import { isDesktop, RELEASES_URL } from '../lib/desktop';
 import { useState } from 'react';
 import { GoogleClientIdForm } from '../components/GoogleClientIdForm';
 import { connectGmail, reconnectAccount, removeAccount } from '../lib/accounts';
@@ -25,6 +29,13 @@ const STATUS: Record<
   syncing: { label: 'Sincronizando…', variant: 'secondary' },
   auth_required: { label: 'Precisa entrar', variant: 'warning' },
   error: { label: 'Erro', variant: 'destructive' },
+};
+
+const KIND_LABEL: Record<AccountRecord['kind'], string> = {
+  gmail: 'Gmail',
+  outlook: 'Outlook',
+  imap: 'IMAP + SMTP',
+  pop3: 'POP3 + SMTP',
 };
 
 async function setDefault(id: string) {
@@ -64,6 +75,8 @@ export function AccountsPage() {
   const google = usePrepareGoogle(clientId !== '');
   const { checkNow } = useSync();
   const [busy, setBusy] = useState(false);
+  const [unlocking, setUnlocking] = useState<AccountRecord | null>(null);
+  const desktop = isDesktop();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const run = (fn: () => Promise<string>) => {
@@ -91,8 +104,9 @@ export function AccountsPage() {
       <div>
         <h1 className="text-xl font-semibold">Contas de e-mail</h1>
         <p className="text-sm text-muted-foreground">
-          Você entra na página oficial do Google: o MARANDU MAIL nunca vê sua senha. As contas e os
-          e-mails ficam só neste aparelho.
+          {desktop
+            ? 'Conecte qualquer e-mail (IMAP, POP3 e SMTP). As senhas não ficam guardadas: são pedidas a cada abertura do app. As contas e os e-mails ficam só neste computador.'
+            : 'Você entra na página oficial do Google: o MARANDU MAIL nunca vê sua senha. As contas e os e-mails ficam só neste aparelho.'}
         </p>
       </div>
 
@@ -121,7 +135,8 @@ export function AccountsPage() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{a.email}</p>
                 <p className="text-xs text-muted-foreground">
-                  {a.kind === 'gmail' ? 'Gmail' : 'Outlook'}
+                  {KIND_LABEL[a.kind]}
+                  {a.servers ? ` · ${a.servers.incoming.host}` : ''}
                   {a.lastSyncAt ? ` · sincronizada ${formatRelative(a.lastSyncAt)}` : ''}
                   {a.lastError && a.status !== 'ok' ? ` · ${a.lastError}` : ''}
                 </p>
@@ -130,6 +145,11 @@ export function AccountsPage() {
               {a.status === 'auth_required' && a.kind === 'gmail' && clientId && (
                 <Button size="sm" disabled={busy || !google.ready} onClick={() => reconnect(a)}>
                   <LogIn /> Entrar
+                </Button>
+              )}
+              {(a.kind === 'imap' || a.kind === 'pop3') && desktop && !hasPassword(a.id) && (
+                <Button size="sm" onClick={() => setUnlocking(a)}>
+                  <KeyRound /> Digitar senha
                 </Button>
               )}
               {a.isDefault ? (
@@ -146,7 +166,7 @@ export function AccountsPage() {
                 onClick={() => {
                   if (
                     window.confirm(
-                      `Remover ${a.email} deste aparelho? Os e-mails continuam no Gmail.`,
+                      `Remover ${a.email} deste aparelho? Os e-mails continuam no servidor do seu provedor.`,
                     )
                   )
                     void removeAccount(a);
@@ -159,67 +179,121 @@ export function AccountsPage() {
         </ul>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      {unlocking && (
+        <UnlockDialog
+          account={unlocking}
+          onClose={() => setUnlocking(null)}
+          onUnlocked={() => {
+            setUnlocking(null);
+            void checkNow();
+          }}
+        />
+      )}
+
+      {desktop ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Mail className="size-4 text-primary" aria-hidden /> Gmail
+              <Mail className="size-4 text-primary" aria-hidden /> Adicionar e-mail
             </CardTitle>
             <CardDescription>
-              Contas @gmail.com e Google Workspace, pela API oficial do Gmail.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {clientId ? (
-              <>
-                <Button
-                  size="lg"
-                  className="w-full"
-                  disabled={busy || !google.ready}
-                  onClick={connect}
-                >
-                  <GoogleIcon /> {busy ? 'Aguardando o Google…' : 'Entrar com Google'}
-                </Button>
-                {google.error && <p className="text-sm text-destructive">{google.error}</p>}
-                <details className="text-xs text-muted-foreground">
-                  <summary className="cursor-pointer">ID do cliente do Google</summary>
-                  <div className="mt-2">
-                    <GoogleClientIdForm compact />
-                  </div>
-                </details>
-              </>
-            ) : (
-              <>
-                <p className="text-sm">
-                  Falta só um passo: cole o <strong>ID do cliente do Google</strong>. Depois disso,
-                  aparece o botão <strong>Entrar com Google</strong>.
-                </p>
-                <GoogleClientIdForm />
-              </>
-            )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Mail className="size-4 text-primary" aria-hidden /> Outlook e Microsoft 365
-            </CardTitle>
-            <CardDescription>
-              Outlook.com, Hotmail, Live e Microsoft 365, pelo Microsoft Graph.
+              Gmail, Outlook, Yahoo, iCloud, UOL, BOL, Terra, Zoho, e-mail do seu domínio ou de
+              qualquer provedor. Configure automaticamente pelo endereço ou preencha os servidores à
+              mão.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Badge variant="warning">Em desenvolvimento</Badge>
-            <p className="mt-2 text-xs text-muted-foreground">
-              A entrada com Microsoft é a próxima entrega, logo depois do Gmail.
-            </p>
+            <MailAccountForm />
           </CardContent>
         </Card>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        Por segurança, o Google libera o acesso por cerca de 1 hora de cada vez. Quando expirar,
-        aparece o aviso “Entrar” no topo: um clique e pronto, normalmente sem digitar a senha.
-      </p>
+      ) : (
+        <Card className="border-primary/40 bg-primary/5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Monitor className="size-4 text-primary" aria-hidden /> Qualquer e-mail: use o app de
+              computador
+            </CardTitle>
+            <CardDescription>
+              Navegadores não podem falar IMAP, POP3 nem SMTP. Por isso, para conectar qualquer
+              e-mail só com o endereço e a senha (sem criar nada no Google Cloud), baixe o MARANDU
+              MAIL para Windows, Mac ou Linux. A senha não fica guardada.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild size="lg">
+              <a href={RELEASES_URL} target="_blank" rel="noreferrer">
+                <Download /> Baixar o app de computador
+              </a>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {!desktop && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Mail className="size-4 text-primary" aria-hidden /> Gmail
+              </CardTitle>
+              <CardDescription>
+                Contas @gmail.com e Google Workspace, pela API oficial do Gmail.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {clientId ? (
+                <>
+                  <Button
+                    size="lg"
+                    className="w-full"
+                    disabled={busy || !google.ready}
+                    onClick={connect}
+                  >
+                    <GoogleIcon /> {busy ? 'Aguardando o Google…' : 'Entrar com Google'}
+                  </Button>
+                  {google.error && <p className="text-sm text-destructive">{google.error}</p>}
+                  <details className="text-xs text-muted-foreground">
+                    <summary className="cursor-pointer">ID do cliente do Google</summary>
+                    <div className="mt-2">
+                      <GoogleClientIdForm compact />
+                    </div>
+                  </details>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm">
+                    Falta só um passo: cole o <strong>ID do cliente do Google</strong>. Depois
+                    disso, aparece o botão <strong>Entrar com Google</strong>.
+                  </p>
+                  <GoogleClientIdForm />
+                </>
+              )}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Mail className="size-4 text-primary" aria-hidden /> Outlook e Microsoft 365
+              </CardTitle>
+              <CardDescription>
+                Outlook.com, Hotmail, Live e Microsoft 365, pelo Microsoft Graph.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Badge variant="warning">Em desenvolvimento</Badge>
+              <p className="mt-2 text-xs text-muted-foreground">
+                A entrada com Microsoft é a próxima entrega, logo depois do Gmail.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+      {!desktop && (
+        <p className="text-xs text-muted-foreground">
+          Por segurança, o Google libera o acesso por cerca de 1 hora de cada vez. Quando expirar,
+          aparece o aviso “Entrar” no topo: um clique e pronto, normalmente sem digitar a senha.
+        </p>
+      )}
     </div>
   );
 }

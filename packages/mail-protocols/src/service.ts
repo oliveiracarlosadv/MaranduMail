@@ -1,0 +1,340 @@
+import { type ServerConfig } from './autoconfig';
+import { ImapClient, type ImapFolder, type ImapHeaderInfo } from './imap';
+import { b64, fromB64, ProtocolError, withTimeout, type Connector } from './net';
+import { Pop3Client } from './pop3';
+import { SmtpClient } from './smtp';
+
+/**
+ * Operações de alto nível usadas pelo app (abre a conexão, entra, faz a operação e sai).
+ * A senha chega em cada pedido e NUNCA é guardada, registrada ou devolvida.
+ */
+
+export type IncomingConfig = ServerConfig & { protocol: 'imap' | 'pop3' };
+
+export interface AccountConfig {
+  email: string;
+  incoming: IncomingConfig;
+  outgoing: ServerConfig;
+}
+
+export interface Credentials {
+  password: string;
+  /** Senha do SMTP, se for diferente da de entrada. */
+  outgoingPassword?: string;
+}
+
+export type FolderRole = ImapFolder['role'];
+
+export interface FolderState {
+  uidValidity: number;
+  lastUid: number;
+  /** UIDs conhecidos mais recentes (para detectar lidas/excluídas). */
+  uids: number[];
+}
+
+export interface FolderDelta {
+  path: string;
+  role: FolderRole;
+  name: string;
+  uidValidity: number;
+  reset: boolean;
+  added: ImapHeaderInfo[];
+  flags: { uid: number; flags: string[] }[];
+  removed: number[];
+  state: FolderState;
+}
+
+export interface Pop3Delta {
+  reset: boolean;
+  added: { uid: string; size: number; headers: string }[];
+  removed: string[];
+  state: { uids: string[] };
+}
+
+const TIMEOUT = 60_000;
+const WINDOW = 500;
+const FIRST_LIMIT: Record<FolderRole, number> = {
+  inbox: 200,
+  sent: 60,
+  drafts: 30,
+  archive: 60,
+  spam: 30,
+  trash: 30,
+  custom: 0,
+};
+const SYNC_ROLES: FolderRole[] = ['inbox', 'sent', 'drafts', 'archive', 'spam', 'trash'];
+
+function chunk<T>(a: T[], n: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n));
+  return out;
+}
+
+export class MailService {
+  constructor(private connect: Connector) {}
+
+  private async imap<T>(
+    acc: AccountConfig,
+    cred: Credentials,
+    fn: (c: ImapClient) => Promise<T>,
+  ): Promise<T> {
+    const t = await withTimeout(
+      this.connect({
+        host: acc.incoming.host,
+        port: acc.incoming.port,
+        security: acc.incoming.security,
+      }),
+      20_000,
+      'conexão IMAP',
+    );
+    const c = await withTimeout(
+      ImapClient.open(t, acc.incoming.security === 'starttls'),
+      20_000,
+      'IMAP',
+    );
+    try {
+      await withTimeout(c.login(acc.incoming.username, cred.password), 30_000, 'login IMAP');
+      return await withTimeout(fn(c), TIMEOUT * 4, 'IMAP');
+    } finally {
+      await c.logout();
+    }
+  }
+
+  private async pop<T>(
+    acc: AccountConfig,
+    cred: Credentials,
+    fn: (c: Pop3Client) => Promise<T>,
+  ): Promise<T> {
+    const t = await withTimeout(
+      this.connect({
+        host: acc.incoming.host,
+        port: acc.incoming.port,
+        security: acc.incoming.security,
+      }),
+      20_000,
+      'conexão POP3',
+    );
+    const c = await withTimeout(
+      Pop3Client.open(t, acc.incoming.security === 'starttls'),
+      20_000,
+      'POP3',
+    );
+    try {
+      await withTimeout(c.login(acc.incoming.username, cred.password), 30_000, 'login POP3');
+      return await withTimeout(fn(c), TIMEOUT * 4, 'POP3');
+    } finally {
+      await c.quit();
+    }
+  }
+
+  private async smtp<T>(
+    acc: AccountConfig,
+    cred: Credentials,
+    fn: (c: SmtpClient) => Promise<T>,
+  ): Promise<T> {
+    const o = acc.outgoing;
+    const t = await withTimeout(
+      this.connect({ host: o.host, port: o.port, security: o.security }),
+      20_000,
+      'conexão SMTP',
+    );
+    const c = await withTimeout(SmtpClient.open(t, o.security === 'starttls'), 20_000, 'SMTP');
+    try {
+      await withTimeout(
+        c.login(o.username, cred.outgoingPassword || cred.password),
+        30_000,
+        'login SMTP',
+      );
+      return await withTimeout(fn(c), TIMEOUT * 3, 'envio');
+    } finally {
+      await c.quit();
+    }
+  }
+
+  /** Confere entrada e envio. Usado ao conectar a conta. */
+  async test(acc: AccountConfig, cred: Credentials): Promise<{ incoming: true; outgoing: true }> {
+    if (acc.incoming.protocol === 'imap') await this.imap(acc, cred, (c) => c.listFolders());
+    else await this.pop(acc, cred, (c) => c.uidl());
+    await this.smtp(acc, cred, async () => undefined);
+    return { incoming: true, outgoing: true };
+  }
+
+  async folders(acc: AccountConfig, cred: Credentials): Promise<ImapFolder[]> {
+    if (acc.incoming.protocol === 'pop3')
+      return [
+        { path: 'INBOX', name: 'Caixa de entrada', delimiter: '/', flags: [], role: 'inbox' },
+      ];
+    return this.imap(acc, cred, (c) => c.listFolders());
+  }
+
+  async syncImap(
+    acc: AccountConfig,
+    cred: Credentials,
+    states: Record<string, FolderState>,
+  ): Promise<{ folders: ImapFolder[]; deltas: FolderDelta[] }> {
+    return this.imap(acc, cred, async (c) => {
+      const folders = await c.listFolders();
+      const targets: ImapFolder[] = [];
+      for (const role of SYNC_ROLES) {
+        const f = folders.find((x) => x.role === role);
+        if (f) targets.push(f);
+      }
+      const deltas: FolderDelta[] = [];
+      for (const f of targets) {
+        const sel = await c.select(f.path, true);
+        const prev = states[f.path];
+        const reset = !prev || prev.uidValidity !== sel.uidValidity;
+        let addedUids: number[];
+        const flags: { uid: number; flags: string[] }[] = [];
+        const removed: number[] = [];
+        let window = reset ? [] : [...prev.uids];
+        if (reset) {
+          const all = sel.exists ? await c.searchUids('ALL') : [];
+          addedUids = all.slice(-FIRST_LIMIT[f.role]);
+        } else {
+          addedUids = sel.exists
+            ? (await c.searchUids(`UID ${prev.lastUid + 1}:*`))
+                .filter((u) => u > prev.lastUid)
+                .slice(-300)
+            : [];
+          if (window.length) {
+            const min = Math.min(...window);
+            const present = sel.exists ? await c.fetchFlags(`${min}:*`) : [];
+            const presentSet = new Set(present.map((p) => p.uid));
+            for (const u of window) if (!presentSet.has(u)) removed.push(u);
+            const known = new Set(window);
+            for (const p of present) if (known.has(p.uid)) flags.push(p);
+            window = window.filter((u) => presentSet.has(u));
+          }
+        }
+        const added: ImapHeaderInfo[] = [];
+        for (const part of chunk(addedUids, 100))
+          added.push(...(await c.fetchHeaders(part.join(','))));
+        window = [...new Set([...window, ...added.map((a) => a.uid)])]
+          .sort((a, b) => a - b)
+          .slice(-WINDOW);
+        const lastUid = Math.max(
+          reset ? 0 : prev.lastUid,
+          ...added.map((a) => a.uid),
+          sel.uidNext ? sel.uidNext - 1 : 0,
+        );
+        deltas.push({
+          path: f.path,
+          role: f.role,
+          name: f.name,
+          uidValidity: sel.uidValidity,
+          reset,
+          added,
+          flags,
+          removed,
+          state: { uidValidity: sel.uidValidity, lastUid, uids: window },
+        });
+      }
+      return { folders, deltas };
+    });
+  }
+
+  async syncPop3(
+    acc: AccountConfig,
+    cred: Credentials,
+    state: { uids: string[] } | null,
+  ): Promise<Pop3Delta> {
+    return this.pop(acc, cred, async (c) => {
+      const list = await c.uidl();
+      const sizes = await c.sizes();
+      const current = new Set(list.map((x) => x.uid));
+      const known = new Set(state?.uids ?? []);
+      const removed = [...known].filter((u) => !current.has(u));
+      const fresh = list.filter((x) => !known.has(x.uid)).slice(-200);
+      const added: Pop3Delta['added'] = [];
+      for (const m of fresh)
+        added.push({ uid: m.uid, size: sizes.get(m.n) ?? 0, headers: await c.headers(m.n) });
+      return { reset: !state, added, removed, state: { uids: [...current] } };
+    });
+  }
+
+  /** Mensagem completa (RFC 822) em base64. */
+  async message(
+    acc: AccountConfig,
+    cred: Credentials,
+    ref: { folder: string; uid: number } | { popUid: string },
+  ): Promise<string> {
+    if ('popUid' in ref) {
+      return this.pop(acc, cred, async (c) => {
+        const m = (await c.uidl()).find((x) => x.uid === ref.popUid);
+        if (!m) throw new ProtocolError('not_found', 'A mensagem não está mais no servidor.');
+        const raw = await c.retrieve(m.n);
+        return b64(Uint8Array.from(raw, (ch) => ch.charCodeAt(0) & 0xff));
+      });
+    }
+    return this.imap(acc, cred, async (c) => {
+      await c.select(ref.folder, true);
+      return b64(await c.fetchRaw(ref.uid));
+    });
+  }
+
+  async flags(
+    acc: AccountConfig,
+    cred: Credentials,
+    req: { folder: string; uids: number[]; add?: string[]; remove?: string[] },
+  ): Promise<void> {
+    if (acc.incoming.protocol === 'pop3') return; // POP3 não guarda marcações no servidor
+    await this.imap(acc, cred, async (c) => {
+      await c.select(req.folder, false);
+      if (req.add?.length) await c.store(req.uids, '+', req.add);
+      if (req.remove?.length) await c.store(req.uids, '-', req.remove);
+    });
+  }
+
+  async move(
+    acc: AccountConfig,
+    cred: Credentials,
+    req:
+      | { folder: string; uids: number[]; to: 'inbox' | 'archive' | 'trash' | 'spam' }
+      | { popUids: string[]; to: 'trash' },
+  ): Promise<void> {
+    if ('popUids' in req) {
+      await this.pop(acc, cred, async (c) => {
+        const list = await c.uidl();
+        for (const u of req.popUids) {
+          const m = list.find((x) => x.uid === u);
+          if (m) await c.delete(m.n);
+        }
+      });
+      return;
+    }
+    await this.imap(acc, cred, async (c) => {
+      const folders = await c.listFolders();
+      const target = folders.find((f) => f.role === req.to);
+      await c.select(req.folder, false);
+      if (target && target.path !== req.folder) await c.move(req.uids, target.path);
+      else if (req.to === 'trash')
+        await c.expungeUids(req.uids); // já está na lixeira (ou não há lixeira): apaga
+      else throw new ProtocolError('not_found', 'Este servidor não tem a pasta de destino.');
+    });
+  }
+
+  async send(
+    acc: AccountConfig,
+    cred: Credentials,
+    req: { from: string; recipients: string[]; rawBase64: string; saveToSent: boolean },
+  ): Promise<{ savedToSent: boolean }> {
+    const raw = new TextDecoder('latin1').decode(fromB64(req.rawBase64));
+    await this.smtp(acc, cred, (c) => c.send(req.from, req.recipients, raw));
+    if (
+      !req.saveToSent ||
+      acc.incoming.protocol !== 'imap' ||
+      /gmail\.com$|googlemail\.com$/i.test(acc.incoming.host)
+    )
+      return { savedToSent: false };
+    try {
+      await this.imap(acc, cred, async (c) => {
+        const sent = (await c.listFolders()).find((f) => f.role === 'sent');
+        if (sent) await c.append(sent.path, fromB64(req.rawBase64));
+      });
+      return { savedToSent: true };
+    } catch {
+      return { savedToSent: false };
+    }
+  }
+}

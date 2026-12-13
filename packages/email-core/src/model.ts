@@ -1,6 +1,7 @@
 /** Modelos de domínio independentes de provedor. */
 
-export type ProviderKind = 'gmail' | 'outlook';
+/** gmail/outlook: APIs oficiais (OAuth). imap/pop3: qualquer provedor, pelo app de computador. */
+export type ProviderKind = 'gmail' | 'outlook' | 'imap' | 'pop3';
 
 export interface EmailAddress {
   name?: string;

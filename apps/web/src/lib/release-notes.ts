@@ -11,6 +11,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.4.0',
+    date: '2026-12-13',
+    items: [
+      'Novo app de computador (Windows, macOS e Linux) que conecta qualquer e-mail por IMAP, POP3 e SMTP.',
+      'Configuração automática pelo endereço de e-mail, ou manual (servidor, porta e segurança).',
+      'A senha não fica guardada: é pedida a cada abertura do app.',
+      'No navegador, a tela Contas mostra o botão para baixar o app de computador.',
+    ],
+  },
+  {
     version: '0.3.0',
     date: '2026-12-13',
     items: [

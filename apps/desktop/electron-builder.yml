@@ -1,0 +1,50 @@
+# Instaladores do MARANDU MAIL (mesmo padrão do Lex Calendário).
+appId: br.com.lextecnologias.marandumail
+productName: MARANDU MAIL
+copyright: © 2026 Lex Tecnologias — Licença MIT
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - package.json
+extraResources:
+  - from: web
+    to: web
+asar: true
+mac:
+  category: public.app-category.productivity
+  icon: build/icon.png
+  target:
+    - pkg
+    - zip
+  artifactName: MaranduMail-macOS-${arch}.${ext}
+pkg:
+  installLocation: /Applications
+  allowAnywhere: false
+  isRelocatable: false
+win:
+  icon: build/icon.png
+  target:
+    - nsis
+    - zip
+  artifactName: MaranduMail-Windows.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  shortcutName: MARANDU MAIL
+  artifactName: MaranduMail-Instalador-Windows.${ext}
+linux:
+  icon: build/icon.png
+  category: Network;Email
+  target:
+    - deb
+    - tar.gz
+  maintainer: Lex Tecnologias <186873176+oliveiracarlosadv@users.noreply.github.com>
+  synopsis: Cliente de e-mail universal (IMAP, POP3 e SMTP)
+  artifactName: MaranduMail-Linux.${ext}
+deb:
+  artifactName: MaranduMail-Instalador-Linux.${ext}
+publish: null

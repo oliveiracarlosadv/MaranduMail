@@ -189,7 +189,12 @@ export function ComposePage() {
         ...(draft.references ? { references: draft.references } : {}),
         attachments,
       });
-      await adapter.send({ mime, ...(draft.threadId ? { threadId: draft.threadId } : {}) });
+      await adapter.send({
+        mime,
+        from: account.email,
+        recipients: [...to.ok, ...cc.ok, ...bcc.ok].map((a) => a.address),
+        ...(draft.threadId ? { threadId: draft.threadId } : {}),
+      });
       setStatus({ kind: 'sent', text: 'Mensagem enviada.' });
       void checkNow();
       window.setTimeout(() => navigate('/caixa/entrada'), 1200);

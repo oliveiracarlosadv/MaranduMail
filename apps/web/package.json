@@ -1,6 +1,6 @@
 {
   "name": "@marandu/web",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -29,12 +29,14 @@
   "dependencies": {
     "@marandu/email-core": "workspace:*",
     "@marandu/email-html": "workspace:*",
+    "@marandu/mail-protocols": "workspace:*",
     "@marandu/shared": "workspace:*",
     "@marandu/ui": "workspace:*",
     "clsx": "^2.1.1",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "lucide-react": "^1.91.0",
+    "postal-mime": "^4.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.7",
