@@ -1,0 +1,13 @@
+# Problemas comuns
+
+| Sintoma                                             | Causa provável                                          | O que fazer                                                                                                                         |
+| --------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| “Sem conexão” na barra                              | Sem internet                                            | A verificação volta sozinha quando a conexão retornar                                                                               |
+| Não aparece o botão de instalar                     | O navegador não oferece instalação automática           | Siga o passo a passo em Configurações → Instalar o app                                                                              |
+| Notificação de teste não aparece                    | Permissão negada no navegador ou no sistema             | Libere notificações para o site e no sistema operacional                                                                            |
+| Ollama: “Não foi possível falar com o Ollama”       | Ollama fechado ou origem não permitida                  | Abra o Ollama e configure `OLLAMA_ORIGINS` ([CONFIGURATION.md](CONFIGURATION.md)); aceite o pedido de acesso à rede local do Chrome |
+| IA do navegador “não disponível”                    | Navegador sem a Prompt API ou computador sem requisitos | Use Chrome recente para computador, ou o Ollama                                                                                     |
+| “Escolher pasta” não aparece                        | Navegador sem File System Access API                    | Use Chrome ou Edge no computador; nos demais o backup vai para Downloads                                                            |
+| Backup recusado na restauração                      | Arquivo alterado ou de outro app                        | Use um arquivo gerado por “Fazer backup agora”                                                                                      |
+| Tela antiga depois de atualização                   | Service Worker com versão anterior                      | Clique em “Atualizar” no aviso ou recarregue a página                                                                               |
+| Desenvolvimento: página em branco no `vite preview` | Build com base diferente                                | Use o mesmo `MARANDU_BASE` no build e no preview                                                                                    |

@@ -1,0 +1,77 @@
+@import 'tailwindcss';
+
+@source '../../../packages/ui/src';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Paleta baseada na identidade da Lex Tecnologias (verde #374D29, oliva #457029/#B4C97F). */
+:root {
+  --background: #fbfbfa;
+  --foreground: #1d1d1f;
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+  --primary: #374d29;
+  --primary-foreground: #ffffff;
+  --secondary: #eef2e6;
+  --secondary-foreground: #2b3a20;
+  --muted: #f1f1ee;
+  --muted-foreground: #5e6159;
+  --accent: #e8eedd;
+  --accent-foreground: #2b3a20;
+  --destructive: #d94841;
+  --border: #e2e3dd;
+  --input: #d6d8d0;
+  --ring: #457029;
+  --sidebar: #f4f5f1;
+}
+
+.dark {
+  --background: #121410;
+  --foreground: #ecede8;
+  --card: #1a1d17;
+  --card-foreground: #ecede8;
+  --primary: #b4c97f;
+  --primary-foreground: #1a240f;
+  --secondary: #252b1e;
+  --secondary-foreground: #dfe7cc;
+  --muted: #20231c;
+  --muted-foreground: #a3a69c;
+  --accent: #283022;
+  --accent-foreground: #e4ebd3;
+  --destructive: #e5534b;
+  --border: #2d3228;
+  --input: #3a4034;
+  --ring: #b4c97f;
+  --sidebar: #161913;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+body {
+  @apply bg-background text-foreground antialiased;
+}

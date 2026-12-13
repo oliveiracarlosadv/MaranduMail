@@ -1,0 +1,23 @@
+# Changelog
+
+Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+## [Não lançado]
+
+## [0.1.0] — 2026-12-13
+
+Etapa 1 — Fundação.
+
+### Adicionado
+
+- Monorepo pnpm com `apps/web` e os pacotes `shared`, `email-core`, `email-html` e `ui`.
+- Interface **EMAIL PROVIDER ADAPTER** e modelos de domínio independentes de provedor.
+- Agendador de sincronização: a cada 3 minutos por padrão (1–60), sem rodadas sobrepostas, pausa sem internet, backoff após falhas, informa a próxima verificação.
+- Motor de sincronização incremental que grava pastas e mensagens no IndexedDB e identifica e-mails novos para notificação.
+- Sanitização do HTML recebido: remove scripts, formulários, iframes e SVG; bloqueia imagens remotas por padrão; neutraliza links perigosos.
+- App web: caixa de entrada unificada e pastas padrão, Painel com cartões clicáveis, barra de contagem com “Sincronizar agora”, Contas, Configurações (perfil com foto ou ícone, aparência, sincronização, notificações, IA de escrita local, backup e pastas, instalar o app, privacidade, sobre) e Manual.
+- Apresentação na primeira abertura.
+- PWA: manifesto, Service Worker, aviso de nova versão, abertura offline, ícone metálico minimalista.
+- Política de segurança de conteúdo (CSP) no build de produção.
+- Testes: 35 unitários e de componentes (Vitest) e 16 de ponta a ponta (Playwright, computador e celular).
+- Documentação, arquivos open source e GitHub Actions (CI e publicação no GitHub Pages).

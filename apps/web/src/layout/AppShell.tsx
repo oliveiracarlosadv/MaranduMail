@@ -1,0 +1,198 @@
+import { Badge, Button, cn } from '@marandu/ui';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { BookOpen, Info, LayoutDashboard, Menu, Settings, Users, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { Avatar } from '../components/Avatar';
+import { PwaUpdatePrompt } from '../components/PwaUpdatePrompt';
+import { SyncStatusBar } from '../components/SyncStatusBar';
+import { db } from '../lib/db';
+import { MAILBOXES } from '../lib/mailboxes';
+import { useProfile } from '../lib/profile';
+
+const navClass = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+    isActive
+      ? 'bg-primary/10 font-semibold text-primary'
+      : 'text-foreground/80 hover:bg-accent hover:text-accent-foreground',
+  );
+
+function useUnreadInbox(): number {
+  return useLiveQuery(
+    () =>
+      db.messages
+        .where('roles')
+        .equals('inbox')
+        .filter((m) => m.unread)
+        .count(),
+    [],
+    0,
+  );
+}
+
+function Sidebar({ onNavigate }: { onNavigate: () => void }) {
+  const profile = useProfile();
+  const unread = useUnreadInbox();
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], []);
+
+  return (
+    <nav aria-label="Menu principal" className="flex h-full flex-col gap-1 overflow-y-auto p-3">
+      <Link
+        to="/configuracoes#perfil"
+        onClick={onNavigate}
+        className="mb-3 flex items-center gap-3 rounded-xl p-2 hover:bg-accent"
+        title="Editar perfil"
+      >
+        <Avatar profile={profile} size={40} />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{profile.name || 'MARANDU MAIL'}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {profile.subtitle || 'Seu e-mail. Suas contas.'}
+          </p>
+        </div>
+      </Link>
+
+      <NavLink to="/painel" className={navClass} onClick={onNavigate}>
+        <LayoutDashboard className="size-4" aria-hidden /> Painel
+      </NavLink>
+
+      <p className="mt-4 mb-1 px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        Mensagens
+      </p>
+      {MAILBOXES.map((m) => (
+        <NavLink key={m.slug} to={`/caixa/${m.slug}`} className={navClass} onClick={onNavigate}>
+          <m.icon className="size-4" aria-hidden />
+          <span className="flex-1 truncate">{m.label}</span>
+          {m.role === 'inbox' && unread > 0 && <Badge>{unread}</Badge>}
+        </NavLink>
+      ))}
+
+      <p className="mt-4 mb-1 px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        Contas
+      </p>
+      {accounts.map((a) => (
+        <div key={a.id} className="flex items-center gap-3 px-3 py-1.5 text-sm">
+          <span
+            className="size-2.5 shrink-0 rounded-full"
+            style={{ backgroundColor: a.color }}
+            aria-hidden
+          />
+          <span className="truncate">{a.email}</span>
+        </div>
+      ))}
+      <NavLink to="/contas" className={navClass} onClick={onNavigate}>
+        <Users className="size-4" aria-hidden /> Contas conectadas
+      </NavLink>
+
+      <div className="mt-auto pt-4">
+        <NavLink to="/configuracoes" className={navClass} onClick={onNavigate}>
+          <Settings className="size-4" aria-hidden /> Configurações
+        </NavLink>
+        <NavLink to="/manual" className={navClass} onClick={onNavigate}>
+          <BookOpen className="size-4" aria-hidden /> Manual
+        </NavLink>
+        <Link
+          to="/configuracoes#sobre"
+          className={navClass({ isActive: false })}
+          onClick={onNavigate}
+        >
+          <Info className="size-4" aria-hidden /> Sobre
+        </Link>
+      </div>
+    </nav>
+  );
+}
+
+export function AppShell() {
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+
+  // Rola só a área de conteúdo (nunca a janela inteira) até a seção indicada no endereço (#secao).
+  // Tenta por até ~1 s porque algumas telas são carregadas sob demanda.
+  useEffect(() => {
+    const main = document.getElementById('conteudo');
+    if (!main) return;
+    if (!location.hash) {
+      main.scrollTo({ top: 0 });
+      return;
+    }
+    let tries = 0;
+    let frame = 0;
+    const go = () => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target && main.contains(target)) {
+        const top =
+          target.getBoundingClientRect().top -
+          main.getBoundingClientRect().top +
+          main.scrollTop -
+          16;
+        main.scrollTo({ top });
+      } else if (tries++ < 60) {
+        frame = requestAnimationFrame(go);
+      }
+    };
+    go();
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname, location.hash]);
+
+  return (
+    <div className="flex h-dvh overflow-hidden">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-2">
+        Pular para o conteúdo
+      </a>
+      <aside className="hidden w-64 shrink-0 border-r border-border bg-sidebar lg:block">
+        <Sidebar onNavigate={() => {}} />
+      </aside>
+      {open && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button
+            aria-label="Fechar menu"
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setOpen(false)}
+          />
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col border-r border-border bg-sidebar shadow-xl">
+            <div className="flex shrink-0 justify-end p-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Fechar menu"
+                onClick={() => setOpen(false)}
+              >
+                <X />
+              </Button>
+            </div>
+            <div className="min-h-0 flex-1">
+              <Sidebar onNavigate={() => setOpen(false)} />
+            </div>
+          </aside>
+        </div>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center gap-3 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="lg:hidden"
+            aria-label="Abrir menu"
+            onClick={() => setOpen(true)}
+          >
+            <Menu />
+          </Button>
+          <Link
+            to="/caixa/entrada"
+            className="hidden items-center gap-2 font-semibold tracking-tight sm:flex"
+          >
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7" />
+            <span>MARANDU MAIL</span>
+          </Link>
+          <SyncStatusBar className="ml-auto w-full max-w-md" />
+        </header>
+        <main id="conteudo" className="flex-1 overflow-y-auto">
+          <Outlet />
+        </main>
+      </div>
+      <PwaUpdatePrompt />
+    </div>
+  );
+}

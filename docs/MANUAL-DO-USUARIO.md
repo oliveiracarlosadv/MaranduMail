@@ -1,0 +1,91 @@
+# Manual do usuário — MARANDU MAIL 0.1.0
+
+> Este manual descreve somente o que já funciona. O que ainda está em desenvolvimento aparece como **FUTURA IMPLEMENTAÇÃO**. O mesmo conteúdo está dentro do app, no menu **Manual**.
+
+## Sumário
+
+- [Primeiros passos](#primeiros-passos)
+- [Painel](#painel)
+- [Caixa de entrada e pastas](#caixa-de-entrada-e-pastas)
+- [Contas](#contas)
+- [Sincronização](#sincronização)
+- [Perfil](#perfil)
+- [IA de escrita](#ia-de-escrita-gratuita-e-local)
+- [Backup e pastas](#backup-e-pastas)
+- [Instalar o app](#instalar-o-app)
+- [Sem internet](#sem-internet)
+- [Privacidade](#privacidade)
+- [Problemas comuns](#problemas-comuns)
+
+## Primeiros passos
+
+- O MARANDU MAIL funciona no navegador, sem servidor próprio: seus dados ficam no seu aparelho.
+- Na primeira vez, uma **apresentação** mostra o que é o app, como funciona, onde ficam as configurações e como instalá-lo. Para revê-la: **Configurações → Sobre → Rever a apresentação**.
+- O app sempre abre na **Caixa de entrada**.
+- O menu lateral leva ao Painel, às pastas, às Contas, às Configurações, ao Manual e ao Sobre. No celular, toque em ☰.
+
+## Painel
+
+Resumo com cartões clicáveis: não lidas, favoritos, rascunhos, spam e contas. O quadro **Sincronização** mostra a barra de contagem e o botão **Sincronizar agora**. Os atalhos levam direto a Perfil, Aparência, IA de escrita, Backup, Instalar o app e Manual.
+
+## Caixa de entrada e pastas
+
+“Entrada (todas as contas)” é a caixa unificada. A bolinha colorida indica a conta. Pastas: Favoritos, Enviados, Rascunhos, Arquivados, Spam e Lixeira. Não lidas aparecem em negrito; o clipe indica anexo e a estrela, favorita.
+
+Abrir, ler, responder, encaminhar, arquivar, excluir e pesquisar: **FUTURA IMPLEMENTAÇÃO** (Etapa 3).
+
+## Contas
+
+Em **Contas conectadas** você vê o estado de cada conta, define a conta padrão e remove contas deste navegador (as mensagens continuam no provedor).
+
+Conectar Gmail e Outlook / Microsoft 365: **FUTURA IMPLEMENTAÇÃO** (Etapa 2).
+
+## Sincronização
+
+- Verifica e-mails novos **a cada 3 minutos** (padrão). Mude em **Configurações → Sincronização** (1 a 60 minutos).
+- A barra no topo mostra quanto falta. **Sincronizar agora** verifica na hora e reinicia a contagem.
+- Também verifica quando a internet volta e quando você volta para a janela do app.
+- Com o app fechado não há verificação (limite dos navegadores). Ao abrir, sincroniza imediatamente.
+
+## Perfil
+
+**Configurações → Perfil**: nome, descrição e imagem (iniciais, ícone com cor, ou foto PNG/JPEG/WebP de até 10 MB, recortada em quadrado e reduzida).
+
+## IA de escrita (gratuita e local)
+
+**Configurações → IA de escrita**:
+
+- **IA do navegador (Chrome):** usa o Gemini Nano do Google Chrome para computador; o Chrome baixa o modelo no primeiro uso, se o computador atender aos requisitos.
+- **Ollama no computador:** instale o Ollama, rode `ollama pull llama3.2`, permita este site com `OLLAMA_ORIGINS` e clique em “Buscar modelos”.
+
+Use “Revisar texto de teste” para conferir. O texto não sai do seu computador.
+
+Revisão e escrita dentro do editor de e-mails: **FUTURA IMPLEMENTAÇÃO** (Etapa 4).
+
+## Assinatura de e-mail
+
+**FUTURA IMPLEMENTAÇÃO** (Etapa 4): construir a assinatura num montador ou inserir uma pronta. Ela será usada no envio, na resposta e no encaminhamento, e se adaptará à tela de quem lê.
+
+## Backup e pastas
+
+- **Escolher pasta** (Chrome e Edge no computador): onde salvar backups e documentos gerados. Nos outros navegadores, vão para Downloads.
+- **Fazer backup agora:** salva perfil, configurações e lista de contas num arquivo `.json`, sem senhas, tokens nem mensagens.
+- **Restaurar backup:** lê esse arquivo. Depois, entre de novo nas contas.
+
+## Instalar o app
+
+**Configurações → Instalar o app**: botão de instalação (Chrome, Edge, Android) ou passo a passo (Safari no iPhone/iPad e no Mac). Instalado, abre em janela própria e funciona sem internet.
+
+## Sem internet
+
+O app abre normalmente e mostra “Sem conexão”. Mensagens já sincronizadas continuam disponíveis. E-mails novos só chegam com internet.
+
+Escrever offline e enviar quando voltar a conexão: **FUTURA IMPLEMENTAÇÃO** (Etapa 7).
+
+## Privacidade
+
+Não há servidor do MARANDU MAIL. Para apagar tudo: **Configurações → Privacidade e dados**. Não pode ser desfeito; faça backup antes, se quiser.
+
+## Problemas comuns
+
+Ver [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

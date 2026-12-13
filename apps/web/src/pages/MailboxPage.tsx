@@ -1,0 +1,112 @@
+import { Badge, Button, cn } from '@marandu/ui';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Paperclip, Star, Users } from 'lucide-react';
+import { Link, useParams } from 'react-router';
+import { db } from '../lib/db';
+import { findMailbox } from '../lib/mailboxes';
+import { useSettings } from '../lib/settings';
+import { NotFoundPage } from './NotFoundPage';
+
+const dateFmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' });
+const timeFmt = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+function formatDate(ts: number): string {
+  const d = new Date(ts);
+  return d.toDateString() === new Date().toDateString() ? timeFmt.format(d) : dateFmt.format(d);
+}
+
+export function MailboxPage() {
+  const { pasta } = useParams();
+  const mailbox = findMailbox(pasta);
+  const { density } = useSettings();
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], []);
+  const messages = useLiveQuery(
+    async () =>
+      mailbox
+        ? (await db.messages.where('roles').equals(mailbox.role).sortBy('receivedAt'))
+            .reverse()
+            .slice(0, 500)
+        : [],
+    [mailbox?.role],
+    [],
+  );
+  if (!mailbox) return <NotFoundPage />;
+  const colorOf = new Map(accounts.map((a) => [a.id, a]));
+
+  return (
+    <div className="mx-auto max-w-5xl p-4 sm:p-6">
+      <div className="mb-4 flex items-center gap-3">
+        <mailbox.icon className="size-5 text-primary" aria-hidden />
+        <h1 className="text-xl font-semibold">{mailbox.label}</h1>
+        {messages.length > 0 && <Badge variant="secondary">{messages.length}</Badge>}
+      </div>
+
+      {accounts.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border p-10 text-center">
+          <Users className="mx-auto size-10 text-muted-foreground" aria-hidden />
+          <h2 className="mt-3 font-semibold">Nenhuma conta conectada</h2>
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+            Conecte uma conta do Gmail ou do Outlook para ver suas mensagens aqui. Todas as contas
+            aparecem juntas nesta caixa.
+          </p>
+          <Button asChild className="mt-5">
+            <Link to="/contas">Ver contas</Link>
+          </Button>
+        </div>
+      ) : messages.length === 0 ? (
+        <p className="rounded-xl border border-border p-10 text-center text-sm text-muted-foreground">
+          {mailbox.emptyText}
+        </p>
+      ) : (
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          {messages.map((m) => {
+            const acc = colorOf.get(m.accountId);
+            return (
+              <li
+                key={m.key}
+                className={cn(
+                  'flex items-start gap-3 px-4',
+                  density === 'compact' ? 'py-1.5' : 'py-3',
+                  m.unread && 'bg-primary/5',
+                )}
+              >
+                <span
+                  className="mt-1.5 size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: acc?.color ?? '#999' }}
+                  title={acc?.email}
+                  aria-label={`Conta: ${acc?.email ?? 'desconhecida'}`}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline gap-2">
+                    <span className={cn('truncate text-sm', m.unread && 'font-semibold')}>
+                      {m.from.name || m.from.address}
+                    </span>
+                    {m.unread && <span className="sr-only">(não lida)</span>}
+                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                      {formatDate(m.receivedAt)}
+                    </span>
+                  </div>
+                  <p
+                    className={cn(
+                      'truncate text-sm',
+                      m.unread ? 'font-medium' : 'text-foreground/80',
+                    )}
+                  >
+                    {m.subject || '(sem assunto)'}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">{m.snippet}</p>
+                </div>
+                <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5 text-muted-foreground">
+                  {m.starred && (
+                    <Star className="size-4 fill-amber-400 text-amber-500" aria-label="Favorita" />
+                  )}
+                  {m.hasAttachments && <Paperclip className="size-4" aria-label="Com anexo" />}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

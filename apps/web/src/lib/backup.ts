@@ -1,0 +1,178 @@
+import { z } from 'zod';
+import { DEFAULT_PROFILE, DEFAULT_SETTINGS, db, type MaranduDB } from './db';
+import { getProfile } from './profile';
+import { getSettings } from './settings';
+
+/**
+ * Backup do que existe SÓ neste navegador: configurações, perfil e lista de contas.
+ * Não inclui senhas nem tokens (que nunca são gravados) nem as mensagens,
+ * que continuam guardadas no provedor (Gmail / Outlook) e voltam na sincronização.
+ */
+export const BACKUP_FORMAT = 1;
+
+const settingsSchema = z.object({
+  theme: z.enum(['system', 'light', 'dark']),
+  density: z.enum(['comfortable', 'compact']),
+  syncIntervalMinutes: z.number().int().min(1).max(60),
+  notificationsEnabled: z.boolean(),
+  blockRemoteImages: z.boolean(),
+  aiProvider: z.enum(['off', 'browser', 'ollama']),
+  ollamaUrl: z.string().max(200),
+  ollamaModel: z.string().max(200),
+});
+
+const profileSchema = z.object({
+  name: z.string().max(80),
+  subtitle: z.string().max(120),
+  avatarType: z.enum(['initials', 'icon', 'photo']),
+  iconName: z.string().max(40),
+  avatarColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  photoDataUrl: z
+    .string()
+    .regex(/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/)
+    .max(2_000_000)
+    .optional(),
+});
+
+const accountSchema = z.object({
+  id: z.string().min(1).max(200),
+  kind: z.enum(['gmail', 'outlook']),
+  email: z.string().email(),
+  displayName: z.string().max(120),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  isDefault: z.boolean(),
+});
+
+export const backupSchema = z.object({
+  app: z.literal('marandu-mail'),
+  format: z.literal(BACKUP_FORMAT),
+  exportedAt: z.string(),
+  appVersion: z.string(),
+  settings: settingsSchema.partial(),
+  profile: profileSchema.partial(),
+  accounts: z.array(accountSchema).max(50),
+});
+
+export type BackupFile = z.infer<typeof backupSchema>;
+
+/** Remove chaves com valor undefined (campos ausentes no arquivo de backup). */
+function defined<T extends object>(obj: T): { [K in keyof T]?: Exclude<T[K], undefined> } {
+  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as {
+    [K in keyof T]?: Exclude<T[K], undefined>;
+  };
+}
+
+async function blobToDataUrl(blob: Blob): Promise<string> {
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < buf.length; i += 0x8000)
+    bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  return `data:${blob.type || 'image/webp'};base64,${btoa(bin)}`;
+}
+
+function dataUrlToBlob(dataUrl: string): Blob {
+  const [head, b64 = ''] = dataUrl.split(',');
+  const type = /data:([^;]+)/.exec(head ?? '')?.[1] ?? 'image/webp';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type });
+}
+
+export async function createBackup(
+  database: MaranduDB = db,
+  appVersion = __APP_VERSION__,
+): Promise<BackupFile> {
+  const s = await getSettings(database);
+  const p = await getProfile(database);
+  const accounts = await database.accounts.toArray();
+  return {
+    app: 'marandu-mail',
+    format: BACKUP_FORMAT,
+    exportedAt: new Date().toISOString(),
+    appVersion,
+    settings: {
+      theme: s.theme,
+      density: s.density,
+      syncIntervalMinutes: s.syncIntervalMinutes,
+      notificationsEnabled: s.notificationsEnabled,
+      blockRemoteImages: s.blockRemoteImages,
+      aiProvider: s.aiProvider,
+      ollamaUrl: s.ollamaUrl,
+      ollamaModel: s.ollamaModel,
+    },
+    profile: {
+      name: p.name,
+      subtitle: p.subtitle,
+      avatarType: p.avatarType,
+      iconName: p.iconName,
+      avatarColor: p.avatarColor,
+      ...(p.photo ? { photoDataUrl: await blobToDataUrl(p.photo) } : {}),
+    },
+    accounts: accounts.map(({ id, kind, email, displayName, color, isDefault }) => ({
+      id,
+      kind,
+      email,
+      displayName,
+      color,
+      isDefault,
+    })),
+  };
+}
+
+export function backupFileName(date = new Date()): string {
+  const d = date.toISOString().slice(0, 16).replace('T', '_').replace(':', 'h');
+  return `marandu-backup_${d}.json`;
+}
+
+/** Valida e aplica um backup. Contas restauradas precisam de novo login para voltar a sincronizar. */
+export async function restoreBackup(json: string, database: MaranduDB = db): Promise<BackupFile> {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    throw new Error('O arquivo não é um backup válido do MARANDU MAIL (JSON inválido).');
+  }
+  const parsed = backupSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new Error('O arquivo não é um backup válido do MARANDU MAIL.');
+  }
+  const b = parsed.data;
+  await database.transaction(
+    'rw',
+    database.settings,
+    database.profile,
+    database.accounts,
+    async () => {
+      const currentSettings = await getSettings(database);
+      await database.settings.put({
+        ...DEFAULT_SETTINGS,
+        ...currentSettings,
+        ...defined(b.settings),
+        id: 'app',
+        updatedAt: Date.now(),
+      });
+      const { photoDataUrl, ...profile } = b.profile;
+      const currentProfile = await getProfile(database);
+      const { photo: _old, ...profileBase } = { ...DEFAULT_PROFILE, ...currentProfile };
+      await database.profile.put({
+        ...profileBase,
+        ...defined(profile),
+        ...(photoDataUrl ? { photo: dataUrlToBlob(photoDataUrl) } : {}),
+        id: 'me',
+        updatedAt: Date.now(),
+      });
+      for (const a of b.accounts) {
+        const existing = await database.accounts.get(a.id);
+        await database.accounts.put({
+          ...a,
+          status: existing?.status ?? 'auth_required',
+          createdAt: existing?.createdAt ?? Date.now(),
+          ...(existing?.syncCursor ? { syncCursor: existing.syncCursor } : {}),
+          ...(existing?.lastSyncAt ? { lastSyncAt: existing.lastSyncAt } : {}),
+        });
+      }
+    },
+  );
+  return b;
+}

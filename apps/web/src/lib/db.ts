@@ -1,0 +1,129 @@
+import Dexie, { type EntityTable } from 'dexie';
+import type { FolderRole, MessageSummary, ProviderKind } from '@marandu/email-core';
+import { DEFAULT_SYNC_INTERVAL_MINUTES } from '@marandu/shared';
+
+export type AccountStatus = 'ok' | 'syncing' | 'auth_required' | 'error';
+
+/** Conta de e-mail conectada. Tokens de acesso NUNCA são gravados aqui (ficam só na memória). */
+export interface AccountRecord {
+  id: string;
+  kind: ProviderKind;
+  email: string;
+  displayName: string;
+  color: string;
+  isDefault: boolean;
+  status: AccountStatus;
+  lastError?: string | undefined;
+  lastSyncAt?: number;
+  /** Cursor opaco de sincronização incremental do provedor. */
+  syncCursor?: string | null;
+  createdAt: number;
+}
+
+export interface FolderRecord {
+  key: string; // `${accountId}:${id}`
+  id: string;
+  accountId: string;
+  name: string;
+  role: FolderRole;
+  unreadCount?: number;
+}
+
+export interface MessageRecord extends MessageSummary {
+  key: string; // `${accountId}:${id}`
+  /** Papéis padronizados das pastas em que a mensagem está (para a caixa unificada). */
+  roles: FolderRole[];
+}
+
+export type ThemePreference = 'system' | 'light' | 'dark';
+export type Density = 'comfortable' | 'compact';
+
+export interface AppSettings {
+  id: 'app';
+  theme: ThemePreference;
+  density: Density;
+  /** Intervalo de verificação de novos e-mails, em minutos (padrão 3). */
+  syncIntervalMinutes: number;
+  notificationsEnabled: boolean;
+  blockRemoteImages: boolean;
+  /** Assistente de escrita: desativado, IA embutida do navegador ou Ollama no computador. */
+  aiProvider: AiProvider;
+  ollamaUrl: string;
+  ollamaModel: string;
+  /** Quando a apresentação inicial foi concluída (0 = ainda não vista). */
+  onboardingCompletedAt: number;
+  updatedAt: number;
+}
+
+export type AiProvider = 'off' | 'browser' | 'ollama';
+
+export type AvatarType = 'initials' | 'icon' | 'photo';
+
+/** Perfil local de quem usa o app neste navegador. */
+export interface ProfileRecord {
+  id: 'me';
+  name: string;
+  /** Texto opcional exibido abaixo do nome (cargo, escritório…). */
+  subtitle: string;
+  avatarType: AvatarType;
+  iconName: string;
+  avatarColor: string;
+  /** Foto já reduzida para no máximo 256×256 px. */
+  photo?: Blob;
+  updatedAt: number;
+}
+
+/** Referências a pastas do computador escolhidas pelo usuário (File System Access API). */
+export interface FolderHandleRecord {
+  id: 'backup';
+  name: string;
+  handle: FileSystemDirectoryHandle;
+  savedAt: number;
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  id: 'app',
+  theme: 'system',
+  density: 'comfortable',
+  syncIntervalMinutes: DEFAULT_SYNC_INTERVAL_MINUTES,
+  notificationsEnabled: false,
+  blockRemoteImages: true,
+  aiProvider: 'off',
+  ollamaUrl: 'http://localhost:11434',
+  ollamaModel: '',
+  onboardingCompletedAt: 0,
+  updatedAt: 0,
+};
+
+export const DEFAULT_PROFILE: ProfileRecord = {
+  id: 'me',
+  name: '',
+  subtitle: '',
+  avatarType: 'initials',
+  iconName: 'user',
+  avatarColor: '#374D29',
+  updatedAt: 0,
+};
+
+export class MaranduDB extends Dexie {
+  settings!: EntityTable<AppSettings, 'id'>;
+  accounts!: EntityTable<AccountRecord, 'id'>;
+  folders!: EntityTable<FolderRecord, 'key'>;
+  messages!: EntityTable<MessageRecord, 'key'>;
+  profile!: EntityTable<ProfileRecord, 'id'>;
+  folderHandles!: EntityTable<FolderHandleRecord, 'id'>;
+
+  constructor(name = 'marandu-mail') {
+    super(name);
+    this.version(1).stores({
+      settings: 'id',
+      accounts: 'id, kind, email',
+      folders: 'key, accountId, role',
+      messages: 'key, accountId, receivedAt, *roles, [accountId+receivedAt]',
+      profile: 'id',
+      folderHandles: 'id',
+    });
+  }
+}
+
+export const db = new MaranduDB();
