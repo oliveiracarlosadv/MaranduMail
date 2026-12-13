@@ -31,13 +31,17 @@ import {
   type Density,
   type ThemePreference,
 } from '../lib/db';
+import { runAutoBackup, AUTO_BACKUPS_KEPT, type AutoBackupResult } from '../lib/auto-backup';
 import {
-  chooseBackupFolder,
+  chooseFolder,
   folderPickerSupported,
-  forgetBackupFolder,
+  forgetFolder,
   saveGeneratedFile,
-  useBackupFolder,
+  useFolder,
+  type FolderKind,
 } from '../lib/folders';
+import { GoogleClientIdForm } from '../components/GoogleClientIdForm';
+import { formatRelative } from '../lib/format';
 import { useInstall } from '../lib/install';
 import { useReplayOnboarding } from '../lib/onboarding';
 import {
@@ -56,7 +60,9 @@ const SECTIONS = [
   ['sincronizacao', 'Sincronização'],
   ['notificacoes', 'Notificações'],
   ['ia', 'IA de escrita'],
-  ['backup', 'Backup e pastas'],
+  ['contas', 'Contas do Google'],
+  ['diretorios', 'Diretórios'],
+  ['backup', 'Backup'],
   ['instalar', 'Instalar o app'],
   ['privacidade', 'Privacidade e dados'],
   ['sobre', 'Sobre'],
@@ -562,11 +568,116 @@ function AiSection() {
   );
 }
 
+function FolderRow({ kind, title, text }: { kind: FolderKind; title: string; text: string }) {
+  const folder = useFolder(kind);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const run = (fn: () => Promise<string>) =>
+    fn().then(
+      (t) => setMsg({ ok: true, text: t }),
+      (e: unknown) =>
+        setMsg({ ok: false, text: e instanceof Error ? e.message : 'A operação falhou.' }),
+    );
+  return (
+    <div className="space-y-2 rounded-lg border border-border p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium">{title}</p>
+          <p className="text-xs text-muted-foreground">{text}</p>
+          <p className="mt-1 text-sm">
+            Pasta:{' '}
+            <span className="font-medium">
+              {folder ? folder.name : 'nenhuma escolhida (os arquivos vão para Downloads)'}
+            </span>
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            void run(async () =>
+              (await chooseFolder(kind)) ? 'Pasta escolhida.' : 'Nenhuma pasta escolhida.',
+            )
+          }
+        >
+          {folder ? 'Trocar pasta' : 'Escolher pasta'}
+        </Button>
+        {folder && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void run(async () => (await forgetFolder(kind), 'Pasta esquecida.'))}
+          >
+            Esquecer
+          </Button>
+        )}
+      </div>
+      <Feedback message={msg} />
+    </div>
+  );
+}
+
+function DirectoriesSection() {
+  const supported = folderPickerSupported();
+  return (
+    <Section
+      id="diretorios"
+      title="Diretórios"
+      description="Onde o app salva os arquivos no seu computador."
+    >
+      {supported ? (
+        <div className="space-y-3">
+          <FolderRow
+            kind="arquivos"
+            title="Arquivos"
+            text="Anexos baixados dos e-mails e documentos gerados pelo app."
+          />
+          <FolderRow
+            kind="backup"
+            title="Backups"
+            text="Backups manuais e automáticos das suas configurações."
+          />
+          <p className="text-xs text-muted-foreground">
+            Dica: para o navegador não perguntar de novo, escolha “Permitir em todas as visitas”
+            quando ele pedir acesso à pasta.
+          </p>
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Este navegador não deixa sites escolherem pastas. Os arquivos vão para a pasta de
+          downloads e o backup automático não fica disponível. Para escolher pastas, use Chrome ou
+          Edge no computador.
+        </p>
+      )}
+    </Section>
+  );
+}
+
+const AUTO_STATUS: Record<AutoBackupResult, string> = {
+  done: 'Backup automático feito agora.',
+  'not-due': 'Backup em dia.',
+  off: 'Backup automático desligado.',
+  'no-folder': 'Escolha a pasta de backups em Diretórios para o backup automático funcionar.',
+  'needs-permission':
+    'O navegador pediu para liberar a pasta de novo. Clique em "Fazer backup agora" e permita o acesso.',
+};
+
 function BackupSection() {
-  const folder = useBackupFolder();
+  const settings = useSettings();
+  const backupFolder = useFolder('backup');
   const supported = folderPickerSupported();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [auto, setAuto] = useState<AutoBackupResult | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void runAutoBackup()
+      .then((r) => alive && setAuto(r))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [settings.autoBackup, backupFolder?.savedAt]);
 
   const run = async (fn: () => Promise<string>) => {
     try {
@@ -579,54 +690,42 @@ function BackupSection() {
   return (
     <Section
       id="backup"
-      title="Backup e pastas"
-      description="Pasta do computador onde ficam os backups e os documentos gerados pelo app."
+      title="Backup"
+      description="Cópia do perfil, das configurações e da lista de contas, para restaurar em outro aparelho."
     >
-      {supported ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm">
-            Pasta:{' '}
-            <span className="font-medium">
-              {folder ? folder.name : 'nenhuma escolhida (os arquivos vão para Downloads)'}
-            </span>
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              void run(async () =>
-                (await chooseBackupFolder()) ? 'Pasta escolhida.' : 'Nenhuma pasta escolhida.',
-              )
-            }
-          >
-            {folder ? 'Trocar pasta' : 'Escolher pasta'}
-          </Button>
-          {folder && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() =>
-                void run(
-                  async () => (
-                    await forgetBackupFolder(),
-                    'Pasta esquecida. Os arquivos voltam a ir para Downloads.'
-                  ),
-                )
-              }
+      {supported && (
+        <div className="space-y-2">
+          <Label>Backup automático</Label>
+          <Segmented
+            label="Frequência do backup automático"
+            value={settings.autoBackup}
+            options={[
+              ['off', 'Desligado'],
+              ['daily', 'Todo dia'],
+              ['weekly', 'Toda semana'],
+            ]}
+            onChange={(v) => void updateSettings({ autoBackup: v })}
+          />
+          <p className="text-xs text-muted-foreground">
+            Salvo na pasta de backups (Diretórios). Ficam os {AUTO_BACKUPS_KEPT} mais recentes.
+            {settings.lastAutoBackupAt > 0 &&
+              ` Último backup automático: ${formatRelative(settings.lastAutoBackupAt)}.`}
+          </p>
+          {auto && auto !== 'not-due' && auto !== 'off' && (
+            <p
+              className={cn(
+                'text-sm',
+                auto === 'done' ? 'text-primary' : 'text-amber-700 dark:text-amber-300',
+              )}
             >
-              Esquecer pasta
-            </Button>
+              {AUTO_STATUS[auto]}
+            </p>
           )}
         </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Este navegador não permite escolher pastas. Os arquivos são salvos na pasta de downloads.
-          Para escolher uma pasta, use Chrome ou Edge no computador.
-        </p>
       )}
       <p className="text-xs text-muted-foreground">
-        O backup guarda perfil, configurações e a lista de contas. Não guarda senhas nem tokens (que
-        nunca são gravados) nem as mensagens, que continuam no Gmail ou Outlook.
+        O backup não guarda senhas nem tokens (que nunca são gravados) nem as mensagens, que
+        continuam no Gmail ou Outlook.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -637,8 +736,12 @@ function BackupSection() {
                 type: 'application/json',
               });
               const name = backupFileName();
-              const r = await saveGeneratedFile(name, blob);
-              return r.where === 'folder'
+              const r = await saveGeneratedFile(name, blob, 'backup');
+              if (r?.where === 'folder') {
+                await updateSettings({ lastAutoBackupAt: Date.now() });
+                setAuto(null);
+              }
+              return r?.where === 'folder'
                 ? `Backup "${name}" salvo na pasta ${r.folder}.`
                 : `Backup "${name}" baixado.`;
             })
@@ -669,6 +772,21 @@ function BackupSection() {
         </Button>
       </div>
       <Feedback message={msg} />
+    </Section>
+  );
+}
+
+function GoogleSection() {
+  return (
+    <Section
+      id="contas"
+      title="Contas do Google"
+      description="ID do cliente OAuth usado para entrar com o Gmail. É público, não é senha."
+    >
+      <GoogleClientIdForm />
+      <Button asChild variant="outline" size="sm">
+        <Link to="/contas">Ir para Contas de e-mail</Link>
+      </Button>
     </Section>
   );
 }
@@ -852,6 +970,8 @@ export function SettingsPage() {
       <SyncSection />
       <NotificationsSection />
       <AiSection />
+      <GoogleSection />
+      <DirectoriesSection />
       <BackupSection />
       <InstallSection />
       <PrivacySection />

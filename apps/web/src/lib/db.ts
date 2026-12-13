@@ -52,6 +52,11 @@ export interface AppSettings {
   ollamaModel: string;
   /** Quando a apresentação inicial foi concluída (0 = ainda não vista). */
   onboardingCompletedAt: number;
+  /** Backup automático na pasta escolhida em Configurações → Diretórios. */
+  autoBackup: 'off' | 'daily' | 'weekly';
+  lastAutoBackupAt: number;
+  /** ID do cliente OAuth do Google (público, não é senha). Vazio = usa o do build. */
+  googleClientId: string;
   /** Última versão do app cujas novidades o usuário já viu ('' = nenhuma). */
   lastSeenVersion: string;
   updatedAt: number;
@@ -77,7 +82,8 @@ export interface ProfileRecord {
 
 /** Referências a pastas do computador escolhidas pelo usuário (File System Access API). */
 export interface FolderHandleRecord {
-  id: 'backup';
+  /** backup = backups do app; arquivos = anexos baixados e documentos gerados. */
+  id: 'backup' | 'arquivos';
   name: string;
   handle: FileSystemDirectoryHandle;
   savedAt: number;
@@ -95,6 +101,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   ollamaModel: '',
   onboardingCompletedAt: 0,
   lastSeenVersion: '',
+  googleClientId: '',
+  autoBackup: 'daily',
+  lastAutoBackupAt: 0,
   updatedAt: 0,
 };
 

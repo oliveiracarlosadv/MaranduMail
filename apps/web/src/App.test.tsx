@@ -43,7 +43,9 @@ describe('App', () => {
     for (const name of [
       'Perfil',
       'IA de escrita',
-      'Backup e pastas',
+      'Contas do Google',
+      'Diretórios',
+      'Backup',
       'Instalar o app',
       'Privacidade e dados',
     ]) {

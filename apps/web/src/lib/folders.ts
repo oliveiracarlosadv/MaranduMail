@@ -21,13 +21,16 @@ export function folderPickerSupported(): boolean {
   return typeof (window as DirectoryPickerWindow).showDirectoryPicker === 'function';
 }
 
-export async function chooseBackupFolder(): Promise<FolderHandleRecord | null> {
+/** Pastas configuráveis em Configurações → Diretórios. */
+export type FolderKind = FolderHandleRecord['id'];
+
+export async function chooseFolder(kind: FolderKind): Promise<FolderHandleRecord | null> {
   const picker = (window as DirectoryPickerWindow).showDirectoryPicker;
   if (!picker) return null;
   try {
-    const handle = await picker({ id: 'marandu-backup', mode: 'readwrite' });
+    const handle = await picker({ id: `marandu-${kind}`, mode: 'readwrite' });
     const record: FolderHandleRecord = {
-      id: 'backup',
+      id: kind,
       name: handle.name,
       handle,
       savedAt: Date.now(),
@@ -40,18 +43,34 @@ export async function chooseBackupFolder(): Promise<FolderHandleRecord | null> {
   }
 }
 
-export async function forgetBackupFolder(): Promise<void> {
-  await db.folderHandles.delete('backup');
+export async function forgetFolder(kind: FolderKind): Promise<void> {
+  await db.folderHandles.delete(kind);
 }
 
-export function useBackupFolder(): FolderHandleRecord | undefined {
-  return useLiveQuery(() => db.folderHandles.get('backup'), []);
+export function useFolder(kind: FolderKind): FolderHandleRecord | undefined {
+  return useLiveQuery(() => db.folderHandles.get(kind), [kind]);
 }
 
-async function ensurePermission(handle: FileSystemDirectoryHandle): Promise<boolean> {
+export const chooseBackupFolder = () => chooseFolder('backup');
+export const forgetBackupFolder = () => forgetFolder('backup');
+export const useBackupFolder = () => useFolder('backup');
+
+async function ensurePermission(handle: FileSystemDirectoryHandle, ask = true): Promise<boolean> {
   const h = handle as FileSystemDirectoryHandle & PermissionHandle;
   if ((await h.queryPermission?.({ mode: 'readwrite' })) === 'granted') return true;
-  return (await h.requestPermission?.({ mode: 'readwrite' })) === 'granted';
+  if (!ask) return false;
+  try {
+    return (await h.requestPermission?.({ mode: 'readwrite' })) === 'granted';
+  } catch {
+    // Sem gesto do usuário o navegador não deixa pedir permissão.
+    return false;
+  }
+}
+
+/** A pasta ainda pode ser usada sem perguntar nada ao usuário? (para o backup automático) */
+export async function folderWritableSilently(kind: FolderKind): Promise<boolean> {
+  const record = await db.folderHandles.get(kind);
+  return !!record && (await ensurePermission(record.handle, false));
 }
 
 function download(name: string, blob: Blob): void {
@@ -68,16 +87,25 @@ function download(name: string, blob: Blob): void {
 
 export type SaveResult = { where: 'folder'; folder: string } | { where: 'download' };
 
-/** Salva um arquivo na pasta escolhida; sem pasta (ou sem permissão), faz download. */
-export async function saveGeneratedFile(name: string, blob: Blob): Promise<SaveResult> {
-  const record = await db.folderHandles.get('backup');
-  if (record && (await ensurePermission(record.handle))) {
+/**
+ * Salva um arquivo na pasta escolhida para aquele tipo (backup ou arquivos);
+ * sem pasta (ou sem permissão), faz download. Com `silent`, não pede permissão nem baixa.
+ */
+export async function saveGeneratedFile(
+  name: string,
+  blob: Blob,
+  kind: FolderKind = 'backup',
+  { silent = false }: { silent?: boolean } = {},
+): Promise<SaveResult | null> {
+  const record = await db.folderHandles.get(kind);
+  if (record && (await ensurePermission(record.handle, !silent))) {
     const file = await record.handle.getFileHandle(name, { create: true });
     const writable = await file.createWritable();
     await writable.write(blob);
     await writable.close();
     return { where: 'folder', folder: record.name };
   }
+  if (silent) return null;
   download(name, blob);
   return { where: 'download' };
 }

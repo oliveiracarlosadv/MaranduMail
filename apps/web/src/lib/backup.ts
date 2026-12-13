@@ -19,6 +19,8 @@ const settingsSchema = z.object({
   aiProvider: z.enum(['off', 'browser', 'ollama']),
   ollamaUrl: z.string().max(200),
   ollamaModel: z.string().max(200),
+  googleClientId: z.string().max(200),
+  autoBackup: z.enum(['off', 'daily', 'weekly']),
 });
 
 const profileSchema = z.object({
@@ -100,6 +102,8 @@ export async function createBackup(
       aiProvider: s.aiProvider,
       ollamaUrl: s.ollamaUrl,
       ollamaModel: s.ollamaModel,
+      googleClientId: s.googleClientId,
+      autoBackup: s.autoBackup,
     },
     profile: {
       name: p.name,

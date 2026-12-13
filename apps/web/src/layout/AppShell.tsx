@@ -1,8 +1,10 @@
 import { Badge, Button, cn } from '@marandu/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, Info, LayoutDashboard, Menu, Settings, Users, X } from 'lucide-react';
+import { BookOpen, Info, LayoutDashboard, Menu, PenSquare, Settings, Users, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { AuthBanner } from '../components/AuthBanner';
+import { startAutoBackup } from '../lib/auto-backup';
 import { Avatar } from '../components/Avatar';
 import { InstallButton } from '../components/InstallButton';
 import { PwaUpdatePrompt } from '../components/PwaUpdatePrompt';
@@ -54,6 +56,12 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
         </div>
       </Link>
 
+      <Button asChild size="lg" className="mb-3 w-full justify-start gap-2 font-semibold shadow-md">
+        <Link to="/escrever" onClick={onNavigate}>
+          <PenSquare className="size-5" aria-hidden /> Escrever
+        </Link>
+      </Button>
+
       <NavLink to="/painel" className={navClass} onClick={onNavigate}>
         <LayoutDashboard className="size-4" aria-hidden /> Painel
       </NavLink>
@@ -83,7 +91,8 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
         </div>
       ))}
       <NavLink to="/contas" className={navClass} onClick={onNavigate}>
-        <Users className="size-4" aria-hidden /> Contas conectadas
+        <Users className="size-4" aria-hidden />{' '}
+        {accounts.length ? 'Gerenciar contas' : 'Conectar conta'}
       </NavLink>
 
       <div className="mt-auto pt-4">
@@ -106,6 +115,7 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
 }
 
 export function AppShell() {
+  useEffect(() => startAutoBackup(), []);
   const [open, setOpen] = useState(false);
   const location = useLocation();
 
@@ -190,6 +200,7 @@ export function AppShell() {
           <SyncStatusBar className="ml-auto w-full max-w-md" />
           <InstallButton />
         </header>
+        <AuthBanner />
         <main id="conteudo" className="flex-1 overflow-y-auto">
           <Outlet />
         </main>

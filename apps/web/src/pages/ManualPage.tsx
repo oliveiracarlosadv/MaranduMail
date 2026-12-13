@@ -99,8 +99,18 @@ export function ManualPage() {
           não lidas aparecem em negrito; o clipe indica anexo e a estrela, favorita.
         </p>
         <p>
-          Abrir e ler mensagens, responder, encaminhar, arquivar, excluir e pesquisar: <Future />{' '}
-          (Etapa 3).
+          Clique numa mensagem para abri-la. Imagens externas ficam bloqueadas até você clicar em
+          “Mostrar imagens” (protege contra rastreamento). Na mensagem aberta há os botões
+          Responder, Responder a todos, Encaminhar, Arquivar, Excluir, Spam, Marcar como não lida e
+          Favoritar. Anexos são baixados para a pasta de Arquivos (Configurações → Diretórios).
+        </p>
+        <p>
+          <strong>Escrever:</strong> botão no topo do menu. Escolha a conta em “De”, preencha Para
+          (separe vários endereços por vírgula), Assunto e a mensagem, anexe arquivos se quiser e
+          clique em Enviar.
+        </p>
+        <p>
+          Pesquisa: <Future /> (Etapa 3).
         </p>
       </Topic>
 
@@ -108,13 +118,27 @@ export function ManualPage() {
         <p>
           Na tela{' '}
           <Link className="text-primary underline" to="/contas">
-            Contas conectadas
+            Contas
           </Link>{' '}
           você vê cada conta, o estado da sincronização, define a conta padrão e remove contas deste
           navegador.
         </p>
         <p>
-          Conectar contas Gmail e Outlook / Microsoft 365: <Future /> (Etapa 2).
+          <strong>Gmail:</strong> clique em “Entrar com Google”, escolha a conta e marque todas as
+          permissões. Na primeira vez, cole o ID do cliente do Google (passo a passo em{' '}
+          <a
+            className="text-primary underline"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/docs/CONECTAR-GMAIL.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Como conectar o Gmail
+          </a>
+          ). O Google libera o acesso por cerca de 1 hora; quando expira, aparece no topo o botão
+          “Entrar”.
+        </p>
+        <p>
+          Outlook e Microsoft 365: <Future /> (próxima entrega).
         </p>
       </Topic>
 

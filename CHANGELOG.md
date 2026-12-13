@@ -2,6 +2,18 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-12-13
+
+### Adicionado
+
+- **Entrar com o Gmail** pela página oficial do Google (Google Identity Services). Token só em memória; aviso "Entrar" no topo quando expira; remover a conta revoga o acesso.
+- Campo **ID do cliente do Google** (Contas e Configurações → Contas do Google), variável `GOOGLE_CLIENT_ID` na publicação e guia [docs/CONECTAR-GMAIL.md](docs/CONECTAR-GMAIL.md).
+- Adaptador do Gmail: pastas, sincronização inicial e incremental (histórico), leitura completa, anexos, imagens embutidas, marcar lida/não lida, favoritar, arquivar, excluir, spam e envio.
+- Leitura de mensagens em iframe isolado e sem scripts, com imagens externas bloqueadas até o usuário liberar.
+- **Escrever**: botão no menu, nova mensagem, responder, responder a todos, encaminhar, Cc/Cco e anexos (até 24 MB).
+- Configurações → **Diretórios** (pasta de arquivos e pasta de backups) e **backup automático** diário ou semanal (mantém os 10 mais recentes).
+- Mais capturas de tela no README (com dados de exemplo).
+
 ## [0.2.0] - 2026-12-13
 
 ### Adicionado
@@ -14,6 +26,7 @@ Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelo
 - Testes de ponta a ponta do portal (botão de acesso, link direto para telas do app e endereços inexistentes).
 
 ### Adicionado (instalação e atualização)
+
 - Botão **Instalar o app** no topo do app, com janela de instalação (instala na hora onde o navegador permite; nos outros, mostra o passo a passo). Botão **INSTALAR O WEB APP** no portal e no README.
 - Atualização automática: ao abrir, o app procura uma versão nova e, se houver, instala e recarrega (tela "Atualizando…"). Se a versão nova surgir com o app em uso, ela entra na próxima abertura. Depois aparece a tela **"O MARANDU MAIL foi atualizado"** com as novidades (`apps/web/src/lib/release-notes.ts`).
 

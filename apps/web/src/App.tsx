@@ -25,6 +25,12 @@ const Onboarding = lazy(() =>
 const ManualPage = lazy(() =>
   import('./pages/ManualPage').then((m) => ({ default: m.ManualPage })),
 );
+const MessagePage = lazy(() =>
+  import('./pages/MessagePage').then((m) => ({ default: m.MessagePage })),
+);
+const ComposePage = lazy(() =>
+  import('./pages/ComposePage').then((m) => ({ default: m.ComposePage })),
+);
 
 function Loading() {
   return (
@@ -58,6 +64,8 @@ export function App() {
               {/* O app sempre abre na caixa de entrada. */}
               <Route index element={<Navigate to="caixa/entrada" replace />} />
               <Route path="caixa/:pasta" element={<MailboxPage />} />
+              <Route path="mensagem/:key" element={<MessagePage />} />
+              <Route path="escrever" element={<ComposePage />} />
               <Route path="painel" element={<DashboardPage />} />
               <Route path="contas" element={<AccountsPage />} />
               <Route path="configuracoes" element={<SettingsPage />} />

@@ -16,7 +16,7 @@
 [![CI](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml)
 [![Publicação](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/deploy.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/deploy.yml)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-374D29)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0-457029)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.3.0-457029)
 ![PWA](https://img.shields.io/badge/PWA-instal%C3%A1vel-556B2F)
 
 ### Todas as suas contas de e-mail numa só caixa de entrada.<br />Grátis, sem propaganda e sem servidor no meio.
@@ -27,7 +27,7 @@
 
 <table>
   <tr>
-    <td align="center" width="33%"><h3>📥 Uma caixa só</h3>Gmail e Outlook juntos, cada conta com sua cor.</td>
+    <td align="center" width="33%"><h3>📥 Uma caixa só</h3>Entre com o Gmail; cada conta com sua cor. Outlook em seguida.</td>
     <td align="center" width="33%"><h3>🔄 A cada 3 minutos</h3>Contagem até a próxima verificação e botão “Sincronizar agora”.</td>
     <td align="center" width="33%"><h3>🔒 Privado de verdade</h3>Seus dados ficam no seu aparelho. Sem servidor do app.</td>
   </tr>
@@ -38,7 +38,7 @@
   </tr>
 </table>
 
-> **Estado atual:** versão **0.1.0 — Etapa 1 (Fundação)**. A estrutura do app, o painel, as configurações, o manual, a apresentação inicial, o PWA e o motor de sincronização estão prontos. **A conexão de contas Gmail e Outlook ainda não está disponível** (Etapa 2). Itens ainda não feitos aparecem marcados como **FUTURA IMPLEMENTAÇÃO**.
+> **Estado atual:** versão **0.3.0**. Já dá para **entrar com o Gmail**, ler, escrever, responder, encaminhar e organizar os e-mails. Outlook e o editor completo vêm nas próximas entregas (🚧).
 
 ## Índice
 
@@ -80,32 +80,42 @@ Profissionais e pequenos escritórios que usam mais de uma conta de e-mail (Gmai
 
 ## Funcionalidades
 
-| Recurso                                                                                                | Situação                                                     |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| Caixa de entrada unificada e pastas padrão (Favoritos, Enviados, Rascunhos, Arquivados, Spam, Lixeira) | Pronto (lista as mensagens sincronizadas)                    |
-| Painel (dashboard) com cartões clicáveis                                                               | Pronto                                                       |
-| Barra de contagem até a próxima sincronização + **Sincronizar agora**                                  | Pronto                                                       |
-| Verificação automática a cada **3 minutos** (configurável de 1 a 60)                                   | Pronto (motor pronto; sincroniza contas a partir da Etapa 2) |
-| Apresentação na primeira abertura                                                                      | Pronto                                                       |
-| Perfil com foto, ícone ou iniciais                                                                     | Pronto                                                       |
-| Tema claro, escuro ou do sistema; densidade da lista                                                   | Pronto                                                       |
-| Notificações de novos e-mails                                                                          | Pronto (disparadas pela sincronização)                       |
-| IA de escrita gratuita e local (IA do Chrome ou Ollama) — configuração e teste                         | Pronto                                                       |
-| Backup e restauração; escolha de pasta para backups e documentos                                       | Pronto                                                       |
-| Instalação como app (PWA) e abertura sem internet                                                      | Pronto                                                       |
-| Manual dentro do app                                                                                   | Pronto                                                       |
-| Conectar contas Gmail e Outlook                                                                        | **FUTURA IMPLEMENTAÇÃO** (Etapa 2)                           |
-| Ler, responder, encaminhar, arquivar, excluir, pesquisar                                               | **FUTURA IMPLEMENTAÇÃO** (Etapa 3)                           |
-| Editor estilo Word, assinaturas responsivas, modelos, revisão com IA                                   | **FUTURA IMPLEMENTAÇÃO** (Etapa 4)                           |
-| Envio, anexos, rascunhos, agendamento                                                                  | **FUTURA IMPLEMENTAÇÃO** (Etapa 5)                           |
-| Contatos, filtros, marcadores, atalhos                                                                 | **FUTURA IMPLEMENTAÇÃO** (Etapa 6)                           |
-| Escrever offline e enviar ao reconectar                                                                | **FUTURA IMPLEMENTAÇÃO** (Etapa 7)                           |
+| Recurso                                                                                          | Situação                                              |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| **Entrar com o Gmail** (página oficial do Google; o app nunca vê a senha)                        | ✅ Pronto ([como configurar](docs/CONECTAR-GMAIL.md)) |
+| Caixa de entrada unificada e pastas (Favoritos, Enviados, Rascunhos, Arquivados, Spam, Lixeira)  | ✅ Pronto                                             |
+| Verificação de novos e-mails a cada **3 minutos**, com contagem e **Sincronizar agora**          | ✅ Pronto                                             |
+| Ler mensagens com segurança (scripts removidos, imagens externas bloqueadas até liberar), anexos | ✅ Pronto                                             |
+| **Escrever**, responder, responder a todos, encaminhar, com anexos                               | ✅ Pronto (texto simples)                             |
+| Arquivar, excluir, spam, favoritar, marcar como não lida                                         | ✅ Pronto                                             |
+| Painel com cartões clicáveis                                                                     | ✅ Pronto                                             |
+| Botão **Instalar o app** (PWA) e uso sem internet                                                | ✅ Pronto                                             |
+| Atualização automática ao abrir, com tela de novidades                                           | ✅ Pronto                                             |
+| Perfil com foto, ícone ou iniciais; tema claro/escuro; notificações                              | ✅ Pronto                                             |
+| **Diretórios**: pasta para arquivos e pasta para backups                                         | ✅ Pronto (Chrome e Edge no computador)               |
+| Backup manual e **automático** (diário ou semanal)                                               | ✅ Pronto                                             |
+| IA de escrita gratuita e local (IA do Chrome ou Ollama)                                          | ✅ Configuração e teste                               |
+| Entrar com Outlook e Microsoft 365                                                               | 🚧 Próxima entrega                                    |
+| Editor estilo Word, assinaturas responsivas, modelos, revisão com IA no editor                   | 🚧 Etapa 4                                            |
+| Pesquisa, rascunhos, agendamento                                                                 | 🚧 Etapas 3 e 5                                       |
+| Contatos, filtros, marcadores, atalhos                                                           | 🚧 Etapa 6                                            |
+| Escrever sem internet e enviar ao reconectar                                                     | 🚧 Etapa 7                                            |
 
 ## Capturas de tela
 
-| Apresentação inicial                                 | Painel                            |
-| ---------------------------------------------------- | --------------------------------- |
-| ![Apresentação inicial](docs/images/boas-vindas.png) | ![Painel](docs/images/painel.png) |
+<sub>As capturas usam contas e mensagens **de exemplo** (endereços @exemplo.com).</sub>
+
+| Caixa de entrada unificada                                            | Escrever                                           |
+| --------------------------------------------------------------------- | -------------------------------------------------- |
+| ![Caixa de entrada com duas contas](docs/images/caixa-de-entrada.png) | ![Tela de nova mensagem](docs/images/escrever.png) |
+| **Painel**                                                            | **Entrar com o Gmail**                             |
+| ![Painel com sincronização e atalhos](docs/images/painel.png)         | ![Tela de contas](docs/images/contas.png)          |
+| **Diretórios e backup automático**                                    | **Instalar o app**                                 |
+| ![Configurações: Diretórios](docs/images/diretorios.png)              | ![Janela de instalação](docs/images/instalar.png)  |
+| **Tela de novidades após atualizar**                                  | **Apresentação inicial**                           |
+| ![O MARANDU MAIL foi atualizado](docs/images/novidades.png)           | ![Boas-vindas](docs/images/boas-vindas.png)        |
+
+<p align="center"><img src="docs/images/celular.png" alt="Caixa de entrada no celular" width="300" /><br /><sub>No celular</sub></p>
 
 ## Tecnologias
 
@@ -135,7 +145,9 @@ Abra o endereço mostrado no terminal (normalmente http://localhost:5173). Outro
 
 ## Como conectar contas
 
-**FUTURA IMPLEMENTAÇÃO (Etapa 2).** O passo a passo para criar as credenciais do Google Cloud e do Microsoft Entra já está em [docs/EMAIL-PROVIDERS.md](docs/EMAIL-PROVIDERS.md).
+**Gmail:** abra **Contas → Entrar com Google**. Na primeira vez, o Google exige um **ID do cliente** gratuito do Google Cloud (não é senha). O passo a passo, de uns 10 minutos, está em [docs/CONECTAR-GMAIL.md](docs/CONECTAR-GMAIL.md). Se o dono da publicação já configurou o ID, basta clicar em **Entrar com Google**.
+
+**Outlook e Microsoft 365:** próxima entrega.
 
 ## Funcionamento offline
 

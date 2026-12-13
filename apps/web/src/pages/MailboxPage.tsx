@@ -50,7 +50,7 @@ export function MailboxPage() {
             aparecem juntas nesta caixa.
           </p>
           <Button asChild className="mt-5">
-            <Link to="/contas">Ver contas</Link>
+            <Link to="/contas">Conectar minha conta</Link>
           </Button>
         </div>
       ) : messages.length === 0 ? (
@@ -62,46 +62,51 @@ export function MailboxPage() {
           {messages.map((m) => {
             const acc = colorOf.get(m.accountId);
             return (
-              <li
-                key={m.key}
-                className={cn(
-                  'flex items-start gap-3 px-4',
-                  density === 'compact' ? 'py-1.5' : 'py-3',
-                  m.unread && 'bg-primary/5',
-                )}
-              >
-                <span
-                  className="mt-1.5 size-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: acc?.color ?? '#999' }}
-                  title={acc?.email}
-                  aria-label={`Conta: ${acc?.email ?? 'desconhecida'}`}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline gap-2">
-                    <span className={cn('truncate text-sm', m.unread && 'font-semibold')}>
-                      {m.from.name || m.from.address}
-                    </span>
-                    {m.unread && <span className="sr-only">(não lida)</span>}
-                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                      {formatDate(m.receivedAt)}
-                    </span>
-                  </div>
-                  <p
-                    className={cn(
-                      'truncate text-sm',
-                      m.unread ? 'font-medium' : 'text-foreground/80',
-                    )}
-                  >
-                    {m.subject || '(sem assunto)'}
-                  </p>
-                  <p className="truncate text-xs text-muted-foreground">{m.snippet}</p>
-                </div>
-                <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5 text-muted-foreground">
-                  {m.starred && (
-                    <Star className="size-4 fill-amber-400 text-amber-500" aria-label="Favorita" />
+              <li key={m.key}>
+                <Link
+                  to={`/mensagem/${encodeURIComponent(m.key)}`}
+                  className={cn(
+                    'flex items-start gap-3 px-4 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none',
+                    density === 'compact' ? 'py-1.5' : 'py-3',
+                    m.unread && 'bg-primary/5',
                   )}
-                  {m.hasAttachments && <Paperclip className="size-4" aria-label="Com anexo" />}
-                </div>
+                >
+                  <span
+                    className="mt-1.5 size-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: acc?.color ?? '#999' }}
+                    title={acc?.email}
+                    aria-label={`Conta: ${acc?.email ?? 'desconhecida'}`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className={cn('truncate text-sm', m.unread && 'font-semibold')}>
+                        {m.from.name || m.from.address}
+                      </span>
+                      {m.unread && <span className="sr-only">(não lida)</span>}
+                      <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                        {formatDate(m.receivedAt)}
+                      </span>
+                    </div>
+                    <p
+                      className={cn(
+                        'truncate text-sm',
+                        m.unread ? 'font-medium' : 'text-foreground/80',
+                      )}
+                    >
+                      {m.subject || '(sem assunto)'}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">{m.snippet}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5 text-muted-foreground">
+                    {m.starred && (
+                      <Star
+                        className="size-4 fill-amber-400 text-amber-500"
+                        aria-label="Favorita"
+                      />
+                    )}
+                    {m.hasAttachments && <Paperclip className="size-4" aria-label="Com anexo" />}
+                  </div>
+                </Link>
               </li>
             );
           })}

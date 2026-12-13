@@ -11,6 +11,19 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.3.0',
+    date: '2026-12-13',
+    items: [
+      'Entre com sua conta do Gmail (botão "Entrar com Google" em Contas).',
+      'Seus e-mails aparecem na caixa de entrada e são verificados a cada 3 minutos.',
+      'Abra e leia as mensagens com segurança, com anexos e imagens bloqueadas até você liberar.',
+      'Novo botão Escrever: envie, responda, responda a todos e encaminhe, com anexos.',
+      'Arquivar, excluir, marcar como spam, favoritar e marcar como não lida.',
+      'Nova aba Diretórios: escolha a pasta dos arquivos e a dos backups.',
+      'Backup automático diário ou semanal na pasta escolhida.',
+    ],
+  },
+  {
     version: '0.2.0',
     date: '2026-12-13',
     items: [

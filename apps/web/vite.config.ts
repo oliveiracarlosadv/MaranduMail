@@ -12,7 +12,7 @@ import pkg from './package.json' with { type: 'json' };
 const CSP = [
   "default-src 'self'",
   "script-src 'self' https://accounts.google.com/gsi/client",
-  "style-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
   "img-src 'self' data: blob: https:",
   "font-src 'self'",
   "connect-src 'self' http://localhost:11434 http://127.0.0.1:11434 https://gmail.googleapis.com https://www.googleapis.com https://oauth2.googleapis.com https://graph.microsoft.com https://login.microsoftonline.com",

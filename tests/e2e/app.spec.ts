@@ -116,3 +116,41 @@ test('botão "Instalar o app" no topo abre a janela de instalação', async ({ p
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 });
+
+test('Contas: pede o ID do cliente do Google, valida e mostra "Entrar com Google"', async ({
+  page,
+}) => {
+  await page.goto('./contas');
+  await skipWelcome(page);
+  const field = page.getByLabel('ID do cliente do Google');
+  await field.fill('isso-nao-e-um-id');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByText('Isso não parece um ID do cliente')).toBeVisible();
+  await field.fill('123456789012-abcdefghijklmnop.apps.googleusercontent.com');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByRole('button', { name: /Entrar com Google|Aguardando/ })).toBeVisible();
+});
+
+test('Escrever: botão no menu leva à tela de nova mensagem', async ({ page }, info) => {
+  await page.goto('./');
+  await skipWelcome(page);
+  if (info.project.name === 'celular')
+    await page.getByRole('button', { name: 'Abrir menu' }).click();
+  await page.getByRole('link', { name: 'Escrever' }).last().click();
+  await expect(page).toHaveURL(/\/escrever$/);
+  await expect(
+    page.getByText('Conecte uma conta de e-mail para poder enviar mensagens.'),
+  ).toBeVisible();
+});
+
+test('Configurações têm a aba Diretórios com pastas de arquivos e backups', async ({ page }) => {
+  await page.goto('./configuracoes#diretorios');
+  await skipWelcome(page);
+  const section = page.locator('#diretorios');
+  await expect(section.getByText('Diretórios', { exact: true }).first()).toBeVisible();
+  await expect(section.getByText('Arquivos', { exact: true })).toBeVisible();
+  await expect(section.getByText('Backups', { exact: true })).toBeVisible();
+  await expect(
+    page.locator('#backup').getByRole('radiogroup', { name: 'Frequência do backup automático' }),
+  ).toBeVisible();
+});

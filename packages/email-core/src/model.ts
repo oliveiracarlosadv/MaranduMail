@@ -61,6 +61,8 @@ export interface MessageDetail extends MessageSummary {
   attachments: AttachmentMeta[];
   /** Cabeçalho Message-ID, usado em respostas (In-Reply-To / References). */
   internetMessageId?: string;
+  /** Cabeçalho References, para manter a conversa nas respostas. */
+  references?: string;
 }
 
 export interface Capabilities {

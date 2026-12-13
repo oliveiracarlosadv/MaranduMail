@@ -1,0 +1,373 @@
+import type { EmailAddress, MessageDetail } from '@marandu/email-core';
+import { Button, Input, Label } from '@marandu/ui';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { ArrowLeft, LoaderCircle, Paperclip, Send, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { resolveAdapter } from '../lib/adapters';
+import { db } from '../lib/db';
+import { useSync } from '../lib/sync-context';
+import { formatAddress, parseRecipientsInput } from '../providers/addresses';
+import { buildMime, textToHtml, type OutgoingAttachment } from '../providers/mime';
+
+const MAX_ATTACHMENTS_BYTES = 24 * 1024 * 1024; // limite do Gmail: 25 MB por mensagem
+const quoteDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
+function prefixed(subject: string, prefix: 'Re:' | 'Enc:') {
+  const s = subject.trim();
+  const re = prefix === 'Re:' ? /^(re|res):/i : /^(fw|fwd|enc|encaminhada):/i;
+  return re.test(s) ? s : `${prefix} ${s}`;
+}
+
+function quoted(d: MessageDetail, forward: boolean): string {
+  const text =
+    d.body.text ??
+    (d.body.html ?? '')
+      .replace(/<style[\s\S]*?<\/style>/gi, '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|tr|li|h\d)>/gi, '\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  const head = forward
+    ? [
+        '---------- Mensagem encaminhada ----------',
+        `De: ${formatAddress(d.from)}`,
+        `Data: ${quoteDate.format(new Date(d.receivedAt))}`,
+        `Assunto: ${d.subject}`,
+        `Para: ${d.to.map(formatAddress).join(', ')}`,
+        '',
+      ].join('\n')
+    : `Em ${quoteDate.format(new Date(d.receivedAt))}, ${formatAddress(d.from)} escreveu:`;
+  return forward
+    ? `\n\n${head}\n${text}`
+    : `\n\n${head}\n${text
+        .split('\n')
+        .map((l) => `> ${l}`)
+        .join('\n')}`;
+}
+
+interface Draft {
+  accountId: string;
+  to: string;
+  cc: string;
+  bcc: string;
+  subject: string;
+  body: string;
+  threadId?: string;
+  inReplyTo?: string;
+  references?: string;
+}
+
+export function ComposePage() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { checkNow } = useSync();
+  const accounts = useLiveQuery(() => db.accounts.toArray(), [], []);
+  const replyKey = params.get('responder') ?? params.get('encaminhar');
+  const forward = params.has('encaminhar');
+  const replyAll = params.get('todos') === '1';
+  const [draft, setDraft] = useState<Draft>({
+    accountId: '',
+    to: params.get('para') ?? '',
+    cc: '',
+    bcc: '',
+    subject: '',
+    body: '',
+  });
+  const [showCc, setShowCc] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [status, setStatus] = useState<{
+    kind: 'idle' | 'loading' | 'sending' | 'error' | 'sent';
+    text?: string;
+  }>({
+    kind: replyKey ? 'loading' : 'idle',
+  });
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
+  const accountId =
+    draft.accountId || accounts.find((a) => a.isDefault)?.id || accounts[0]?.id || '';
+  const account = accounts.find((a) => a.id === accountId);
+  const connected = !!account && !!resolveAdapter(account);
+
+  // Resposta/encaminhamento: carrega a mensagem original.
+  useEffect(() => {
+    if (!replyKey) return;
+    let alive = true;
+    (async () => {
+      const original = await db.messages.get(replyKey);
+      if (!original) throw new Error('Mensagem original não encontrada neste aparelho.');
+      const adapter = resolveAdapter({ id: original.accountId });
+      if (!adapter) throw new Error('Entre novamente na conta para responder.');
+      const acc = await db.accounts.get(original.accountId);
+      const d = await adapter.getMessage(original.id);
+      if (!alive) return;
+      const me = acc?.email ?? '';
+      const notMe = (a: EmailAddress) => a.address.toLowerCase() !== me;
+      const replyTo = d.replyTo.length ? d.replyTo : [d.from];
+      const sentByMe = !notMe(d.from);
+      const to = forward ? [] : sentByMe ? d.to : replyTo;
+      const cc =
+        forward || !replyAll
+          ? []
+          : [...d.to, ...d.cc]
+              .filter(notMe)
+              .filter((a) => !to.some((t) => t.address === a.address));
+      setDraft({
+        accountId: original.accountId,
+        to: to.map(formatAddress).join(', '),
+        cc: cc.map(formatAddress).join(', '),
+        bcc: '',
+        subject: prefixed(d.subject, forward ? 'Enc:' : 'Re:'),
+        body: quoted(d, forward),
+        ...(d.threadId && !forward ? { threadId: d.threadId } : {}),
+        ...(d.internetMessageId && !forward
+          ? {
+              inReplyTo: d.internetMessageId,
+              references: `${d.references ? `${d.references} ` : ''}${d.internetMessageId}`,
+            }
+          : {}),
+      });
+      if (cc.length) setShowCc(true);
+      setStatus({ kind: 'idle' });
+    })().catch(
+      (e: unknown) =>
+        alive &&
+        setStatus({ kind: 'error', text: e instanceof Error ? e.message : 'Falha ao carregar.' }),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [replyKey, forward, replyAll]);
+
+  const totalSize = files.reduce((n, f) => n + f.size, 0);
+
+  const send = async () => {
+    if (!account) return;
+    const adapter = resolveAdapter(account);
+    if (!adapter) {
+      setStatus({ kind: 'error', text: 'Entre novamente na conta (aviso no topo) para enviar.' });
+      return;
+    }
+    const to = parseRecipientsInput(draft.to);
+    const cc = parseRecipientsInput(draft.cc);
+    const bcc = parseRecipientsInput(draft.bcc);
+    const invalid = [...to.invalid, ...cc.invalid, ...bcc.invalid];
+    if (invalid.length) {
+      setStatus({ kind: 'error', text: `Endereço inválido: ${invalid.join(', ')}` });
+      return;
+    }
+    if (to.ok.length + cc.ok.length + bcc.ok.length === 0) {
+      setStatus({ kind: 'error', text: 'Informe pelo menos um destinatário.' });
+      return;
+    }
+    if (!draft.subject.trim() && !window.confirm('Enviar sem assunto?')) return;
+    if (totalSize > MAX_ATTACHMENTS_BYTES) {
+      setStatus({ kind: 'error', text: 'Os anexos passam de 24 MB, o limite do Gmail.' });
+      return;
+    }
+    setStatus({ kind: 'sending' });
+    try {
+      const attachments: OutgoingAttachment[] = await Promise.all(
+        files.map(async (f) => ({
+          filename: f.name,
+          mimeType: f.type || 'application/octet-stream',
+          data: new Uint8Array(await f.arrayBuffer()),
+        })),
+      );
+      const mime = buildMime({
+        from: { address: account.email },
+        to: to.ok,
+        cc: cc.ok,
+        bcc: bcc.ok,
+        subject: draft.subject,
+        text: draft.body,
+        html: textToHtml(draft.body),
+        ...(draft.inReplyTo ? { inReplyTo: draft.inReplyTo } : {}),
+        ...(draft.references ? { references: draft.references } : {}),
+        attachments,
+      });
+      await adapter.send({ mime, ...(draft.threadId ? { threadId: draft.threadId } : {}) });
+      setStatus({ kind: 'sent', text: 'Mensagem enviada.' });
+      void checkNow();
+      window.setTimeout(() => navigate('/caixa/entrada'), 1200);
+    } catch (e) {
+      setStatus({
+        kind: 'error',
+        text: e instanceof Error ? e.message : 'Não foi possível enviar.',
+      });
+    }
+  };
+
+  if (accounts.length === 0) {
+    return (
+      <div className="mx-auto max-w-xl p-6 text-center">
+        <h1 className="text-xl font-semibold">Escrever</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Conecte uma conta de e-mail para poder enviar mensagens.
+        </p>
+        <Button asChild className="mt-4">
+          <Link to="/contas">Conectar conta</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const busy = status.kind === 'sending' || status.kind === 'loading' || status.kind === 'sent';
+  return (
+    <form
+      className="mx-auto max-w-4xl space-y-3 p-4 sm:p-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void send();
+      }}
+    >
+      <div className="flex items-center gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={() => navigate(-1)}>
+          <ArrowLeft /> Voltar
+        </Button>
+        <h1 className="text-xl font-semibold">
+          {forward ? 'Encaminhar' : replyKey ? 'Responder' : 'Nova mensagem'}
+        </h1>
+        <Button type="submit" size="lg" className="ml-auto" disabled={busy || !connected}>
+          {status.kind === 'sending' ? <LoaderCircle className="animate-spin" /> : <Send />} Enviar
+        </Button>
+      </div>
+
+      {status.kind === 'loading' && (
+        <p className="text-sm text-muted-foreground">Carregando a mensagem original…</p>
+      )}
+      {status.text && (
+        <p
+          role={status.kind === 'error' ? 'alert' : 'status'}
+          className={
+            status.kind === 'error'
+              ? 'rounded-lg bg-destructive/10 p-3 text-sm text-destructive'
+              : 'rounded-lg bg-primary/10 p-3 text-sm text-primary'
+          }
+        >
+          {status.text}
+        </p>
+      )}
+      {account && !connected && (
+        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+          Entre novamente em {account.email} (aviso no topo da tela) para poder enviar.
+        </p>
+      )}
+
+      <div className="grid gap-3 rounded-xl border border-border bg-card p-4">
+        <div className="grid gap-1 sm:grid-cols-[5rem_1fr] sm:items-center">
+          <Label htmlFor="de">De</Label>
+          <select
+            id="de"
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            value={accountId}
+            onChange={(e) => set({ accountId: e.target.value })}
+            disabled={!!replyKey}
+          >
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.email}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="grid gap-1 sm:grid-cols-[5rem_1fr] sm:items-center">
+          <Label htmlFor="para">Para</Label>
+          <div className="flex gap-2">
+            <Input
+              id="para"
+              type="text"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="nome@exemplo.com, outro@exemplo.com"
+              value={draft.to}
+              onChange={(e) => set({ to: e.target.value })}
+            />
+            {!showCc && (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setShowCc(true)}>
+                Cc/Cco
+              </Button>
+            )}
+          </div>
+        </div>
+        {showCc && (
+          <>
+            <div className="grid gap-1 sm:grid-cols-[5rem_1fr] sm:items-center">
+              <Label htmlFor="cc">Cc</Label>
+              <Input id="cc" value={draft.cc} onChange={(e) => set({ cc: e.target.value })} />
+            </div>
+            <div className="grid gap-1 sm:grid-cols-[5rem_1fr] sm:items-center">
+              <Label htmlFor="cco">Cco</Label>
+              <Input id="cco" value={draft.bcc} onChange={(e) => set({ bcc: e.target.value })} />
+            </div>
+          </>
+        )}
+        <div className="grid gap-1 sm:grid-cols-[5rem_1fr] sm:items-center">
+          <Label htmlFor="assunto">Assunto</Label>
+          <Input
+            id="assunto"
+            value={draft.subject}
+            onChange={(e) => set({ subject: e.target.value })}
+          />
+        </div>
+        <Label htmlFor="mensagem" className="sr-only">
+          Mensagem
+        </Label>
+        <textarea
+          id="mensagem"
+          className="min-h-[45vh] w-full resize-y rounded-md border border-input bg-background p-3 text-sm leading-relaxed"
+          placeholder="Escreva sua mensagem…"
+          value={draft.body}
+          onChange={(e) => set({ body: e.target.value })}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            className="sr-only"
+            id="anexos"
+            onChange={(e) => {
+              const picked = [...(e.target.files ?? [])];
+              setFiles((f) => [...f, ...picked]);
+              e.target.value = '';
+            }}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => fileRef.current?.click()}
+          >
+            <Paperclip /> Anexar arquivo
+          </Button>
+          {files.map((f, i) => (
+            <span
+              key={`${f.name}-${i}`}
+              className="flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs"
+            >
+              {f.name}
+              <button
+                type="button"
+                aria-label={`Remover ${f.name}`}
+                onClick={() => setFiles((x) => x.filter((_, j) => j !== i))}
+              >
+                <X className="size-3" />
+              </button>
+            </span>
+          ))}
+          {totalSize > MAX_ATTACHMENTS_BYTES && (
+            <span className="text-xs text-destructive">Anexos acima de 24 MB.</span>
+          )}
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        O editor completo (formatação estilo Word, assinatura e modelos) chega na Etapa 4. Por
+        enquanto, a mensagem vai em texto simples, que funciona em qualquer leitor de e-mail.
+      </p>
+    </form>
+  );
+}
