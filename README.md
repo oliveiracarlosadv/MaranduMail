@@ -1,20 +1,41 @@
 <div align="center">
 
-<img src="docs/images/icone.png" alt="Ícone do MARANDU MAIL" width="96" />
+<a href="https://oliveiracarlosadv.github.io/MaranduMail/"><img src="docs/images/readme/banner.svg" alt="MARANDU MAIL — Seu e-mail. Suas contas. Uma única experiência." width="100%" /></a>
 
-# MARANDU MAIL
+<br />
 
-**Seu e-mail. Suas contas. Uma única experiência.**
+<a href="https://oliveiracarlosadv.github.io/MaranduMail/app/"><img src="docs/images/readme/btn-acessar.svg" alt="ACESSAR O APP" height="98" /></a>
 
-Cliente de e-mail universal, gratuito e de código aberto, que roda direto no navegador e pode ser instalado como aplicativo (PWA).
+<a href="https://oliveiracarlosadv.github.io/MaranduMail/"><img src="docs/images/readme/btn-portal.svg" alt="PORTAL" height="76" /></a>
+<a href="docs/MANUAL-DO-USUARIO.md"><img src="docs/images/readme/btn-manual.svg" alt="MANUAL" height="76" /></a>
+<a href="docs/README.md"><img src="docs/images/readme/btn-docs.svg" alt="DOCUMENTAÇÃO" height="76" /></a>
 
-### [🌐 Portal](https://oliveiracarlosadv.github.io/MaranduMail/) · [▶ ACESSAR O APP](https://oliveiracarlosadv.github.io/MaranduMail/app/)
+<br />
 
 [![CI](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml)
+[![Publicação](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/deploy.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/deploy.yml)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-374D29)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0-457029)
+![PWA](https://img.shields.io/badge/PWA-instal%C3%A1vel-556B2F)
+
+### Todas as suas contas de e-mail numa só caixa de entrada.<br />Grátis, sem propaganda e sem servidor no meio.
+
+**Abra no navegador, instale como app e use até sem internet.**
 
 </div>
+
+<table>
+  <tr>
+    <td align="center" width="33%"><h3>📥 Uma caixa só</h3>Gmail e Outlook juntos, cada conta com sua cor.</td>
+    <td align="center" width="33%"><h3>🔄 A cada 3 minutos</h3>Contagem até a próxima verificação e botão “Sincronizar agora”.</td>
+    <td align="center" width="33%"><h3>🔒 Privado de verdade</h3>Seus dados ficam no seu aparelho. Sem servidor do app.</td>
+  </tr>
+  <tr>
+    <td align="center"><h3>✨ IA local e gratuita</h3>Revisão de texto com a IA do Chrome ou o Ollama, sem enviar nada para a internet.</td>
+    <td align="center"><h3>📱 Instalável</h3>Computador, Android e iPhone, em janela própria e offline.</td>
+    <td align="center"><h3>🧩 Código aberto</h3>Licença MIT: use, estude, modifique e contribua.</td>
+  </tr>
+</table>
 
 > **Estado atual:** versão **0.1.0 — Etapa 1 (Fundação)**. A estrutura do app, o painel, as configurações, o manual, a apresentação inicial, o PWA e o motor de sincronização estão prontos. **A conexão de contas Gmail e Outlook ainda não está disponível** (Etapa 2). Itens ainda não feitos aparecem marcados como **FUTURA IMPLEMENTAÇÃO**.
 
@@ -168,3 +189,15 @@ Leia [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT
 ## Criador
 
 Criado por **Carlos Alexandre Albuquerque Oliveira**, advogado em Belém (PA) e fundador da **Lex Tecnologias**, que desenvolve ferramentas gratuitas e abertas para advogados e pequenos escritórios. _Tecnologia de advogado para advogado._
+
+---
+
+<div align="center">
+
+### Pronto para experimentar?
+
+<a href="https://oliveiracarlosadv.github.io/MaranduMail/app/"><img src="docs/images/readme/btn-acessar.svg" alt="ACESSAR O APP" height="98" /></a>
+
+<sub>Funciona no navegador do computador e do celular · gratuito · sem cadastro no MARANDU MAIL</sub>
+
+</div>

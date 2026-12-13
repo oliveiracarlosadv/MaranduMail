@@ -9,6 +9,8 @@ Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelo
 - Portal do projeto no GitHub Pages (`site/`): apresentação, recursos, como funciona, privacidade, instalação, documentação, criador e botão **ACESSAR O APP**.
 - Script `pnpm build:pages`, que monta o site com o portal na raiz e o app em `/app/`; servidor de teste que imita o GitHub Pages.
 - Link para o portal em Configurações → Sobre.
+- README em formato de chamada para ação: banner metálico, botão grande **ACESSAR O APP** e botões Portal, Manual e Documentação (imagens em `docs/images/readme/`), selos e quadro de destaques.
+- Botões do portal mais chamativos: verde com brilho que pulsa, reflexo animado e seta (as animações respeitam a opção de reduzir movimento).
 - Testes de ponta a ponta do portal (botão de acesso, link direto para telas do app e endereços inexistentes).
 
 ### Alterado
