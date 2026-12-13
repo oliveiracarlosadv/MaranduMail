@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
-  Download,
   FileText,
   HardDriveDownload,
   Inbox,
@@ -20,7 +19,6 @@ import { Link } from 'react-router';
 import { SyncStatusBar } from '../components/SyncStatusBar';
 import { db } from '../lib/db';
 import { formatRelative } from '../lib/format';
-import { useInstall } from '../lib/install';
 import { useOnline } from '../lib/online';
 import { useProfile } from '../lib/profile';
 import { useSync } from '../lib/sync-context';
@@ -100,7 +98,6 @@ export function DashboardPage() {
   const profile = useProfile();
   const online = useOnline();
   const { lastRunAt, intervalMinutes } = useSync();
-  const { state: installState } = useInstall();
   const stats = useLiveQuery(
     async () => {
       const [unread, starred, drafts, spam, accounts] = await Promise.all([
@@ -264,14 +261,6 @@ export function DashboardPage() {
             title="Backup"
             text="Pasta de backups e documentos"
           />
-          {installState !== 'installed' && (
-            <ActionCard
-              to="/configuracoes#instalar"
-              icon={Download}
-              title="Instalar o app"
-              text="Abrir como aplicativo, até sem internet"
-            />
-          )}
           <ActionCard to="/manual" icon={BookOpen} title="Manual" text="Como usar o MARANDU MAIL" />
         </div>
       </section>

@@ -2,6 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App';
+import { isDesktop } from './lib/desktop';
+import { DownloadPage } from './pages/DownloadPage';
 import './styles.css';
 
 // No GitHub Pages, o 404.html da raiz é o app. Endereços fora de /app/ voltam para o portal.
@@ -12,13 +14,27 @@ if (import.meta.env.PROD && !window.location.pathname.startsWith(appBase.replace
   );
 }
 
+// O app instalável pelo navegador (PWA) foi descontinuado: remove o Service Worker antigo e
+// os caches dele, se ainda existirem neste navegador.
+if ('serviceWorker' in navigator) {
+  void navigator.serviceWorker
+    .getRegistrations()
+    .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+    .catch(() => undefined);
+  if ('caches' in window)
+    void caches
+      .keys()
+      .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+      .catch(() => undefined);
+}
+
 const root = document.getElementById('root');
 if (!root) throw new Error('Elemento #root não encontrado');
 
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <App />
+      {isDesktop() ? <App /> : <DownloadPage />}
     </BrowserRouter>
   </StrictMode>,
 );

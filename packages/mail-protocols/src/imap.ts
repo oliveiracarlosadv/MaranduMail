@@ -148,6 +148,13 @@ const ROLE_BY_NAME: [RegExp, ImapFolder['role']][] = [
   [/^(trash|deleted|deleted items|deleted messages|lixeira|itens exclu[ií]dos)$/i, 'trash'],
 ];
 
+/** Nome completo de uma pasta personalizada, ex.: "Clientes / Silva" (sem o prefixo "INBOX."). */
+export function folderLabel(path: string, delimiter: string): string {
+  const parts = (delimiter ? path.split(delimiter) : [path]).map(decodeMailboxName);
+  if (parts.length > 1 && parts[0]?.toUpperCase() === 'INBOX') parts.shift();
+  return parts.join(' / ');
+}
+
 export function roleOf(path: string, delimiter: string, flags: string[]): ImapFolder['role'] {
   if (path.toUpperCase() === 'INBOX') return 'inbox';
   for (const f of flags) {
@@ -266,7 +273,12 @@ export class ImapClient {
         path,
         delimiter,
         flags,
-        name: path.toUpperCase() === 'INBOX' ? 'Caixa de entrada' : decodeMailboxName(leaf),
+        name:
+          path.toUpperCase() === 'INBOX'
+            ? 'Caixa de entrada'
+            : roleOf(path, delimiter, flags) === 'custom'
+              ? folderLabel(path, delimiter)
+              : decodeMailboxName(leaf),
         role: roleOf(path, delimiter, flags),
       });
     }

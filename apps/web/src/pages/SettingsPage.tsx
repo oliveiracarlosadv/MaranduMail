@@ -15,7 +15,6 @@ import { MAX_SYNC_INTERVAL_MINUTES, MIN_SYNC_INTERVAL_MINUTES } from '@marandu/s
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AVATAR_COLORS, AVATAR_ICONS, Avatar } from '../components/Avatar';
-import { InstallInstructions } from '../components/InstallInstructions';
 import {
   browserAiAvailability,
   browserAiReview,
@@ -40,9 +39,7 @@ import {
   useFolder,
   type FolderKind,
 } from '../lib/folders';
-import { GoogleClientIdForm } from '../components/GoogleClientIdForm';
 import { formatRelative } from '../lib/format';
-import { useInstall } from '../lib/install';
 import { useReplayOnboarding } from '../lib/onboarding';
 import {
   notificationSupport,
@@ -60,10 +57,8 @@ const SECTIONS = [
   ['sincronizacao', 'Sincronização'],
   ['notificacoes', 'Notificações'],
   ['ia', 'IA de escrita'],
-  ['contas', 'Contas do Google'],
   ['diretorios', 'Diretórios'],
   ['backup', 'Backup'],
-  ['instalar', 'Instalar o app'],
   ['privacidade', 'Privacidade e dados'],
   ['sobre', 'Sobre'],
 ] as const;
@@ -776,58 +771,10 @@ function BackupSection() {
   );
 }
 
-function GoogleSection() {
-  return (
-    <Section
-      id="contas"
-      title="Contas do Google"
-      description="ID do cliente OAuth usado para entrar com o Gmail. É público, não é senha."
-    >
-      <GoogleClientIdForm />
-      <Button asChild variant="outline" size="sm">
-        <Link to="/contas">Ir para Contas de e-mail</Link>
-      </Button>
-    </Section>
-  );
-}
-
-function InstallSection() {
-  const { state, install } = useInstall();
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  return (
-    <Section
-      id="instalar"
-      title="Instalar o app"
-      description="Instalado, o MARANDU MAIL abre em janela própria e funciona mesmo sem internet."
-    >
-      {state === 'installed' && (
-        <Badge variant="secondary">O app já está instalado e aberto como aplicativo</Badge>
-      )}
-      {state === 'available' && (
-        <Button
-          onClick={() =>
-            void install().then((ok) =>
-              setMsg(
-                ok
-                  ? { ok: true, text: 'Instalado!' }
-                  : { ok: false, text: 'Instalação cancelada.' },
-              ),
-            )
-          }
-        >
-          Instalar MARANDU MAIL
-        </Button>
-      )}
-      {state === 'manual' && <InstallInstructions />}
-      <Feedback message={msg} />
-    </Section>
-  );
-}
-
 async function wipeLocalData() {
   if (
     !window.confirm(
-      'Apagar TODOS os dados do MARANDU MAIL deste navegador (perfil, configurações, contas e mensagens guardadas)? Isso não pode ser desfeito. Faça um backup antes, se quiser.',
+      'Apagar TODOS os dados do MARANDU MAIL deste computador (perfil, configurações, contas e mensagens guardadas)? Isso não pode ser desfeito. Faça um backup antes, se quiser.',
     )
   )
     return;
@@ -970,10 +917,8 @@ export function SettingsPage() {
       <SyncSection />
       <NotificationsSection />
       <AiSection />
-      <GoogleSection />
       <DirectoriesSection />
       <BackupSection />
-      <InstallSection />
       <PrivacySection />
       <AboutSection />
     </div>

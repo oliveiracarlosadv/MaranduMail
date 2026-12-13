@@ -2,6 +2,7 @@ import { Button, Input, Label, cn } from '@marandu/ui';
 import { CheckCircle2, LoaderCircle, Wand2 } from 'lucide-react';
 import { useState } from 'react';
 import { connectMailAccount } from '../lib/accounts';
+import { AppPasswordHelp, needsAppPassword } from './AppPasswordHelp';
 import type { MailServers, ServerSettings } from '../lib/db';
 import { desktopApi } from '../lib/desktop';
 import { useSync } from '../lib/sync-context';
@@ -340,6 +341,9 @@ export function MailAccountForm({ onDone }: { onDone?: () => void }) {
             </Button>
           </div>
         </>
+      )}
+      {msg && !msg.ok && needsAppPassword(msg.text) && (
+        <AppPasswordHelp email={email} mx={config?.incoming.host} />
       )}
       {msg && (
         <p

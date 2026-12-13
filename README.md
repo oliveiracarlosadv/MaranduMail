@@ -4,9 +4,10 @@
 
 <br />
 
-<a href="https://oliveiracarlosadv.github.io/MaranduMail/app/"><img src="docs/images/readme/btn-acessar.svg" alt="ACESSAR O APP" height="98" /></a>
-<a href="https://oliveiracarlosadv.github.io/MaranduMail/app/caixa/entrada?instalar=1"><img src="docs/images/readme/btn-instalar.svg" alt="INSTALAR O WEB APP" height="98" /></a>
-<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest"><img src="docs/images/readme/btn-baixar.svg" alt="BAIXAR PARA COMPUTADOR" height="98" /></a>
+<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-Windows.exe"><img src="docs/images/readme/btn-windows.svg" alt="BAIXAR PARA WINDOWS" height="98" /></a>
+<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-macOS-AppleSilicon.pkg"><img src="docs/images/readme/btn-macos-arm.svg" alt="BAIXAR PARA MACOS (M1 A M4)" height="98" /></a>
+<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-macOS-Intel.pkg"><img src="docs/images/readme/btn-macos-intel.svg" alt="BAIXAR PARA MACOS (INTEL)" height="98" /></a>
+<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-Linux.deb"><img src="docs/images/readme/btn-linux.svg" alt="BAIXAR PARA LINUX" height="98" /></a>
 
 <a href="https://oliveiracarlosadv.github.io/MaranduMail/"><img src="docs/images/readme/btn-portal.svg" alt="PORTAL" height="76" /></a>
 <a href="docs/MANUAL-DO-USUARIO.md"><img src="docs/images/readme/btn-manual.svg" alt="MANUAL" height="76" /></a>
@@ -15,190 +16,176 @@
 <br />
 
 [![CI](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml)
-[![Publicação](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/deploy.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/deploy.yml)
+[![Instaladores](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/release.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/release.yml)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-374D29)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.4.0-457029)
-![PWA](https://img.shields.io/badge/PWA-instal%C3%A1vel-556B2F)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.5.0-457029)
+![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-556B2F)
 
-### Todas as suas contas de e-mail numa só caixa de entrada.<br />Grátis, sem propaganda e sem servidor no meio.
+### Qualquer e-mail numa só caixa de entrada.<br />Grátis, sem propaganda, sem servidor no meio e sem guardar a sua senha.
 
-**Abra no navegador, instale como app ou baixe para Windows, macOS e Linux.**
+**App de computador para Windows, macOS e Linux.**
 
 </div>
 
 <table>
   <tr>
-    <td align="center" width="33%"><h3>📥 Qualquer e-mail</h3>IMAP, POP3 e SMTP no app de computador, com configuração automática. Senha nunca guardada.</td>
-    <td align="center" width="33%"><h3>🔄 A cada 3 minutos</h3>Contagem até a próxima verificação e botão “Sincronizar agora”.</td>
-    <td align="center" width="33%"><h3>🔒 Privado de verdade</h3>Seus dados ficam no seu aparelho. Sem servidor do app.</td>
+    <td align="center" width="33%"><h3>📥 Qualquer e-mail</h3>Gmail, Yahoo, iCloud, UOL, BOL, Terra, Zoho, domínio próprio: IMAP, POP3 e SMTP.</td>
+    <td align="center" width="33%"><h3>🪄 Configuração automática</h3>Digite o e-mail e o app descobre os servidores. Ou preencha à mão.</td>
+    <td align="center" width="33%"><h3>🔑 Senha nunca guardada</h3>Vale só enquanto o app está aberto. Conexões sempre criptografadas.</td>
   </tr>
   <tr>
-    <td align="center"><h3>✨ IA local e gratuita</h3>Revisão de texto com a IA do Chrome ou o Ollama, sem enviar nada para a internet.</td>
-    <td align="center"><h3>📱 Instalável</h3>Computador, Android e iPhone, em janela própria e offline.</td>
+    <td align="center"><h3>🔄 A cada 3 minutos</h3>Contagem até a próxima verificação e botão “Sincronizar agora”.</td>
+    <td align="center"><h3>🔒 Privado de verdade</h3>Seus dados ficam no seu computador. Sem servidor do app.</td>
     <td align="center"><h3>🧩 Código aberto</h3>Licença MIT: use, estude, modifique e contribua.</td>
   </tr>
 </table>
 
-> **Estado atual:** versão **0.4.0**. O **app de computador** conecta **qualquer e-mail** (IMAP/POP3 + SMTP) só com o endereço e a senha; no navegador, entra-se com o Gmail. Dá para ler, escrever, responder, encaminhar e organizar. O editor completo vem nas próximas entregas (🚧).
+> **Estado atual:** versão **0.5.0**. Conecte qualquer e-mail, leia, escreva, responda, encaminhe e organize. O editor completo vem nas próximas entregas (🚧).
+
+## Baixar e instalar
+
+| Sistema                              | Instalador                                                                                                                                                               | Observação                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| **Windows** 10 e 11                  | [MaranduMail-Instalador-Windows.exe](https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-Windows.exe)                       | Na tela azul: _Mais informações → Executar assim mesmo_ |
+| **macOS** Apple Silicon (M1 a M4)    | [MaranduMail-Instalador-macOS-AppleSilicon.pkg](https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-macOS-AppleSilicon.pkg) | Botão direito no arquivo → _Abrir_                      |
+| **macOS** Intel                      | [MaranduMail-Instalador-macOS-Intel.pkg](https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-macOS-Intel.pkg)               | Botão direito no arquivo → _Abrir_                      |
+| **Linux** Ubuntu, Debian e derivados | [MaranduMail-Instalador-Linux.deb](https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-Linux.deb)                           | `sudo apt install ./MaranduMail-Instalador-Linux.deb`   |
+
+Versões portáteis (`.zip` e `.tar.gz`) e o arquivo `SHA256SUMS.txt` ficam em [Releases](https://github.com/oliveiracarlosadv/MaranduMail/releases/latest). Os instaladores ainda não têm assinatura digital; por isso o Windows e o macOS mostram um aviso na primeira abertura.
+
+**Atualizar:** baixe a versão nova e instale por cima. Contas, configurações e mensagens guardadas continuam.
 
 ## Índice
 
-- [Sobre o projeto](#sobre-o-projeto)
-- [Objetivos](#objetivos)
-- [Público-alvo](#público-alvo)
+- [Baixar e instalar](#baixar-e-instalar)
+- [Como conectar o seu e-mail](#como-conectar-o-seu-e-mail)
+- [Senha de app (Gmail, Yahoo, iCloud)](#senha-de-app-gmail-yahoo-icloud)
 - [Funcionalidades](#funcionalidades)
 - [Capturas de tela](#capturas-de-tela)
-- [Tecnologias](#tecnologias)
-- [Requisitos](#requisitos)
-- [Instalação e execução local](#instalação-e-execução-local)
-- [Como conectar contas](#como-conectar-contas)
-- [Funcionamento offline](#funcionamento-offline)
-- [Armazenamento local e backup](#armazenamento-local-e-backup)
 - [Segurança e privacidade](#segurança-e-privacidade)
+- [Armazenamento local e backup](#armazenamento-local-e-backup)
+- [Tecnologias](#tecnologias)
+- [Desenvolvimento](#desenvolvimento)
 - [Estrutura do projeto](#estrutura-do-projeto)
-- [Roteiro](#roteiro)
 - [Documentação](#documentação)
 - [Como contribuir](#como-contribuir)
 - [Licença](#licença)
 - [Criador](#criador)
 
-## Sobre o projeto
+## Como conectar o seu e-mail
 
-O MARANDU MAIL reúne contas de e-mail diferentes numa só caixa de entrada, com interface moderna e um editor de mensagens com recursos de processador de texto. É um **web app sem servidor próprio**: tudo roda no navegador e os dados ficam no aparelho de quem usa. O acesso às contas será feito pelas APIs oficiais do **Gmail** e do **Microsoft Graph (Outlook / Microsoft 365)**, com login OAuth na página do próprio provedor.
+1. Abra o MARANDU MAIL e vá em **Contas**.
+2. Digite o seu e-mail e clique em **Configurar automaticamente**. O app procura os servidores na lista de provedores conhecidos, na configuração publicada pelo provedor, na base pública do Thunderbird e na hospedagem do domínio.
+3. Prefere informar à mão? Clique em **Configurar manualmente**: recebimento IMAP (recomendado) ou POP3, servidor, porta, SSL/TLS ou STARTTLS e usuário; e o envio SMTP.
+4. Digite a senha e clique em **Conectar**. O app confere o recebimento e o envio antes de salvar.
 
-“Marandu”, em tupi, quer dizer notícia, mensagem.
+A senha **não fica guardada**. Ao abrir o app de novo, aparece no topo o aviso **Digite a senha**. Guia completo: [docs/CONECTAR-QUALQUER-EMAIL.md](docs/CONECTAR-QUALQUER-EMAIL.md).
 
-## Objetivos
+## Senha de app (Gmail, Yahoo, iCloud)
 
-- E-mail moderno, organizado e respeitoso com a privacidade.
-- Uma única caixa de entrada para várias contas.
-- Editor avançado, com ajuda de IA gratuita que roda no próprio computador.
-- Gratuito, sem propaganda, sem assinatura e com código auditável.
+Se aparecer **“O provedor pede uma senha de app em vez da senha normal”**, crie uma senha de app na sua conta e cole no campo Senha. O próprio app mostra o passo a passo e o botão que abre a página certa.
 
-## Público-alvo
+- **Gmail:** ative a [verificação em duas etapas](https://myaccount.google.com/signinoptions/twosv) e crie a senha em [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
+- **Yahoo:** [Segurança da conta](https://login.yahoo.com/account/security) → Gerar senha de app.
+- **iCloud:** [account.apple.com](https://account.apple.com) → Iniciar sessão e segurança → Senhas específicas de app.
+- **Outlook / Hotmail pessoal:** a Microsoft desligou a entrada por senha em programas de e-mail; a entrada com a conta Microsoft está em desenvolvimento.
 
-Profissionais e pequenos escritórios que usam mais de uma conta de e-mail (Gmail e Outlook) e querem uma ferramenta única, gratuita e que não envie seus dados para servidores de terceiros além do próprio provedor de e-mail.
+Manual completo: **[docs/SENHA-DE-APP.md](docs/SENHA-DE-APP.md)**.
 
 ## Funcionalidades
 
-| Recurso                                                                                          | Situação                                                                               |
-| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| **App de computador** (Windows, macOS, Linux): **qualquer e-mail** por IMAP, POP3 e SMTP         | ✅ Pronto ([baixar](https://github.com/oliveiracarlosadv/MaranduMail/releases/latest)) |
-| Configuração **automática** pelo endereço ou **manual**; senha **nunca guardada**                | ✅ Pronto                                                                              |
-| **Entrar com o Gmail** no navegador (página oficial do Google; o app nunca vê a senha)           | ✅ Pronto ([como configurar](docs/CONECTAR-GMAIL.md))                                  |
-| Caixa de entrada unificada e pastas (Favoritos, Enviados, Rascunhos, Arquivados, Spam, Lixeira)  | ✅ Pronto                                                                              |
-| Verificação de novos e-mails a cada **3 minutos**, com contagem e **Sincronizar agora**          | ✅ Pronto                                                                              |
-| Ler mensagens com segurança (scripts removidos, imagens externas bloqueadas até liberar), anexos | ✅ Pronto                                                                              |
-| **Escrever**, responder, responder a todos, encaminhar, com anexos                               | ✅ Pronto (texto simples)                                                              |
-| Arquivar, excluir, spam, favoritar, marcar como não lida                                         | ✅ Pronto                                                                              |
-| Painel com cartões clicáveis                                                                     | ✅ Pronto                                                                              |
-| Botão **Instalar o app** (PWA) e uso sem internet                                                | ✅ Pronto                                                                              |
-| Atualização automática ao abrir, com tela de novidades                                           | ✅ Pronto                                                                              |
-| Perfil com foto, ícone ou iniciais; tema claro/escuro; notificações                              | ✅ Pronto                                                                              |
-| **Diretórios**: pasta para arquivos e pasta para backups                                         | ✅ Pronto (Chrome e Edge no computador)                                                |
-| Backup manual e **automático** (diário ou semanal)                                               | ✅ Pronto                                                                              |
-| IA de escrita gratuita e local (IA do Chrome ou Ollama)                                          | ✅ Configuração e teste                                                                |
-| Entrar com Outlook e Microsoft 365                                                               | 🚧 Próxima entrega                                                                     |
-| Editor estilo Word, assinaturas responsivas, modelos, revisão com IA no editor                   | 🚧 Etapa 4                                                                             |
-| Pesquisa, rascunhos, agendamento                                                                 | 🚧 Etapas 3 e 5                                                                        |
-| Contatos, filtros, marcadores, atalhos                                                           | 🚧 Etapa 6                                                                             |
-| Escrever sem internet e enviar ao reconectar                                                     | 🚧 Etapa 7                                                                             |
+| Recurso                                                                                          | Situação                  |
+| ------------------------------------------------------------------------------------------------ | ------------------------- |
+| **Qualquer e-mail** por IMAP, POP3 e SMTP                                                        | ✅ Pronto                 |
+| Configuração **automática** pelo endereço ou **manual**                                          | ✅ Pronto                 |
+| Senha **nunca guardada**; só conexões criptografadas                                             | ✅ Pronto                 |
+| Caixa de entrada unificada e pastas (Favoritos, Enviados, Rascunhos, Arquivados, Spam, Lixeira)  | ✅ Pronto                 |
+| Verificação a cada **3 minutos**, com contagem e **Sincronizar agora**                           | ✅ Pronto                 |
+| Ler mensagens com segurança (scripts removidos, imagens externas bloqueadas até liberar), anexos | ✅ Pronto                 |
+| **Escrever**, responder, responder a todos, encaminhar, com anexos                               | ✅ Pronto (texto simples) |
+| Arquivar, excluir, spam, favoritar, marcar como não lida                                         | ✅ Pronto                 |
+| Painel, perfil com foto, tema claro/escuro, notificações                                         | ✅ Pronto                 |
+| **Diretórios** (pasta de arquivos e de backups) e backup **automático**                          | ✅ Pronto                 |
+| Tela de novidades depois de atualizar                                                            | ✅ Pronto                 |
+| IA de escrita gratuita e local (Ollama)                                                          | ✅ Configuração e teste   |
+| Entrar com a conta Microsoft (Outlook/Hotmail pessoal)                                           | 🚧 Em desenvolvimento     |
+| Editor estilo Word, assinaturas responsivas, modelos, revisão com IA no editor                   | 🚧 Etapa 4                |
+| Pesquisa, rascunhos, agendamento                                                                 | 🚧 Etapas 3 e 5           |
+| Contatos, filtros, marcadores, atalhos                                                           | 🚧 Etapa 6                |
 
 ## Capturas de tela
 
-**App de computador: qualquer e-mail com configuração automática** (dados de exemplo)
-
-<img src="docs/images/desktop-qualquer-email.png" alt="App de computador: tela Contas encontrou os servidores do UOL automaticamente" width="100%" />
-
 <sub>As capturas usam contas e mensagens **de exemplo** (endereços @exemplo.com).</sub>
 
-| Caixa de entrada unificada                                            | Escrever                                           |
-| --------------------------------------------------------------------- | -------------------------------------------------- |
-| ![Caixa de entrada com duas contas](docs/images/caixa-de-entrada.png) | ![Tela de nova mensagem](docs/images/escrever.png) |
-| **Painel**                                                            | **Entrar com o Gmail**                             |
-| ![Painel com sincronização e atalhos](docs/images/painel.png)         | ![Tela de contas](docs/images/contas.png)          |
-| **Diretórios e backup automático**                                    | **Instalar o app**                                 |
-| ![Configurações: Diretórios](docs/images/diretorios.png)              | ![Janela de instalação](docs/images/instalar.png)  |
-| **Tela de novidades após atualizar**                                  | **Apresentação inicial**                           |
-| ![O MARANDU MAIL foi atualizado](docs/images/novidades.png)           | ![Boas-vindas](docs/images/boas-vindas.png)        |
+**Conectar qualquer e-mail: configuração automática**
 
-<p align="center"><img src="docs/images/celular.png" alt="Caixa de entrada no celular" width="300" /><br /><sub>No celular</sub></p>
+<img src="docs/images/desktop-qualquer-email.png" alt="Tela Contas: os servidores do UOL foram encontrados automaticamente" width="100%" />
+
+| Caixa de entrada unificada                                            | Escrever                                                 |
+| --------------------------------------------------------------------- | -------------------------------------------------------- |
+| ![Caixa de entrada com duas contas](docs/images/caixa-de-entrada.png) | ![Tela de nova mensagem](docs/images/escrever.png)       |
+| **Painel**                                                            | **Diretórios e backup automático**                       |
+| ![Painel com sincronização e atalhos](docs/images/painel.png)         | ![Configurações: Diretórios](docs/images/diretorios.png) |
+| **Tela de novidades após atualizar**                                  | **Apresentação inicial**                                 |
+| ![O MARANDU MAIL foi atualizado](docs/images/novidades.png)           | ![Boas-vindas](docs/images/boas-vindas.png)              |
+
+## Segurança e privacidade
+
+- Não existe servidor do MARANDU MAIL: o app fala direto com o servidor do seu provedor.
+- Senha só na memória; nunca vai para o disco, o backup ou os registros.
+- Só SSL/TLS ou STARTTLS (TLS 1.2+); certificado inválido bloqueia a conexão; só portas de e-mail.
+- A ponte entre a tela e os protocolos é interna ao app: nada fica escutando na rede.
+- HTML das mensagens sanitizado e isolado, imagens remotas bloqueadas, política CSP.
+
+Ver [SECURITY.md](SECURITY.md) e [docs/SECURITY.md](docs/SECURITY.md).
+
+## Armazenamento local e backup
+
+Perfil, configurações, contas e mensagens sincronizadas ficam no computador. Em **Configurações → Backup** é possível salvar um arquivo `.json` (perfil, configurações e contas com os servidores, **sem senhas** e sem mensagens) e restaurá-lo. Ver [docs/DATABASE.md](docs/DATABASE.md).
 
 ## Tecnologias
 
-React 19 · TypeScript 6 · Vite 8 · Tailwind CSS 4 · componentes no padrão shadcn/ui (Radix) · Lucide · React Router 7 · Dexie (IndexedDB) · vite-plugin-pwa / Workbox · Zod · DOMPurify · Vitest · Testing Library · Playwright · ESLint · Prettier · pnpm workspaces · GitHub Actions.
+Electron · electron-builder · React 19 · TypeScript 6 · Vite 8 · Tailwind CSS 4 · componentes no padrão shadcn/ui (Radix) · Lucide · React Router 7 · Dexie (IndexedDB) · postal-mime · Zod · DOMPurify · Vitest · Testing Library · Playwright · ESLint · Prettier · pnpm workspaces · GitHub Actions. Os clientes IMAP, POP3 e SMTP são próprios (`packages/mail-protocols`).
 
-Detalhes e motivos em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e em [docs/decisions](docs/decisions/).
+Detalhes em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e em [docs/decisions](docs/decisions/).
 
-## Requisitos
+## Desenvolvimento
 
-- **Para usar:** navegador moderno (Chrome, Edge, Safari ou Firefox recentes).
-- **Para desenvolver:** Node.js 22 ou superior e pnpm 12 (`npm install -g pnpm`).
-
-## Instalação e execução local
-
-**Para usar, não precisa instalar nada:** abra o [app](https://oliveiracarlosadv.github.io/MaranduMail/app/) no navegador e, se quiser, instale-o como aplicativo.
-
-Para rodar a partir do código:
+Requisitos: Node.js 22 ou superior e pnpm 12 (`npm install -g pnpm`).
 
 ```bash
 git clone https://github.com/oliveiracarlosadv/MaranduMail.git
 cd MaranduMail
 pnpm install
-pnpm dev
+pnpm --filter @marandu/desktop start
 ```
 
-Abra o endereço mostrado no terminal (normalmente http://localhost:5173). Outros comandos: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
-
-## Como conectar contas
-
-**Qualquer e-mail (app de computador):** baixe o instalador em [Releases](https://github.com/oliveiracarlosadv/MaranduMail/releases/latest) (Windows `.exe`, macOS `.pkg` Apple Silicon ou Intel, Linux `.deb`). Em **Contas**, digite o e-mail e clique em **Configurar automaticamente**, ou em **Configurar manualmente** para informar servidor, porta e segurança. Digite a senha e clique em **Conectar**. A senha **não fica guardada**: ela vale até você fechar o app. Gmail, Yahoo e iCloud pedem uma **senha de app**. Guia: [docs/CONECTAR-QUALQUER-EMAIL.md](docs/CONECTAR-QUALQUER-EMAIL.md).
-
-**Gmail no navegador:** abra **Contas → Entrar com Google**. Na primeira vez, o Google exige um **ID do cliente** gratuito do Google Cloud (não é senha). O passo a passo, de uns 10 minutos, está em [docs/CONECTAR-GMAIL.md](docs/CONECTAR-GMAIL.md). Se o dono da publicação já configurou o ID, basta clicar em **Entrar com Google**.
-
-**Outlook e Microsoft 365:** próxima entrega.
-
-## Funcionamento offline
-
-Depois da primeira visita, o app abre sem internet (Service Worker) e mostra “Sem conexão” na barra do topo. Mensagens já sincronizadas ficam disponíveis. **E-mails novos só chegam com internet.** Ver [docs/PWA.md](docs/PWA.md).
-
-## Armazenamento local e backup
-
-Perfil, configurações, contas e mensagens sincronizadas ficam no **IndexedDB** do navegador. Em Configurações → Backup é possível salvar um arquivo `.json` (perfil, configurações e lista de contas, sem senhas, tokens ou mensagens) numa pasta escolhida ou em Downloads, e restaurá-lo. Ver [docs/DATABASE.md](docs/DATABASE.md).
-
-## Segurança e privacidade
-
-Sem servidor próprio; login oficial OAuth; tokens só na memória; HTML recebido sanitizado; imagens remotas bloqueadas; política CSP; IA local. Ver [SECURITY.md](SECURITY.md) e [docs/SECURITY.md](docs/SECURITY.md).
+Gerar o instalador do seu sistema: `pnpm --filter @marandu/desktop dist` (arquivos em `apps/desktop/release`). Os instaladores oficiais são gerados pelo GitHub Actions a cada versão (`v*`). Outros comandos: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Estrutura do projeto
 
 ```
-apps/web/              aplicativo (React + PWA), publicado em /MaranduMail/app/
-site/                  portal (página de apresentação), publicado em /MaranduMail/
-packages/shared/       utilitários comuns
-packages/email-core/   EMAIL PROVIDER ADAPTER, modelos e agendador de sincronização
-packages/email-html/   sanitização do HTML das mensagens
-packages/ui/           componentes de interface
-tests/e2e/             testes de ponta a ponta (Playwright)
-docs/                  documentação e decisões de arquitetura
-scripts/               ícones e utilitários de build
+apps/desktop/              app de computador (Electron) e instaladores
+apps/web/                  interface (React), empacotada dentro do app de computador
+packages/mail-protocols/   IMAP, POP3, SMTP e configuração automática
+packages/email-core/       modelos e agendador de sincronização
+packages/email-html/       sanitização do HTML das mensagens
+packages/ui/               componentes de interface
+site/                      portal de apresentação e downloads (GitHub Pages)
+tests/e2e/                 testes de ponta a ponta (Playwright)
+docs/                      documentação e decisões de arquitetura
 ```
-
-## Roteiro
-
-Oito etapas, descritas em [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Documentação
 
-| Documento                                                                                                         | Conteúdo                        |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| [Manual do usuário](docs/MANUAL-DO-USUARIO.md)                                                                    | Como usar o app                 |
-| [Primeiros passos](docs/GETTING-STARTED.md)                                                                       | Para quem vai usar ou testar    |
-| [Instalação](docs/INSTALLATION.md) · [Configuração](docs/CONFIGURATION.md) · [Publicação](docs/DEPLOYMENT.md)     | Instalar, configurar e publicar |
-| [Arquitetura](docs/ARCHITECTURE.md) · [Dados locais](docs/DATABASE.md) · [Interfaces internas](docs/API.md)       | Como o sistema é construído     |
-| [Provedores de e-mail](docs/EMAIL-PROVIDERS.md) · [Editor](docs/EMAIL-EDITOR.md) · [PWA](docs/PWA.md)             | Integrações e recursos          |
-| [Segurança](docs/SECURITY.md) · [Problemas comuns](docs/TROUBLESHOOTING.md) · [Perguntas frequentes](docs/FAQ.md) | Suporte                         |
-| [Desenvolvimento](docs/DEVELOPMENT.md) · [Roteiro](docs/ROADMAP.md) · [Decisões](docs/decisions/)                 | Para quem contribui             |
+| Documento                                                                                                                                           | Conteúdo                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| [Manual do usuário](docs/MANUAL-DO-USUARIO.md) · [Senha de app](docs/SENHA-DE-APP.md) · [Conectar qualquer e-mail](docs/CONECTAR-QUALQUER-EMAIL.md) | Como usar o app             |
+| [Primeiros passos](docs/GETTING-STARTED.md) · [Instalação](docs/INSTALLATION.md) · [Configuração](docs/CONFIGURATION.md)                            | Instalar e configurar       |
+| [Arquitetura](docs/ARCHITECTURE.md) · [Dados locais](docs/DATABASE.md) · [Interfaces internas](docs/API.md)                                         | Como o sistema é construído |
+| [Provedores de e-mail](docs/EMAIL-PROVIDERS.md) · [Editor](docs/EMAIL-EDITOR.md)                                                                    | Integrações e recursos      |
+| [Segurança](docs/SECURITY.md) · [Problemas comuns](docs/TROUBLESHOOTING.md) · [Perguntas frequentes](docs/FAQ.md)                                   | Suporte                     |
+| [Desenvolvimento](docs/DEVELOPMENT.md) · [Roteiro](docs/ROADMAP.md) · [Decisões](docs/decisions/)                                                   | Para quem contribui         |
 
 ## Como contribuir
 
@@ -218,10 +205,11 @@ Criado por **Carlos Alexandre Albuquerque Oliveira**, advogado em Belém (PA) e 
 
 ### Pronto para experimentar?
 
-<a href="https://oliveiracarlosadv.github.io/MaranduMail/app/"><img src="docs/images/readme/btn-acessar.svg" alt="ACESSAR O APP" height="98" /></a>
-<a href="https://oliveiracarlosadv.github.io/MaranduMail/app/caixa/entrada?instalar=1"><img src="docs/images/readme/btn-instalar.svg" alt="INSTALAR O WEB APP" height="98" /></a>
-<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest"><img src="docs/images/readme/btn-baixar.svg" alt="BAIXAR PARA COMPUTADOR" height="98" /></a>
+<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-Windows.exe"><img src="docs/images/readme/btn-windows.svg" alt="BAIXAR PARA WINDOWS" height="98" /></a>
+<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-macOS-AppleSilicon.pkg"><img src="docs/images/readme/btn-macos-arm.svg" alt="BAIXAR PARA MACOS (M1 A M4)" height="98" /></a>
+<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-macOS-Intel.pkg"><img src="docs/images/readme/btn-macos-intel.svg" alt="BAIXAR PARA MACOS (INTEL)" height="98" /></a>
+<a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-Linux.deb"><img src="docs/images/readme/btn-linux.svg" alt="BAIXAR PARA LINUX" height="98" /></a>
 
-<sub>Funciona no navegador do computador e do celular · gratuito · sem cadastro no MARANDU MAIL</sub>
+<sub>Windows · macOS · Linux · gratuito · sem cadastro no MARANDU MAIL</sub>
 
 </div>

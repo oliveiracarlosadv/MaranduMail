@@ -16,11 +16,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
+          - name: windows
+            os: windows-latest
             args: --win nsis zip --x64
-          - os: macos-latest
-            args: --mac pkg zip --arm64 --x64
-          - os: ubuntu-latest
+          # Os dois Macs em tarefas separadas (gerar os dois .pkg juntos causa conflito de arquivos).
+          - name: macos-applesilicon
+            os: macos-latest
+            args: --mac pkg zip --arm64
+          - name: macos-intel
+            os: macos-latest
+            args: --mac pkg zip --x64
+          - name: linux
+            os: ubuntu-latest
             args: --linux deb tar.gz --x64
     runs-on: ${{ matrix.os }}
     env:
@@ -58,7 +65,7 @@ jobs:
           ls -la ../out
       - uses: actions/upload-artifact@v7
         with:
-          name: instaladores-${{ matrix.os }}
+          name: instaladores-${{ matrix.name }}
           path: apps/desktop/out/*
           retention-days: 7
 

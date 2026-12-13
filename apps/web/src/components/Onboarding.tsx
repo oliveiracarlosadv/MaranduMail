@@ -1,8 +1,6 @@
 import { Button, cn } from '@marandu/ui';
 import {
   BookOpen,
-  CheckCircle2,
-  Download,
   HardDrive,
   Inbox,
   RefreshCw,
@@ -13,9 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { useInstall } from '../lib/install';
 import { updateSettings } from '../lib/settings';
-import { InstallInstructions } from './InstallInstructions';
 
 function Feature({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
   return (
@@ -43,8 +39,6 @@ interface Step {
 export function Onboarding({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState(0);
   const navigate = useNavigate();
-  const { state: installState, install } = useInstall();
-  const [installMsg, setInstallMsg] = useState('');
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => headingRef.current?.focus(), [step]);
@@ -97,12 +91,12 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
           <Feature
             icon={HardDrive}
             title="Seus dados ficam com você"
-            text="Não existe servidor do MARANDU MAIL. Tudo fica neste navegador e as mensagens continuam guardadas no seu provedor."
+            text="Não existe servidor do MARANDU MAIL. Tudo fica neste computador e as mensagens continuam guardadas no seu provedor."
           />
           <Feature
             icon={ShieldCheck}
             title="Login oficial e seguro"
-            text="A entrada é feita na página do Google ou da Microsoft. O app nunca vê sua senha; imagens rastreadoras são bloqueadas."
+            text="Só conexões criptografadas, senha nunca guardada e imagens rastreadoras bloqueadas."
           />
         </ul>
       ),
@@ -127,44 +121,6 @@ export function Onboarding({ onClose }: { onClose: () => void }) {
             text="Passo a passo de cada recurso, sempre no menu lateral. Também é possível rever esta apresentação depois."
           />
         </ul>
-      ),
-    },
-    {
-      title: 'Instale o app',
-      body: (
-        <>
-          <p className="text-sm text-muted-foreground">
-            Instalado, o MARANDU MAIL abre em janela própria, tem ícone na área de trabalho ou na
-            tela inicial e funciona mesmo sem internet.
-          </p>
-          {installState === 'installed' && (
-            <p className="flex items-center justify-center gap-2 text-sm font-medium text-primary">
-              <CheckCircle2 className="size-4" aria-hidden /> O app já está instalado.
-            </p>
-          )}
-          {installState === 'available' && (
-            <Button
-              size="lg"
-              onClick={() =>
-                void install().then((ok) =>
-                  setInstallMsg(
-                    ok
-                      ? 'Instalado!'
-                      : 'Instalação cancelada. Você pode instalar depois em Configurações.',
-                  ),
-                )
-              }
-            >
-              <Download aria-hidden /> Instalar MARANDU MAIL
-            </Button>
-          )}
-          {installState === 'manual' && <InstallInstructions />}
-          {installMsg && (
-            <p role="status" className="text-sm">
-              {installMsg}
-            </p>
-          )}
-        </>
       ),
     },
   ];

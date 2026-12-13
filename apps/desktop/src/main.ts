@@ -131,6 +131,11 @@ function createWindow() {
   }
 }
 
+// Em desenvolvimento, a verificação automática usa um perfil separado (não mexe no app do usuário).
+if (!app.isPackaged && process.env.MARANDU_SMOKE === '1') {
+  app.setPath('userData', path.join(app.getPath('temp'), 'marandu-smoke'));
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="98" viewBox="0 0 330 98" role="img" aria-label="BAIXAR PARA WINDOWS">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD16A"/><stop offset="0.45" stop-color="#5E9E3A"/><stop offset="0.55" stop-color="#3F7524"/><stop offset="1" stop-color="#6FB548"/></linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="pill"><rect x="8" y="5" width="314" height="76" rx="38.0"/></clipPath>
+    <filter id="s" x="-10%" y="-30%" width="120%" height="180%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/></filter>
+  </defs>
+  <rect x="8" y="5" width="314" height="76" rx="38.0" fill="url(#g)" filter="url(#s)"/>
+  <rect x="8" y="5" width="314" height="38.0" fill="url(#gloss)" clip-path="url(#pill)"/>
+  <rect x="9" y="6" width="312" height="74" rx="37.0" fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="2"/>
+  <text x="165.0" y="52.36" text-anchor="middle" fill="#FFFFFF" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="2">WINDOWS</text>
+</svg>

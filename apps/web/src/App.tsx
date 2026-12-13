@@ -64,6 +64,7 @@ export function App() {
               {/* O app sempre abre na caixa de entrada. */}
               <Route index element={<Navigate to="caixa/entrada" replace />} />
               <Route path="caixa/:pasta" element={<MailboxPage />} />
+              <Route path="pasta/:conta/:pastaId" element={<MailboxPage />} />
               <Route path="mensagem/:key" element={<MessagePage />} />
               <Route path="escrever" element={<ComposePage />} />
               <Route path="painel" element={<DashboardPage />} />

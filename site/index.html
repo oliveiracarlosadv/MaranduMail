@@ -10,7 +10,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="MARANDU MAIL — cliente de e-mail gratuito e de código aberto que roda no navegador. Seu e-mail. Suas contas. Uma única experiência."
+      content="MARANDU MAIL — cliente de e-mail gratuito e de código aberto para Windows, macOS e Linux. Seu e-mail. Suas contas. Uma única experiência."
     />
     <meta name="theme-color" content="#1a1f17" />
     <meta property="og:title" content="MARANDU MAIL" />
@@ -32,12 +32,12 @@
         <a href="#recursos">Recursos</a>
         <a href="#como-funciona">Como funciona</a>
         <a href="#privacidade">Privacidade</a>
-        <a href="#instalar">Instalar</a>
+        <a href="#baixar">Baixar</a>
         <a href="#documentacao">Documentação</a>
         <a href="#criador">Criador</a>
       </nav>
-      <a class="btn btn-small btn-glow" href="app/"
-        >Acessar o app <span class="arrow" aria-hidden="true">➜</span></a
+      <a class="btn btn-small btn-glow" href="#baixar"
+        >Baixar <span class="arrow" aria-hidden="true">➜</span></a
       >
     </header>
 
@@ -55,26 +55,15 @@
           <h1>MARANDU MAIL</h1>
           <p class="slogan">Seu e-mail. Suas contas. Uma única experiência.</p>
           <p class="lead">
-            Cliente de e-mail que reúne suas contas numa só caixa de entrada e roda direto no
-            navegador. Seus dados ficam no seu aparelho, sem propaganda e sem assinatura.
+            App de e-mail para Windows, macOS e Linux que reúne qualquer e-mail (IMAP, POP3 e SMTP)
+            numa só caixa de entrada. Seus dados ficam no seu computador, sem propaganda, sem
+            assinatura e sem guardar a sua senha.
           </p>
           <div class="hero-ctas">
-            <a class="btn btn-hero" href="app/"
-              ><span>ACESSAR O APP</span> <span class="arrow" aria-hidden="true">➜</span></a
-            >
-            <a class="btn btn-install" href="app/caixa/entrada?instalar=1"
-              ><span aria-hidden="true">⬇</span> <span>INSTALAR O WEB APP</span></a
-            >
-            <a
-              class="btn btn-hero"
-              href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest"
+            <a class="btn btn-hero" href="#baixar"
               ><span aria-hidden="true">💻</span> <span>BAIXAR PARA COMPUTADOR</span></a
             >
           </div>
-          <p class="hero-links">
-            App para Windows, macOS e Linux: conecta <strong>qualquer e-mail</strong> (IMAP, POP3 e
-            SMTP) só com o endereço e a senha, que não fica guardada.
-          </p>
           <p class="hero-links">
             <a class="btn btn-ghost" href="https://github.com/oliveiracarlosadv/MaranduMail"
               >Código no GitHub</a
@@ -84,11 +73,11 @@
               href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/docs/MANUAL-DO-USUARIO.md"
               >Manual</a
             >
-            <a class="btn btn-ghost" href="#instalar">Como instalar</a>
+            <a class="btn btn-ghost" href="#baixar">Como instalar</a>
           </p>
           <p class="notice">
-            <strong>Versão 0.3.0.</strong> Entre com o Gmail, leia, escreva, responda e organize
-            seus e-mails. Outlook e o editor completo chegam nas próximas versões.
+            <strong>Versão 0.5.0.</strong> Conecte qualquer e-mail, leia, escreva, responda e
+            organize. O editor completo chega nas próximas versões.
           </p>
         </div>
       </section>
@@ -146,13 +135,18 @@
           </article>
           <article class="card">
             <span class="tag ok">Disponível</span>
-            <h3>Instalável e offline</h3>
-            <p>Instale como aplicativo no computador ou no celular e abra mesmo sem internet.</p>
+            <h3>Windows, macOS e Linux</h3>
+            <p>
+              Instaladores para os três sistemas, em janela própria e com ícone na área de trabalho.
+            </p>
           </article>
           <article class="card">
             <span class="tag ok">Disponível</span>
-            <h3>Entrar com o Gmail</h3>
-            <p>Login na página oficial do Google. Outlook e Microsoft 365 em seguida.</p>
+            <h3>Qualquer e-mail</h3>
+            <p>
+              Gmail, Yahoo, iCloud, UOL, BOL, Terra, Zoho, domínio próprio: configuração automática
+              pelo endereço ou manual.
+            </p>
           </article>
           <article class="card">
             <span class="tag ok">Disponível</span>
@@ -176,12 +170,12 @@
         <h2>Como funciona</h2>
         <ol class="steps">
           <li>
-            <strong>Abra no navegador.</strong> Não precisa criar conta no MARANDU MAIL nem instalar
-            nada.
+            <strong>Baixe e instale.</strong> Windows, macOS ou Linux. Não precisa criar conta no
+            MARANDU MAIL.
           </li>
           <li>
-            <strong>Entre com o Gmail.</strong> O login é feito na página oficial do Google ou da
-            Microsoft.
+            <strong>Digite o seu e-mail.</strong> O app descobre os servidores sozinho; Gmail, Yahoo
+            e iCloud pedem uma senha de app.
           </li>
           <li>
             <strong>Use todas juntas.</strong> O app verifica e-mails novos a cada 3 minutos
@@ -193,8 +187,9 @@
       <section id="privacidade" class="section">
         <h2>Privacidade em primeiro lugar</h2>
         <ul class="checks">
-          <li>Não existe servidor do MARANDU MAIL: tudo fica no seu navegador.</li>
-          <li>O app nunca vê sua senha; o acesso usa o login oficial dos provedores.</li>
+          <li>Não existe servidor do MARANDU MAIL: tudo fica no seu computador.</li>
+          <li>A senha não fica guardada: vale só enquanto o app está aberto.</li>
+          <li>Só conexões criptografadas (SSL/TLS ou STARTTLS).</li>
           <li>Imagens rastreadoras dos e-mails são bloqueadas por padrão.</li>
           <li>Scripts dentro das mensagens são removidos.</li>
           <li>A IA roda no seu computador.</li>
@@ -202,45 +197,42 @@
         </ul>
       </section>
 
-      <section id="instalar" class="section alt">
-        <h2>Instale como aplicativo</h2>
-        <p class="section-lead">
-          Clique em <strong>Instalar o web app</strong>: onde o navegador permite, a instalação é
-          feita na hora; nos outros, o app mostra o passo a passo. O botão também fica no topo do
-          app.
-        </p>
+      <section id="baixar" class="section alt">
+        <h2>Baixe o instalador</h2>
+        <p class="section-lead">Escolha o seu sistema. É grátis e de código aberto.</p>
         <div class="grid grid-small">
-          <article class="card">
-            <h3>Chrome ou Edge</h3>
-            <p>Ícone de instalar na barra de endereço, ou menu ⋮ → Instalar MARANDU MAIL.</p>
-          </article>
-          <article class="card">
-            <h3>Android</h3>
-            <p>Chrome → menu ⋮ → Instalar app.</p>
-          </article>
-          <article class="card">
-            <h3>iPhone e iPad</h3>
-            <p>Safari → Compartilhar → Adicionar à Tela de Início.</p>
-          </article>
-          <article class="card">
-            <h3>Mac (Safari)</h3>
-            <p>Arquivo → Adicionar ao Dock.</p>
-          </article>
-        </div>
-        <p class="center">
-          <a class="btn btn-hero" href="app/caixa/entrada?instalar=1"
-            ><span aria-hidden="true">⬇</span> <span>INSTALAR O WEB APP</span></a
+          <a
+            class="card link"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-Windows.exe"
+            ><h3>Windows</h3>
+            <p>Windows 10 e 11 · <code>.exe</code></p></a
           >
           <a
-            class="btn btn-install"
-            href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest"
-            ><span aria-hidden="true">💻</span> <span>BAIXAR PARA COMPUTADOR</span></a
+            class="card link"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-macOS-AppleSilicon.pkg"
+            ><h3>macOS · Apple Silicon</h3>
+            <p>M1, M2, M3, M4 · <code>.pkg</code></p></a
           >
-        </p>
+          <a
+            class="card link"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-macOS-Intel.pkg"
+            ><h3>macOS · Intel</h3>
+            <p>Macs mais antigos · <code>.pkg</code></p></a
+          >
+          <a
+            class="card link"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest/download/MaranduMail-Instalador-Linux.deb"
+            ><h3>Linux</h3>
+            <p>Ubuntu, Debian e derivados · <code>.deb</code></p></a
+          >
+        </div>
         <p class="center">
-          Windows: <code>MaranduMail-Instalador-Windows.exe</code> · macOS:
-          <code>MaranduMail-Instalador-macOS-AppleSilicon.pkg</code> ou <code>-Intel.pkg</code> ·
-          Linux: <code>MaranduMail-Instalador-Linux.deb</code>
+          Versões portáteis (<code>.zip</code>, <code>.tar.gz</code>) e notas da versão em
+          <a href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest">Releases</a>.
+        </p>
+        <p class="center muted">
+          Os instaladores ainda não têm assinatura digital. Windows: “Mais informações → Executar
+          assim mesmo”. macOS: botão direito no arquivo → Abrir.
         </p>
       </section>
 
@@ -255,9 +247,15 @@
           >
           <a
             class="card link"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/docs/SENHA-DE-APP.md"
+            ><h3>Senha de app</h3>
+            <p>Gmail, Yahoo e iCloud: como criar, passo a passo.</p></a
+          >
+          <a
+            class="card link"
             href="https://github.com/oliveiracarlosadv/MaranduMail/tree/main/docs"
             ><h3>Documentação técnica</h3>
-            <p>Arquitetura, segurança, PWA e provedores.</p></a
+            <p>Arquitetura, segurança e provedores.</p></a
           >
           <a
             class="card link"
@@ -313,8 +311,8 @@
 
       <section class="cta">
         <h2>Pronto para experimentar?</h2>
-        <a class="btn btn-hero" href="app/"
-          ><span>ACESSAR O APP</span> <span class="arrow" aria-hidden="true">➜</span></a
+        <a class="btn btn-hero" href="#baixar"
+          ><span aria-hidden="true">💻</span> <span>BAIXAR PARA COMPUTADOR</span></a
         >
       </section>
     </main>

@@ -1,3 +1,5 @@
+> **Descontinuado na versão 0.5.0.** O MARANDU MAIL deixou de ser instalável pelo navegador e passou a ser só app de computador (Windows, macOS e Linux). O arquivo `apps/web/public/sw.js` existe apenas para remover o Service Worker antigo de quem tinha instalado. Este documento fica como registro histórico.
+
 # PWA e uso offline
 
 - **Manifesto:** nome, ícones (192, 512, maskable, SVG), cores, `display: standalone`, escopo igual ao caminho base do app (`/MaranduMail/app/` no GitHub Pages; o portal fica fora do escopo).

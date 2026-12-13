@@ -1,9 +1,9 @@
 import { Badge, Button, cn } from '@marandu/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Paperclip, Star, Users } from 'lucide-react';
+import { Folder, Paperclip, Star, Users } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { db } from '../lib/db';
-import { findMailbox } from '../lib/mailboxes';
+import { findMailbox, type MailboxDef } from '../lib/mailboxes';
 import { useSettings } from '../lib/settings';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -16,18 +16,42 @@ function formatDate(ts: number): string {
 }
 
 export function MailboxPage() {
-  const { pasta } = useParams();
-  const mailbox = findMailbox(pasta);
+  const { pasta, conta, pastaId } = useParams();
+  const folder = useLiveQuery(
+    () => (conta && pastaId ? db.folders.get(`${conta}:${pastaId}`) : undefined),
+    [conta, pastaId],
+  );
+  // Pasta de uma conta (ex.: marcador do Gmail) ou caixa padrão unificada.
+  const mailbox: MailboxDef | undefined =
+    conta && pastaId
+      ? {
+          slug: pastaId,
+          role: 'custom',
+          label: folder?.name ?? pastaId,
+          icon: Folder,
+          emptyText: 'Nenhuma mensagem nesta pasta.',
+        }
+      : findMailbox(pasta);
   const { density } = useSettings();
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], []);
   const messages = useLiveQuery(
     async () =>
-      mailbox
-        ? (await db.messages.where('roles').equals(mailbox.role).sortBy('receivedAt'))
+      conta && pastaId
+        ? (
+            await db.messages
+              .where('accountId')
+              .equals(conta)
+              .filter((m) => m.folderIds.includes(pastaId))
+              .sortBy('receivedAt')
+          )
             .reverse()
             .slice(0, 500)
-        : [],
-    [mailbox?.role],
+        : mailbox
+          ? (await db.messages.where('roles').equals(mailbox.role).sortBy('receivedAt'))
+              .reverse()
+              .slice(0, 500)
+          : [],
+    [mailbox?.role, conta, pastaId],
     [],
   );
   if (!mailbox) return <NotFoundPage />;
@@ -46,8 +70,8 @@ export function MailboxPage() {
           <Users className="mx-auto size-10 text-muted-foreground" aria-hidden />
           <h2 className="mt-3 font-semibold">Nenhuma conta conectada</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-            Conecte uma conta do Gmail ou do Outlook para ver suas mensagens aqui. Todas as contas
-            aparecem juntas nesta caixa.
+            Conecte o seu e-mail para ver as mensagens aqui. Todas as contas aparecem juntas nesta
+            caixa.
           </p>
           <Button asChild className="mt-5">
             <Link to="/contas">Conectar minha conta</Link>

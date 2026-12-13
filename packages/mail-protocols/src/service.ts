@@ -60,8 +60,10 @@ const FIRST_LIMIT: Record<FolderRole, number> = {
   archive: 60,
   spam: 30,
   trash: 30,
-  custom: 0,
+  custom: 50,
 };
+/** Limite de pastas personalizadas sincronizadas por conta (para não demorar demais). */
+const MAX_CUSTOM_FOLDERS = 60;
 const SYNC_ROLES: FolderRole[] = ['inbox', 'sent', 'drafts', 'archive', 'spam', 'trash'];
 
 function chunk<T>(a: T[], n: number): T[][] {
@@ -178,6 +180,15 @@ export class MailService {
       for (const role of SYNC_ROLES) {
         const f = folders.find((x) => x.role === role);
         if (f) targets.push(f);
+      }
+      // Pastas e marcadores criados pelo usuário (no Gmail, cada marcador é uma pasta IMAP).
+      // "Importante" e "Com estrela" do Gmail ficam de fora: repetem mensagens de outras pastas
+      // (os favoritos já vêm pela marcação \Flagged).
+      const SKIP = /^\\(important|flagged|all|noselect|nonexistent)$/i;
+      for (const f of folders) {
+        if (targets.length >= SYNC_ROLES.length + MAX_CUSTOM_FOLDERS) break;
+        if (f.role !== 'custom' || f.flags.some((x) => SKIP.test(x))) continue;
+        targets.push(f);
       }
       const deltas: FolderDelta[] = [];
       for (const f of targets) {

@@ -2,7 +2,23 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [0.4.0] - 2026-12-13
+## [0.5.0] - 2026-12-13
+
+### Adicionado
+
+- Sincronização das **pastas e marcadores do usuário** (até 60 por conta; no Gmail, cada marcador). Aparecem no menu lateral, abaixo de cada conta, em `/pasta/:conta/:pasta`. "Importante" e "Com estrela" do Gmail ficam de fora (repetem mensagens).
+- Botão **Imprimir** na mensagem (cabeçalho com De, Para, Cc, Data, Anexos; imprimir ou salvar como PDF).
+- Ajuda de **senha de app** no formulário e no pedido de senha (passo a passo e link para Google, Yahoo e iCloud), manual [docs/SENHA-DE-APP.md](docs/SENHA-DE-APP.md) e seção no manual do app. Senhas de app do Google coladas com espaços são aceitas.
+
+### Removido
+
+- **Modo PWA** (instalar pelo navegador e Service Worker). O MARANDU MAIL é só app de computador; um `sw.js` de limpeza remove o antigo de quem tinha instalado.
+- No navegador, o endereço do app mostra a página de download (com opção de salvar backup dos dados antigos).
+- Entrada com Google pelo navegador (ID do cliente do Google) saiu das telas; o Gmail conecta por IMAP com senha de app.
+
+### Corrigido
+
+- Instaladores do macOS: Apple Silicon e Intel gerados em tarefas separadas (antes, a geração conjunta falhava).
 
 ### Adicionado
 

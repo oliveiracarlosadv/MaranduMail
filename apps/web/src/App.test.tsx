@@ -38,17 +38,9 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
-  it('as configurações têm perfil, IA, backup, instalação e manual', async () => {
+  it('as configurações têm perfil, IA, backup e manual', async () => {
     renderAt('/configuracoes');
-    for (const name of [
-      'Perfil',
-      'IA de escrita',
-      'Contas do Google',
-      'Diretórios',
-      'Backup',
-      'Instalar o app',
-      'Privacidade e dados',
-    ]) {
+    for (const name of ['Perfil', 'IA de escrita', 'Diretórios', 'Backup', 'Privacidade e dados']) {
       expect(await screen.findByRole('heading', { name })).toBeInTheDocument();
     }
     expect(screen.getByRole('link', { name: 'Abrir o manual' })).toBeInTheDocument();
@@ -70,9 +62,6 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { name: 'Configurações e manual' }),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Próximo' }));
-    expect(await screen.findByRole('heading', { name: 'Instale o app' })).toBeInTheDocument();
-    expect(screen.getByText(/Adicionar à Tela de Início/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Começar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     first.unmount();

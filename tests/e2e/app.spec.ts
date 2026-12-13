@@ -1,5 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 
+// O MARANDU MAIL só roda dentro do app de computador. Nos testes, o navegador simula o app.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { maranduDesktop: object }).maranduDesktop = {
+      apiBase: 'marandu://app/api',
+      platform: 'test',
+    };
+  });
+});
+
 async function skipWelcome(page: Page) {
   await page.getByRole('button', { name: 'Pular apresentação' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -8,7 +18,7 @@ async function skipWelcome(page: Page) {
 test('apresentação aparece só na primeira vez', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('dialog', { name: 'Bem-vindo ao MARANDU MAIL' })).toBeVisible();
-  for (const title of ['Como funciona', 'Configurações e manual', 'Instale o app']) {
+  for (const title of ['Como funciona', 'Configurações e manual']) {
     await page.getByRole('button', { name: 'Próximo' }).click();
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
   }
@@ -35,7 +45,11 @@ test('não tem erros de console nem viola a política de segurança (CSP)', asyn
   await page.goto('./');
   await skipWelcome(page);
   await expect(page.getByRole('heading', { name: 'Entrada (todas as contas)' })).toBeVisible();
-  await page.goto('./configuracoes');
+  // Navega por dentro do app (no app de computador não existe "404 + recarregar" do GitHub Pages).
+  await page.evaluate(() => {
+    history.pushState({}, '', location.pathname.replace(/caixa\/entrada$/, 'configuracoes'));
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
   await expect(page.getByRole('heading', { name: 'Perfil' })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -89,46 +103,15 @@ test('faz backup (download) e o arquivo é válido', async ({ page }) => {
   expect(download.suggestedFilename()).toMatch(/^marandu-backup_.*\.json$/);
 });
 
-test('funciona sem internet depois da primeira visita', async ({ page, context }) => {
-  await page.goto('./');
-  await skipWelcome(page);
-  await page.evaluate(async () => {
-    const reg = await navigator.serviceWorker.ready;
-    return reg.active?.state;
-  });
-  await page.reload();
-  await context.setOffline(true);
-  await page.goto('./configuracoes');
-  await expect(page.getByRole('heading', { name: 'Configurações' })).toBeVisible();
-  await expect(page.getByText(/Sem conexão/).first()).toBeVisible();
-  await context.setOffline(false);
-});
-
-test('botão "Instalar o app" no topo abre a janela de instalação', async ({ page }) => {
-  await page.goto('./');
-  await skipWelcome(page);
-  await page
-    .getByRole('button', { name: /Instalar/ })
-    .first()
-    .click();
-  const dialog = page.getByRole('dialog', { name: 'Instalar o MARANDU MAIL' });
-  await expect(dialog).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-});
-
-test('Contas: pede o ID do cliente do Google, valida e mostra "Entrar com Google"', async ({
-  page,
-}) => {
+test('Contas: formulário de qualquer e-mail, automático ou manual', async ({ page }) => {
   await page.goto('./contas');
   await skipWelcome(page);
-  const field = page.getByLabel('ID do cliente do Google');
-  await field.fill('isso-nao-e-um-id');
-  await page.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByText('Isso não parece um ID do cliente')).toBeVisible();
-  await field.fill('123456789012-abcdefghijklmnop.apps.googleusercontent.com');
-  await page.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByRole('button', { name: /Entrar com Google|Aguardando/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Adicionar e-mail' })).toBeVisible();
+  await page.getByLabel('E-mail').fill('ana@exemplo.com');
+  await page.getByRole('button', { name: 'Configurar manualmente' }).click();
+  await expect(page.getByRole('radio', { name: 'IMAP (recomendado)' })).toBeVisible();
+  await expect(page.getByLabel('Senha', { exact: true })).toBeVisible();
+  await expect(page.getByText('não fica guardada')).toBeVisible();
 });
 
 test('Escrever: botão no menu leva à tela de nova mensagem', async ({ page }, info) => {

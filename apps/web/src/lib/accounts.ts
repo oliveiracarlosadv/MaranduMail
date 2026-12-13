@@ -131,6 +131,17 @@ export function hasPassword(accountId: string): boolean {
   return mailPasswords.has(accountId);
 }
 
+/** As senhas de app do Google aparecem em 4 blocos com espaços; o servidor quer sem espaços. */
+function cleanCredentials(servers: MailServers, cred: MailCredentials): MailCredentials {
+  if (!/(^|\.)(gmail|googlemail)\.com$/i.test(servers.incoming.host)) return cred;
+  const strip = (p: string) =>
+    /^[a-z]{4}( [a-z]{4}){3}$/i.test(p.trim()) ? p.replace(/\s+/g, '') : p;
+  return {
+    password: strip(cred.password),
+    ...(cred.outgoingPassword ? { outgoingPassword: strip(cred.outgoingPassword) } : {}),
+  };
+}
+
 function activateMail(
   account: Pick<AccountRecord, 'id' | 'email' | 'servers'>,
   cred: MailCredentials,
@@ -169,6 +180,7 @@ export async function connectMailAccount(
   cred: MailCredentials,
 ): Promise<AccountRecord> {
   const address = email.trim().toLowerCase();
+  cred = cleanCredentials(servers, cred);
   await testMail(address, servers, cred);
   const id = `${servers.incoming.protocol}:${address}`;
   const existing = await db.accounts.get(id);
@@ -199,6 +211,7 @@ export async function unlockMailAccount(
 ): Promise<void> {
   if (!account.servers)
     throw new EmailProviderError('provider', 'Conta sem servidores configurados.');
+  cred = cleanCredentials(account.servers, cred);
   await testMail(account.email, account.servers, cred);
   activateMail(account, cred);
   await db.accounts.update(account.id, { status: 'ok', lastError: undefined });

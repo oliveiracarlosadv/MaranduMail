@@ -7,12 +7,13 @@ const TOPICS = [
   ['painel', 'Painel'],
   ['caixa', 'Caixa de entrada'],
   ['contas', 'Contas'],
+  ['senha-de-app', 'Senha de app'],
   ['sincronizacao', 'Sincronização'],
   ['perfil', 'Perfil'],
   ['ia', 'IA de escrita'],
   ['assinatura', 'Assinatura'],
   ['backup', 'Backup e pastas'],
-  ['instalar', 'Instalar o app'],
+  ['instalar', 'Instalar e atualizar'],
   ['offline', 'Sem internet'],
   ['privacidade', 'Privacidade'],
   ['problemas', 'Problemas comuns'],
@@ -56,8 +57,8 @@ export function ManualPage() {
 
       <Topic id="comecar" title="Primeiros passos">
         <p>
-          O MARANDU MAIL é um cliente de e-mail que funciona no navegador, sem servidor próprio:
-          seus dados ficam no seu aparelho.
+          O MARANDU MAIL é um cliente de e-mail para Windows, macOS e Linux, sem servidor próprio:
+          seus dados ficam no seu computador.
         </p>
         <ul>
           <li>
@@ -121,41 +122,95 @@ export function ManualPage() {
             Contas
           </Link>{' '}
           você vê cada conta, o estado da sincronização, define a conta padrão e remove contas deste
-          navegador.
+          computador.
         </p>
         <p>
-          <strong>Qualquer e-mail (app de computador):</strong> no app para Windows, macOS ou Linux,
-          digite o e-mail e clique em “Configurar automaticamente” (ou “Configurar manualmente” para
-          informar servidor, porta e segurança), digite a senha e clique em “Conectar”. A senha não
-          fica guardada: ao abrir o app de novo, aparece o aviso “Digite a senha”. Gmail, Yahoo e
-          iCloud pedem uma senha de app. Baixe em{' '}
+          <strong>Adicionar e-mail:</strong> digite o e-mail e clique em “Configurar
+          automaticamente” (ou “Configurar manualmente” para informar servidor, porta e segurança),
+          digite a senha e clique em “Conectar”. A senha não fica guardada: ao abrir o app de novo,
+          aparece o aviso “Digite a senha”. Gmail, Yahoo e iCloud pedem uma senha de app.
+        </p>
+        <p>
+          Outlook.com e Hotmail pessoais: a Microsoft bloqueou a entrada por senha em programas de
+          e-mail; a entrada com a conta Microsoft é <Future />.
+        </p>
+      </Topic>
+
+      <Topic id="senha-de-app" title="Senha de app">
+        <p>
+          Se aparecer <strong>“O provedor pede uma senha de app em vez da senha normal”</strong>,
+          não há nada errado com o app nem com a sua senha: Gmail, Yahoo e iCloud não aceitam a
+          senha normal em programas de e-mail. Crie uma <strong>senha de app</strong> (uma senha
+          extra só para o MARANDU MAIL, que você pode apagar quando quiser) e cole no campo Senha.
+        </p>
+        <p>
+          <strong>Gmail:</strong>
+        </p>
+        <ol className="ml-5 list-decimal space-y-1">
+          <li>
+            Ative a Verificação em duas etapas:{' '}
+            <a
+              className="text-primary underline"
+              href="https://myaccount.google.com/signinoptions/twosv"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              myaccount.google.com/signinoptions/twosv
+            </a>
+            .
+          </li>
+          <li>
+            Abra{' '}
+            <a
+              className="text-primary underline"
+              href="https://myaccount.google.com/apppasswords"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              myaccount.google.com/apppasswords
+            </a>
+            , escreva “MARANDU MAIL” e clique em Criar.
+          </li>
+          <li>Copie a senha de 16 letras e cole no campo Senha (os espaços podem ficar).</li>
+        </ol>
+        <p>
+          Se o Google disser que a configuração “não está disponível”, a verificação em duas etapas
+          está desligada, ou a conta é de trabalho/escola e o administrador bloqueou as senhas de
+          app.
+        </p>
+        <p>
+          <strong>Yahoo:</strong> Segurança da conta (
           <a
             className="text-primary underline"
-            href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest"
+            href="https://login.yahoo.com/account/security"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Releases
+            login.yahoo.com/account/security
+          </a>
+          ) → Gerar senha de app. <strong>iCloud:</strong>{' '}
+          <a
+            className="text-primary underline"
+            href="https://account.apple.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            account.apple.com
+          </a>{' '}
+          → Iniciar sessão e segurança → Senhas específicas de app.
+        </p>
+        <p>
+          <strong>Outlook/Hotmail pessoal:</strong> a Microsoft desligou a entrada por senha em
+          programas de e-mail; a entrada com a conta Microsoft é <Future />. Manual completo:{' '}
+          <a
+            className="text-primary underline"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/docs/SENHA-DE-APP.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            docs/SENHA-DE-APP.md
           </a>
           .
-        </p>
-        <p>
-          <strong>Gmail no navegador:</strong> clique em “Entrar com Google”, escolha a conta e
-          marque todas as permissões. Na primeira vez, cole o ID do cliente do Google (passo a passo
-          em{' '}
-          <a
-            className="text-primary underline"
-            href="https://github.com/oliveiracarlosadv/MaranduMail/blob/main/docs/CONECTAR-GMAIL.md"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Como conectar o Gmail
-          </a>
-          ). O Google libera o acesso por cerca de 1 hora; quando expira, aparece no topo o botão
-          “Entrar”.
-        </p>
-        <p>
-          Outlook e Microsoft 365: <Future /> (próxima entrega).
         </p>
       </Topic>
 
@@ -175,8 +230,8 @@ export function ManualPage() {
           </li>
           <li>Também verifica ao voltar a internet e ao voltar para a janela do app.</li>
           <li>
-            Com o app fechado não há verificação (limite dos navegadores). Ao abrir, ele sincroniza
-            imediatamente.
+            Com o app fechado não há verificação. Ao abrir, ele sincroniza imediatamente (depois de
+            você digitar a senha).
           </li>
         </ul>
       </Topic>
@@ -232,8 +287,7 @@ export function ManualPage() {
       <Topic id="backup" title="Backup e pastas">
         <ul>
           <li>
-            <strong>Escolher pasta</strong> (Chrome e Edge no computador): define onde salvar
-            backups e documentos gerados. Em outros navegadores os arquivos vão para Downloads.
+            <strong>Escolher pasta</strong>: define onde salvar backups e documentos gerados.
           </li>
           <li>
             <strong>Fazer backup agora</strong> salva perfil, configurações e lista de contas em um
@@ -246,14 +300,24 @@ export function ManualPage() {
         </ul>
       </Topic>
 
-      <Topic id="instalar" title="Instalar o app">
+      <Topic id="instalar" title="Instalar e atualizar">
         <p>
-          Em{' '}
-          <Link className="text-primary underline" to="/configuracoes#instalar">
-            Configurações → Instalar o app
-          </Link>{' '}
-          há o botão de instalação (Chrome, Edge, Android) ou o passo a passo para Safari e iPhone.
-          Instalado, o app abre em janela própria e funciona sem internet.
+          O MARANDU MAIL é um app de computador. Baixe o instalador em{' '}
+          <a
+            className="text-primary underline"
+            href="https://github.com/oliveiracarlosadv/MaranduMail/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Releases
+          </a>
+          : <strong>Windows</strong> (MaranduMail-Instalador-Windows.exe), <strong>macOS</strong>{' '}
+          (…-macOS-AppleSilicon.pkg para M1/M2/M3/M4 ou …-macOS-Intel.pkg) e <strong>Linux</strong>{' '}
+          (MaranduMail-Instalador-Linux.deb).
+        </p>
+        <p>
+          Para atualizar, baixe e instale a versão nova por cima; contas, configurações e mensagens
+          guardadas continuam. Depois de atualizar, aparece a tela com as novidades.
         </p>
       </Topic>
 
@@ -285,8 +349,12 @@ export function ManualPage() {
             sozinha quando a conexão retorna.
           </li>
           <li>
-            <strong>Não aparece o botão de instalar:</strong> o navegador não oferece instalação
-            automática; siga o passo a passo da seção Instalar o app.
+            <strong>Windows avisa “O Windows protegeu o computador”:</strong> o instalador ainda não
+            tem assinatura digital. Clique em Mais informações → Executar assim mesmo.
+          </li>
+          <li>
+            <strong>macOS não abre o instalador:</strong> clique com o botão direito no arquivo .pkg
+            e escolha Abrir.
           </li>
           <li>
             <strong>Ollama não responde:</strong> confira se ele está aberto, se o endereço é
@@ -294,8 +362,8 @@ export function ManualPage() {
             pedir permissão para acessar a rede local: aceite.
           </li>
           <li>
-            <strong>Notificações não aparecem:</strong> libere as notificações para este site no
-            navegador e no sistema operacional.
+            <strong>Notificações não aparecem:</strong> libere as notificações do MARANDU MAIL nas
+            configurações do sistema operacional.
           </li>
         </ul>
       </Topic>

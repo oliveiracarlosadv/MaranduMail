@@ -3,6 +3,7 @@ import { KeyRound, LoaderCircle, X } from 'lucide-react';
 import { useState } from 'react';
 import { unlockMailAccount } from '../lib/accounts';
 import type { AccountRecord } from '../lib/db';
+import { AppPasswordHelp, needsAppPassword } from './AppPasswordHelp';
 
 /** Pede a senha de uma conta IMAP/POP3 (ela fica só na memória). */
 export function UnlockDialog({
@@ -84,6 +85,9 @@ export function UnlockDialog({
               onChange={(e) => setOut(e.target.value)}
             />
           </div>
+        )}
+        {needsAppPassword(error) && (
+          <AppPasswordHelp email={account.email} mx={account.servers?.incoming.host} />
         )}
         {error && (
           <p role="alert" className="text-sm text-destructive">

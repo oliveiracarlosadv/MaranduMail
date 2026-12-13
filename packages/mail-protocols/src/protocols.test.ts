@@ -74,6 +74,7 @@ function imapServer(opts: {
   seen?: number[];
   uidValidity?: number;
   loginOk?: boolean;
+  custom?: boolean;
 }) {
   const appended: string[] = [];
   const srv = fakeServer('* OK IMAP pronto\r\n', (line) => {
@@ -87,7 +88,10 @@ function imapServer(opts: {
         : ok();
     if (up === 'LIST')
       return ok(
-        '* LIST (\\HasNoChildren) "/" "INBOX"\r\n* LIST (\\HasNoChildren \\Sent) "/" "Enviados"\r\n* LIST (\\Noselect) "/" "[Gmail]"\r\n* LIST () "." "INBOX.Lixeira"\r\n',
+        '* LIST (\\HasNoChildren) "/" "INBOX"\r\n* LIST (\\HasNoChildren \\Sent) "/" "Enviados"\r\n* LIST (\\Noselect) "/" "[Gmail]"\r\n* LIST () "." "INBOX.Lixeira"\r\n' +
+          (opts.custom
+            ? '* LIST (\\HasNoChildren) "/" "Clientes/Silva"\r\n* LIST (\\HasNoChildren \\Important) "/" "[Gmail]/Importante"\r\n'
+            : ''),
       );
     if (up === 'EXAMINE' || up === 'SELECT')
       return ok(
@@ -212,6 +216,14 @@ describe('MailService (IMAP)', () => {
     expect(d.removed).toEqual([1]);
     expect(d.flags.find((f) => f.uid === 2)?.flags).toEqual(['\\Seen']);
     expect(d.state.uids).toEqual([2, 3, 4]);
+  });
+
+  it('sincroniza também as pastas e marcadores do usuário, sem "Importante"', async () => {
+    const svc = new MailService(async () => imapServer({ uids: [1, 2], custom: true }).transport);
+    const r = await svc.syncImap(acc, { password: 'x' }, {});
+    const custom = r.deltas.filter((d) => d.role === 'custom');
+    expect(custom.map((d) => [d.path, d.name])).toEqual([['Clientes/Silva', 'Clientes / Silva']]);
+    expect(custom[0]?.added.map((a) => a.uid)).toEqual([1, 2]);
   });
 
   it('nunca devolve a senha', async () => {

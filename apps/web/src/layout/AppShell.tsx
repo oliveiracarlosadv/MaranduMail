@@ -1,14 +1,21 @@
-import { isDesktop } from '../lib/desktop';
 import { Badge, Button, cn } from '@marandu/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, Info, LayoutDashboard, Menu, PenSquare, Settings, Users, X } from 'lucide-react';
+import {
+  BookOpen,
+  Folder,
+  Info,
+  LayoutDashboard,
+  Menu,
+  PenSquare,
+  Settings,
+  Users,
+  X,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { AuthBanner } from '../components/AuthBanner';
 import { startAutoBackup } from '../lib/auto-backup';
 import { Avatar } from '../components/Avatar';
-import { InstallButton } from '../components/InstallButton';
-import { PwaUpdatePrompt } from '../components/PwaUpdatePrompt';
 import { SyncStatusBar } from '../components/SyncStatusBar';
 import { db } from '../lib/db';
 import { MAILBOXES } from '../lib/mailboxes';
@@ -39,6 +46,14 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
   const profile = useProfile();
   const unread = useUnreadInbox();
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], []);
+  const customFolders = useLiveQuery(
+    async () =>
+      (await db.folders.where('role').equals('custom').toArray()).sort((a, b) =>
+        a.name.localeCompare(b.name, 'pt-BR'),
+      ),
+    [],
+    [],
+  );
 
   return (
     <nav aria-label="Menu principal" className="flex h-full flex-col gap-1 overflow-y-auto p-3">
@@ -81,16 +96,38 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
       <p className="mt-4 mb-1 px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         Contas
       </p>
-      {accounts.map((a) => (
-        <div key={a.id} className="flex items-center gap-3 px-3 py-1.5 text-sm">
-          <span
-            className="size-2.5 shrink-0 rounded-full"
-            style={{ backgroundColor: a.color }}
-            aria-hidden
-          />
-          <span className="truncate">{a.email}</span>
-        </div>
-      ))}
+      {accounts.map((a) => {
+        const own = customFolders.filter((f) => f.accountId === a.id);
+        return (
+          <div key={a.id}>
+            <div className="flex items-center gap-3 px-3 py-1.5 text-sm">
+              <span
+                className="size-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: a.color }}
+                aria-hidden
+              />
+              <span className="truncate">{a.email}</span>
+            </div>
+            {own.length > 0 && (
+              <ul aria-label={`Pastas de ${a.email}`} className="ml-4 border-l border-border pl-1">
+                {own.map((f) => (
+                  <li key={f.key}>
+                    <NavLink
+                      to={`/pasta/${encodeURIComponent(a.id)}/${encodeURIComponent(f.id)}`}
+                      className={navClass}
+                      onClick={onNavigate}
+                      title={f.name}
+                    >
+                      <Folder className="size-4" aria-hidden />
+                      <span className="flex-1 truncate">{f.name}</span>
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
       <NavLink to="/contas" className={navClass} onClick={onNavigate}>
         <Users className="size-4" aria-hidden />{' '}
         {accounts.length ? 'Gerenciar contas' : 'Conectar conta'}
@@ -199,14 +236,12 @@ export function AppShell() {
             <span>MARANDU MAIL</span>
           </Link>
           <SyncStatusBar className="ml-auto w-full max-w-md" />
-          {!isDesktop() && <InstallButton />}
         </header>
         <AuthBanner />
         <main id="conteudo" className="flex-1 overflow-y-auto">
           <Outlet />
         </main>
       </div>
-      {!isDesktop() && <PwaUpdatePrompt />}
     </div>
   );
 }

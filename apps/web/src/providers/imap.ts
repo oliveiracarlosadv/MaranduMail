@@ -27,6 +27,7 @@ export interface MailCredentials {
 interface ImapFolder {
   path: string;
   name: string;
+  flags?: string[];
   role: FolderRole | 'custom';
 }
 interface HeaderInfo {
@@ -144,11 +145,16 @@ export function createImapAdapter(
   const parsed = new Map<string, { detail: MessageDetail; contents: Map<string, Uint8Array> }>();
   const roleByPath = new Map<string, FolderRole>();
 
+  // "Importante" e "Com estrela" do Gmail repetem mensagens de outras pastas: ficam de fora.
+  const hidden = (f: ImapFolder) =>
+    f.role === 'custom' && (f.flags ?? []).some((x) => /^\\(important|flagged)$/i.test(x));
   const toFolders = (list: ImapFolder[]): Folder[] =>
-    list.map((f) => {
-      roleByPath.set(f.path, f.role as FolderRole);
-      return { id: f.path, accountId, name: f.name, role: f.role as FolderRole };
-    });
+    list
+      .filter((f) => !hidden(f))
+      .map((f) => {
+        roleByPath.set(f.path, f.role as FolderRole);
+        return { id: f.path, accountId, name: f.name, role: f.role as FolderRole };
+      });
 
   async function popSync(cursor: Cursor | null): Promise<SyncDelta> {
     const r = await call<{

@@ -10,6 +10,7 @@ import {
   ImageOff,
   LoaderCircle,
   MailOpen,
+  Printer,
   Paperclip,
   Reply,
   ReplyAll,
@@ -23,6 +24,7 @@ import { resolveAdapter } from '../lib/adapters';
 import { db, type MessageRecord } from '../lib/db';
 import { saveGeneratedFile } from '../lib/folders';
 import { moveTo, setStarred, setUnread } from '../lib/message-actions';
+import { printMessage } from '../lib/print';
 import { useSettings } from '../lib/settings';
 import { formatAddress } from '../providers/addresses';
 
@@ -186,6 +188,27 @@ export function MessagePage() {
             <Link to={`/escrever?encaminhar=${encodeURIComponent(m.key)}`}>
               <Forward /> Encaminhar
             </Link>
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!detail || !body}
+            title="Imprimir ou salvar como PDF"
+            onClick={() =>
+              detail &&
+              body &&
+              printMessage({
+                subject: m.subject,
+                from: m.from,
+                to: detail.to,
+                cc: detail.cc,
+                date: m.receivedAt,
+                attachments: detail.attachments.filter((a) => !a.inline).map((a) => a.filename),
+                bodyHtml: body.html,
+              })
+            }
+          >
+            <Printer /> Imprimir
           </Button>
         </div>
       </div>

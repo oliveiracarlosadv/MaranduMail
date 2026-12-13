@@ -11,6 +11,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.5.0',
+    date: '2026-12-13',
+    items: [
+      'Suas pastas e marcadores do Gmail (e de qualquer e-mail) agora aparecem no menu, abaixo de cada conta.',
+      'Novo botão Imprimir na mensagem (imprima ou salve como PDF).',
+      'Quando o provedor pede "senha de app", o app mostra o passo a passo e o botão que abre a página certa.',
+      'O MARANDU MAIL agora é só app de computador (Windows, macOS e Linux).',
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-13',
     items: [
