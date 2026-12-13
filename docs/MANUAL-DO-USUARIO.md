@@ -107,7 +107,7 @@ Em **Configurações → Estilos do editor**, salve o seu perfil (Títulos 1–3
 
 ### Programar, imprimir e confirmação de leitura
 
-**Programar** marca dia e hora; o e-mail fica em **Programados** e sai com o app aberto. **Imprimir** está na mensagem, nas listas e no Escrever; o cabeçalho traz remetente, destinatário, data de envio e assunto, e o PDF recebe o nome do assunto. **Solicitar confirmação de leitura** pede o aviso; acompanhe em **Relatório de leitura** (depende do programa de quem recebe: nem todos enviam).
+**Programar** marca dia e hora; o e-mail fica em **Programados** e sai com o app aberto. **Imprimir** está na mensagem, nas listas e no Escrever; o cabeçalho traz remetente, destinatário, data de envio e assunto, e o PDF recebe o nome do assunto. **Solicitar confirmação de leitura** vem marcada por padrão (desmarque se não quiser pedir o aviso); acompanhe em **Relatório de leitura** (depende do programa de quem recebe: nem todos enviam).
 
 ## Assinatura de e-mail
 

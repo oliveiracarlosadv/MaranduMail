@@ -171,6 +171,7 @@ test('Escrever: editor estilo Word formata o texto', async ({ page }, info) => {
   await expect(ribbon).toBeVisible();
   // Perfil de estilos em uso, folha A4 Retrato por padrão e engrenagem ao lado da sincronização.
   await expect(page.getByRole('group', { name: 'Perfil do editor' })).toContainText('Meu estilo');
+  await expect(page.getByLabel(/Solicitar confirmação de leitura/)).toBeChecked();
   await expect(
     page.getByRole('link', { name: 'Configurações', exact: true }).first(),
   ).toBeVisible();

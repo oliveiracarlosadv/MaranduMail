@@ -353,8 +353,9 @@ export function ManualPage() {
           O e-mail que você começa e não envia fica salvo sozinho em <strong>Rascunhos</strong>,
           poucos segundos depois de cada alteração e ao sair da tela (aparece “Rascunho salvo às…”).
           Clique no rascunho para continuar; <strong>Descartar</strong> apaga. Ao enviar ou
-          programar, ele sai de Rascunhos e o e-mail enviado aparece em Enviados na hora. Os rascunhos ficam neste computador e os anexos não são
-          guardados: anexe de novo antes de enviar.
+          programar, ele sai de Rascunhos e o e-mail enviado aparece em Enviados na hora. Os
+          rascunhos ficam neste computador e os anexos não são guardados: anexe de novo antes de
+          enviar.
         </p>
       </Topic>
 
@@ -384,11 +385,11 @@ export function ManualPage() {
 
       <Topic id="leitura" title="Confirmação e relatório de leitura">
         <p>
-          No Escrever, marque <strong>Solicitar confirmação de leitura</strong>. Em{' '}
-          <strong>Relatório de leitura</strong> você vê, para cada envio, quem confirmou e quando.
-          Atenção: quem decide é o programa de quem recebe. Alguns enviam sozinhos, outros
-          perguntam, e alguns (como o Gmail pessoal) nunca enviam; “aguardando” não quer dizer que
-          não foi lido.
+          No Escrever, <strong>Solicitar confirmação de leitura</strong> vem marcada por padrão
+          (desmarque se não quiser pedir o aviso). Em <strong>Relatório de leitura</strong> você vê,
+          para cada envio, quem confirmou e quando. Atenção: quem decide é o programa de quem
+          recebe. Alguns enviam sozinhos, outros perguntam, e alguns (como o Gmail pessoal) nunca
+          enviam; “aguardando” não quer dizer que não foi lido.
         </p>
         <p>
           Quando alguém pede confirmação a você, a mensagem aberta pergunta se quer enviar. Nada é

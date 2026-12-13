@@ -115,7 +115,8 @@ export function ComposePage() {
   const signatures = useLiveQuery(() => db.signatures.toArray(), [], []);
   // undefined = a assinatura da conta (ou a padrão); '' = sem assinatura; id = a escolhida.
   const [page, setPage] = useState<PageLayout>('a4-retrato');
-  const [askReceipt, setAskReceipt] = useState(false);
+  // Vem marcada por padrão; desmarque se não quiser pedir o aviso.
+  const [askReceipt, setAskReceipt] = useState(true);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [customWhen, setCustomWhen] = useState('');
   const [sigChoice, setSigChoice] = useState<string | undefined>(undefined);

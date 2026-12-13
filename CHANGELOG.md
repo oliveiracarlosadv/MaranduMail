@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.1] - 2026-12-13
+
+### Alterado
+
+- **Solicitar confirmação de leitura** vem marcada por padrão no Escrever.
+
 ## [0.8.0] - 2026-12-13
 
 ### Adicionado

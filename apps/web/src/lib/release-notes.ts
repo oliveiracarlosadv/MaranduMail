@@ -11,6 +11,13 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.8.1',
+    date: '2026-12-13',
+    items: [
+      'A confirmação de leitura agora vem marcada por padrão no Escrever (desmarque se não quiser pedir o aviso).',
+    ],
+  },
+  {
     version: '0.8.0',
     date: '2026-12-13',
     items: [

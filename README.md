@@ -18,7 +18,7 @@
 [![CI](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/ci.yml)
 [![Instaladores](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/release.yml/badge.svg)](https://github.com/oliveiracarlosadv/MaranduMail/actions/workflows/release.yml)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-374D29)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.8.0-457029)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.8.1-457029)
 ![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-556B2F)
 
 ### Qualquer e-mail numa só caixa de entrada.<br />Grátis, sem propaganda, sem servidor no meio e sem guardar a sua senha.
@@ -40,7 +40,7 @@
   </tr>
 </table>
 
-> **Estado atual:** versão **0.8.0**. Conecte qualquer e-mail, leia, escreva com editor no estilo do Word, responda, encaminhe, programe envios, organize contatos e grupos de contatos, e continue rascunhos.
+> **Estado atual:** versão **0.8.1**. Conecte qualquer e-mail, leia, escreva com editor no estilo do Word, responda, encaminhe, programe envios, organize contatos e grupos de contatos, e continue rascunhos.
 
 ## Baixar e instalar
 
