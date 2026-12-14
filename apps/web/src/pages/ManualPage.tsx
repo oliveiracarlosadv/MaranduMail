@@ -377,13 +377,21 @@ export function ManualPage() {
           2 e 3, Subtítulos 1, 2 e 3, Texto destacado e Corpo do texto, cada um com fonte, tamanho,
           negrito/itálico/sublinhado, maiúsculas, cor, alinhamento, entre linhas, espaço antes e
           depois e recuos. Há modelos prontos (Padrão em Arial, Jurídico em Times New Roman,
-          Clássico em Palatino Linotype) e você pode ter vários perfis. No editor, escolha o estilo
-          na caixa <strong>Estilos</strong>.
+          Clássico em Georgia) e você pode ter vários perfis. No editor, escolha o estilo na caixa{' '}
+          <strong>Estilos</strong>.
         </p>
         <p>
-          Fontes: Arial, Times New Roman e Palatino Linotype são as padrão; há também fontes
-          gratuitas incluídas no app (Lora, Merriweather, EB Garamond, Roboto, Open Sans e outras).
-          O tamanho vai de 8 a 40; o padrão é 12, com texto justificado.
+          Fontes: só as que o Gmail tem (Arial, Times New Roman, Georgia, Garamond, Verdana, Tahoma,
+          Trebuchet MS, Arial Narrow, Arial Black, Comic Sans MS e Courier New), para o e-mail
+          chegar igual para quem recebe. Fonte de versões antigas é trocada pela mais parecida.
+          Títulos, subtítulos e destaque usam a fonte do Corpo e nunca ficam menores que ele; linhas
+          em branco seguidas viram uma só, sem lacunas. O tamanho vai de 8 a 40; o padrão é 12, com
+          texto justificado.
+        </p>
+        <p>
+          <strong>Folha A4:</strong> a quebra de página é automática. Quando o texto chega à margem
+          de baixo, continua no topo da folha seguinte (o parágrafo é dividido na linha certa). A
+          quebra manual (Ctrl+Enter) também leva o resto para a folha seguinte.
         </p>
         <p>
           A setinha no canto do grupo <strong>Parágrafo</strong> abre a janela com recuo à esquerda

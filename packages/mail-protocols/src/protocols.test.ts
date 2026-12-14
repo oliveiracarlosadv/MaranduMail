@@ -326,6 +326,70 @@ describe('SMTP', () => {
   });
 });
 
+describe('Enviar: tela liberada logo após o SMTP', () => {
+  it('responde quando o SMTP aceita; a cópia em Enviados sobe depois', async () => {
+    const order: string[] = [];
+    let inData = false;
+    const smtp = () =>
+      fakeServer('220 pronto\r\n', (line) => {
+        if (inData) {
+          if (line === '.') {
+            inData = false;
+            order.push('smtp-aceitou');
+            return '250 aceito\r\n';
+          }
+          return undefined;
+        }
+        if (line.startsWith('EHLO')) return '250-ola\r\n250 AUTH PLAIN\r\n';
+        if (line.startsWith('AUTH')) return '235 ok\r\n';
+        if (line === 'DATA') {
+          inData = true;
+          return '354 vai\r\n';
+        }
+        if (line === 'QUIT') return '221 tchau\r\n';
+        return '250 ok\r\n';
+      });
+    let imap: ReturnType<typeof imapServer> | undefined;
+    const svc = new MailService(async (addr) =>
+      addr.host.startsWith('smtp')
+        ? smtp().transport
+        : (imap = imapServer({ uids: [1] })).transport,
+    );
+    const acc: AccountConfig = {
+      email: 'ana@exemplo.com',
+      incoming: {
+        protocol: 'imap',
+        host: 'imap.exemplo.com',
+        port: 993,
+        security: 'tls',
+        username: 'ana@exemplo.com',
+      },
+      outgoing: {
+        host: 'smtp.exemplo.com',
+        port: 465,
+        security: 'tls',
+        username: 'ana@exemplo.com',
+      },
+    };
+    const raw = 'Subject: t\r\n\r\n' + 'A'.repeat(200_000) + '\r\n';
+    const r = await svc.send(
+      acc,
+      { password: 'x' },
+      {
+        from: 'ana@exemplo.com',
+        recipients: ['b@exemplo.com'],
+        rawBase64: btoa(raw),
+        saveToSent: true,
+      },
+    );
+    order.push('tela-liberada');
+    expect(r).toEqual({ savedToSent: false, savingToSent: true });
+    expect(await svc.lastSentCopy).toBe(true);
+    expect(order).toEqual(['smtp-aceitou', 'tela-liberada']);
+    expect(imap!.appended.some((l) => l.includes('"Enviados"'))).toBe(true);
+  });
+});
+
 describe('Configuração automática', () => {
   const xml = `<clientConfig><emailProvider id="x"><displayName>Exemplo</displayName>
     <incomingServer type="imap"><hostname>imap.%EMAILDOMAIN%</hostname><port>993</port><socketType>SSL</socketType><username>%EMAILADDRESS%</username></incomingServer>

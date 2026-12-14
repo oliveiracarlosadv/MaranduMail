@@ -373,8 +373,9 @@ export class MailService {
     acc: AccountConfig,
     cred: Credentials,
     req: { from: string; recipients: string[]; rawBase64: string; saveToSent: boolean },
-  ): Promise<{ savedToSent: boolean }> {
-    const raw = new TextDecoder('latin1').decode(fromB64(req.rawBase64));
+  ): Promise<{ savedToSent: boolean; savingToSent?: boolean }> {
+    const bytes = fromB64(req.rawBase64);
+    const raw = new TextDecoder('latin1').decode(bytes);
     await this.smtp(acc, cred, (c) => c.send(req.from, req.recipients, raw));
     if (
       !req.saveToSent ||
@@ -382,14 +383,24 @@ export class MailService {
       /gmail\.com$|googlemail\.com$/i.test(acc.incoming.host)
     )
       return { savedToSent: false };
+    // A cópia em Enviados sobe em segundo plano: o e-mail já foi entregue ao servidor SMTP,
+    // e não faz sentido segurar a tela enquanto os anexos sobem de novo pelo IMAP.
+    this.lastSentCopy = this.saveSentCopy(acc, cred, bytes);
+    return { savedToSent: false, savingToSent: true };
+  }
+
+  /** Última cópia em Enviados em andamento (para testes e para quem quiser esperar). */
+  lastSentCopy: Promise<boolean> | null = null;
+
+  private async saveSentCopy(acc: AccountConfig, cred: Credentials, bytes: Uint8Array) {
     try {
       await this.imap(acc, cred, async (c) => {
         const sent = (await c.listFolders()).find((f) => f.role === 'sent');
-        if (sent) await c.append(sent.path, fromB64(req.rawBase64));
+        if (sent) await c.append(sent.path, bytes);
       });
-      return { savedToSent: true };
+      return true;
     } catch {
-      return { savedToSent: false };
+      return false;
     }
   }
 }

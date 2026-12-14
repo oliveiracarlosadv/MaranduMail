@@ -378,7 +378,7 @@ export function createImapAdapter(
     },
 
     async send({ mime, from, recipients }) {
-      const r = await call<{ savedToSent: boolean }>('send', {
+      const r = await call<{ savedToSent: boolean; savingToSent?: boolean }>('send', {
         req: {
           from,
           recipients,
@@ -386,7 +386,13 @@ export function createImapAdapter(
           saveToSent: true,
         },
       });
-      return { id: r.savedToSent ? 'salvo-em-enviados' : 'enviado' };
+      return {
+        id: r.savedToSent
+          ? 'salvo-em-enviados'
+          : r.savingToSent
+            ? 'salvando-em-enviados'
+            : 'enviado',
+      };
     },
 
     async getAttachment(messageId, attachmentId) {

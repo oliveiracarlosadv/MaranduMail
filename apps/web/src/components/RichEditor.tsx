@@ -60,8 +60,9 @@ import { Link } from 'react-router';
 import { textToEditorHtml } from '../lib/email-out';
 import { ParagraphDialog } from './ParagraphDialog';
 import { EditorRulers } from './EditorRulers';
-import { ALL_FONTS, FONT_GROUPS } from '../lib/fonts';
+import { FONT_GROUPS, toGmailFont } from '../lib/fonts';
 import { changeCase, PageBreak, sortSelection, WordFormat, type PageLayout } from './editor-format';
+import { AutoPagination, setPaginationPage } from './auto-pagination';
 
 /** Fontes do editor (padrão, gratuitas e do sistema). */
 export { FONT_GROUPS } from '../lib/fonts';
@@ -438,7 +439,7 @@ function Ribbon({
     indent?: number;
     border?: string | null;
   };
-  const family = ALL_FONTS.find((f) => f.stack === ts.fontFamily)?.stack ?? '';
+  const family = ts.fontFamily ? toGmailFont(ts.fontFamily) : '';
   const blockSize = styles[STYLES.find((x) => x.id === currentStyle(editor))?.key ?? 'corpo'].size;
   const size = Number(ts.fontSize?.replace('pt', '')) || blockSize || DEFAULT_SIZE;
   // Texto digitado no tamanho da fonte (null = mostra o tamanho atual do texto).
@@ -1441,6 +1442,7 @@ export function RichEditor({
       Placeholder.configure({ placeholder }),
       WordFormat,
       PageBreak,
+      AutoPagination,
     ],
     content: initialHtml,
     shouldRerenderOnTransaction: true,
@@ -1464,6 +1466,11 @@ export function RichEditor({
     if (editor && initialHtml !== editor.getHTML())
       editor.commands.setContent(initialHtml, { emitUpdate: false });
   }, [initialHtml, editor]);
+
+  // Quebra de página automática: só com a folha A4 (diz à extensão qual folha está em uso).
+  useEffect(() => {
+    if (editor) setPaginationPage(editor, page);
+  }, [editor, page]);
 
   // Pincel de formatação: ao soltar o mouse sobre um trecho, copia a formatação guardada.
   useEffect(() => {

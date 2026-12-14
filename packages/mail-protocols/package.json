@@ -1,6 +1,6 @@
 {
   "name": "@marandu/mail-protocols",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "type": "module",
   "description": "IMAP, POP3, SMTP e configuração automática, sobre um transporte genérico (usado pelo app de computador).",

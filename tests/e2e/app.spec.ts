@@ -593,3 +593,85 @@ test('Pastas: menu "Mover para" lista as pastas e oferece "Nova pasta"', async (
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
 });
+
+test('Folha A4: quebra de página automática (nada passa da margem de baixo)', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const req = indexedDB.open('marandu-mail');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('accounts', 'readwrite');
+          tx.objectStore('accounts').put({
+            id: 'imap:teste@exemplo.com',
+            kind: 'imap',
+            email: 'teste@exemplo.com',
+            displayName: '',
+            color: '#3b5b2e',
+            isDefault: true,
+            status: 'ok',
+            createdAt: Date.now(),
+          });
+          tx.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'Escrever' }).first().click();
+  const box = page.getByRole('textbox', { name: 'Mensagem' });
+  await box.click();
+  await page.getByRole('tab', { name: 'Layout' }).click();
+  await page.getByRole('radio', { name: 'A4 Retrato' }).click();
+  const frase =
+    'No processo, tem uma advogada que se habilitou de forma dativa, nomeada pelo juiz para defender pessoa sem condições financeiras. ';
+  // Cerca de três folhas de texto, com parágrafos longos (que precisam ser divididos).
+  await page.evaluate((t) => {
+    const ed = document.querySelector('.marandu-editor') as HTMLElement & {
+      editor?: { commands: { setContent: (h: string) => void } };
+    };
+    const html = Array.from({ length: 24 }, (_, i) => `<p>${i + 1}. ${t.repeat(4)}</p>`).join('');
+    ed.editor?.commands.setContent(html);
+  }, frase);
+  await page.waitForTimeout(400);
+  const r = await page.evaluate(() => {
+    const MM = 96 / 25.4;
+    const H = 297 * MM;
+    const M = 20 * MM;
+    const ed = document.querySelector('.marandu-editor') as HTMLElement;
+    const top = ed.getBoundingClientRect().top;
+    const rects: DOMRect[] = [];
+    const walk = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      rects.push(...range.getClientRects());
+    }
+    const bad: number[] = [];
+    for (const rc of rects) {
+      if (rc.height === 0 || rc.width === 0) continue;
+      const y0 = rc.top - top;
+      const y1 = rc.bottom - top;
+      const k = Math.floor(y0 / H);
+      if (y0 < k * H + M - 2 || y1 > k * H + H - M + 2) bad.push(Math.round(y0), Math.round(y1));
+    }
+    return {
+      bad: bad.length,
+      list: bad.slice(0, 12),
+      H: Math.round(H),
+      spacers: document.querySelectorAll('.auto-quebra').length,
+      pages: Math.round(ed.offsetHeight / H),
+    };
+  });
+  await page
+    .locator('.auto-quebra')
+    .first()
+    .evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: 'test-results/a4.png' });
+  expect(r.bad).toBe(0);
+  expect(r.spacers).toBeGreaterThan(0);
+  expect(r.pages).toBeGreaterThanOrEqual(2);
+});

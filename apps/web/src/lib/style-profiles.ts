@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db';
-import { STANDARD_FONTS } from './fonts';
+import { GMAIL_FONTS, toGmailFont } from './fonts';
 
 export type StyleKey =
   | 'corpo'
@@ -81,7 +81,12 @@ export interface StyleProfile {
   updatedAt: number;
 }
 
-const [ARIAL, TIMES, PALATINO] = STANDARD_FONTS.map((f) => f.stack) as [string, string, string];
+const stackOf = (n: string) => GMAIL_FONTS.find((f) => f.name === n)!.stack;
+const [ARIAL, TIMES, GEORGIA] = ['Arial', 'Times New Roman', 'Georgia'].map(stackOf) as [
+  string,
+  string,
+  string,
+];
 
 const base = (font: string): TextStyleDef => ({
   font,
@@ -158,8 +163,8 @@ export const PRESETS: { name: string; styles: Record<StyleKey, TextStyleDef> }[]
     ),
   },
   {
-    name: 'Clássico (Palatino Linotype)',
-    styles: preset(PALATINO, { size: 12, align: 'justify', lineHeight: 1.3 }, '#5B2C06'),
+    name: 'Clássico (Georgia)',
+    styles: preset(GEORGIA, { size: 12, align: 'justify', lineHeight: 1.3 }, '#5B2C06'),
   },
 ];
 
@@ -168,7 +173,7 @@ export const DEFAULT_STYLES = PRESETS[0]!.styles;
 /** Declarações CSS de um estilo. `block` inclui espaçamento, recuo e alinhamento. */
 export function styleCss(d: TextStyleDef, block = true): string {
   const css = [
-    `font-family:${d.font}`,
+    `font-family:${toGmailFont(d.font)}`,
     `font-size:${d.size}pt`,
     `font-weight:${d.bold ? 'bold' : 'normal'}`,
     `font-style:${d.italic ? 'italic' : 'normal'}`,
@@ -188,13 +193,34 @@ export function styleCss(d: TextStyleDef, block = true): string {
   return css.join(';');
 }
 
+/**
+ * Texto uniforme: títulos, subtítulos e destaque usam a fonte do Corpo e nunca ficam menores
+ * que ele (no Gmail, fontes e tamanhos misturados parecem erro). Negrito, maiúsculas, cor,
+ * alinhamento, espaçamento e fundo de cada estilo continuam valendo.
+ */
+export function uniformStyles(
+  styles: Record<StyleKey, TextStyleDef>,
+): Record<StyleKey, TextStyleDef> {
+  const body = styles.corpo;
+  const out = { ...styles };
+  for (const k of STYLE_KEYS)
+    if (k !== 'corpo')
+      out[k] = { ...styles[k], font: body.font, size: Math.max(styles[k].size, body.size) };
+  return out;
+}
+
 /** Folha de estilos do editor para o perfil (dentro de `.marandu-perfil`). */
-export function profileCss(styles: Record<StyleKey, TextStyleDef>): string {
+export function profileCss(raw: Record<StyleKey, TextStyleDef>): string {
+  const styles = uniformStyles(raw);
   const scope = '.marandu-perfil .marandu-editor';
   const rules = [`${scope}{${styleCss(styles.corpo, false)}}`];
   for (const k of STYLE_KEYS) rules.push(`${scope} ${STYLE_SELECTOR[k]}{${styleCss(styles[k])}}`);
   // Dentro de listas e tabelas, o parágrafo não leva espaçamento nem recuo de primeira linha.
   rules.push(`${scope} li p,${scope} td p,${scope} th p{margin:0;text-indent:0}`);
+  // Linha em branco (Enter sem texto): só uma linha, sem o espaçamento do parágrafo.
+  rules.push(
+    `${scope} p:has(> br.ProseMirror-trailingBreak:only-child){margin-top:0;margin-bottom:0}`,
+  );
   return rules.join('\n');
 }
 

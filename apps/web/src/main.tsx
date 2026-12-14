@@ -4,7 +4,6 @@ import { BrowserRouter } from 'react-router';
 import { App } from './App';
 import { isDesktop } from './lib/desktop';
 import { DownloadPage } from './pages/DownloadPage';
-import './fonts-free';
 import './styles.css';
 
 // No GitHub Pages, o 404.html da raiz é o app. Endereços fora de /app/ voltam para o portal.

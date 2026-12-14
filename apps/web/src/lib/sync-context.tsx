@@ -132,6 +132,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     setAfterSend(() => {
       void schedulerRef.current?.trigger('send');
       window.setTimeout(() => void schedulerRef.current?.trigger('send'), 10_000);
+      // Com anexos grandes a cópia em Enviados demora a subir: confere mais uma vez.
+      window.setTimeout(() => void schedulerRef.current?.trigger('send'), 40_000);
     });
     return () => setAfterSend(null);
   }, []);

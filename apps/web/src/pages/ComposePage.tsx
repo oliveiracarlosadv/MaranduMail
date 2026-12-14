@@ -317,7 +317,15 @@ export function ComposePage() {
       setStatus({ kind: 'error', text: 'Entre novamente na conta (aviso no topo) para enviar.' });
       return;
     }
-    setStatus({ kind: 'sending' });
+    setStatus({
+      kind: 'sending',
+      text:
+        totalSize > 2 * 1024 * 1024
+          ? `Enviando com ${files.length} anexo(s) (${(totalSize / 1024 / 1024).toFixed(1).replace('.', ',')} MB). O tempo depende da velocidade de envio da sua internet.`
+          : 'Enviando…',
+    });
+    // Sincroniza já, no clique (e de novo quando o servidor aceitar o e-mail).
+    requestSyncAfterSend();
     try {
       const p = await prepare('Enviar');
       if (!p) return;

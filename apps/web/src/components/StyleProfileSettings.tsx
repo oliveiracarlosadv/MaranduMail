@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Copy, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { db } from '../lib/db';
-import { FONT_GROUPS } from '../lib/fonts';
+import { FONT_GROUPS, toGmailFont } from '../lib/fonts';
 import {
   activateProfile,
   createProfile,
@@ -101,8 +101,8 @@ function StyleEditor({ profile, k }: { profile: StyleProfile; k: StyleKey }) {
             <select
               id={id('fonte')}
               className={`${field} w-52`}
-              value={d.font}
-              style={{ fontFamily: d.font }}
+              value={toGmailFont(d.font)}
+              style={{ fontFamily: toGmailFont(d.font) }}
               onChange={(e) => set({ font: e.target.value })}
             >
               {FONT_GROUPS.map(([g, fonts]) => (
@@ -394,9 +394,9 @@ export function StyleProfileSettings() {
         ))}
       </div>
       <p className="text-xs text-muted-foreground">
-        As mudanças são salvas na hora e valem para o editor e para os e-mails enviados. As fontes
-        gratuitas vêm no app; quem recebe vê a fonte se ela estiver no computador dele, ou uma
-        parecida. Arial, Times New Roman e Palatino Linotype são as mais seguras.
+        As mudanças são salvas na hora e valem para o editor e para os e-mails enviados. Só há as
+        fontes que o Gmail tem, para o e-mail chegar igual. Títulos, subtítulos e destaque usam a
+        fonte do Corpo e nunca ficam menores que ele: o texto fica uniforme.
       </p>
     </div>
   );

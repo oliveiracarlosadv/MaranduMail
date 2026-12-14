@@ -254,3 +254,13 @@ body {
 .marandu-perfil .marandu-editor p[data-contextual]:has(+ p[data-contextual]) {
   margin-bottom: 0;
 }
+
+/* Quebra de página automática (só na tela): espaço até a folha seguinte. */
+.marandu-editor .auto-quebra {
+  pointer-events: none;
+  user-select: none;
+}
+/* Na folha A4, a quebra manual vira só uma marca fina (o espaço vem da paginação). */
+.folha-a4 .marandu-editor div[data-page-break] {
+  margin: 0;
+}

@@ -1,6 +1,13 @@
 import { base64ToBytes } from '../providers/encoding';
 import type { OutgoingAttachment } from '../providers/mime';
-import { DEFAULT_STYLES, styleCss, type StyleKey, type TextStyleDef } from './style-profiles';
+import { toGmailFont } from './fonts';
+import {
+  DEFAULT_STYLES,
+  styleCss,
+  uniformStyles,
+  type StyleKey,
+  type TextStyleDef,
+} from './style-profiles';
 
 export type InlineImage = OutgoingAttachment & { contentId: string };
 
@@ -11,8 +18,9 @@ export type InlineImage = OutgoingAttachment & { contentId: string };
 export function toEmailHtml(
   editorHtml: string,
   page: 'livre' | 'a4-retrato' | 'a4-paisagem' = 'livre',
-  styles: Record<StyleKey, TextStyleDef> = DEFAULT_STYLES,
+  rawStyles: Record<StyleKey, TextStyleDef> = DEFAULT_STYLES,
 ): { html: string; inlineImages: InlineImage[] } {
+  const styles = uniformStyles(rawStyles);
   const FONT = styleCss(styles.corpo, false);
   const doc = new DOMParser().parseFromString(`<body>${editorHtml}</body>`, 'text/html');
   const add = (el: Element, css: string) => {
@@ -20,6 +28,18 @@ export function toEmailHtml(
     el.setAttribute('style', old ? `${css};${old}` : css);
   };
 
+  // Só fontes que o Gmail tem: qualquer outra vira a mais parecida.
+  doc.querySelectorAll<HTMLElement>('[style*="font-family"]').forEach((el) => {
+    el.style.fontFamily = toGmailFont(el.style.fontFamily);
+  });
+  // Linhas em branco: tira as do começo e do fim e junta as seguidas numa só (sem lacunas).
+  const isBlank = (el: Element | null) =>
+    !!el && el.tagName === 'P' && !el.textContent?.trim() && !el.querySelector('img');
+  for (const p of [...doc.body.children]) {
+    if (!isBlank(p)) continue;
+    const prev = p.previousElementSibling;
+    if (!prev || isBlank(prev) || !p.nextElementSibling) p.remove();
+  }
   // "Pelo menos X pt": muitos leitores de e-mail não entendem max(); vai o valor em pontos.
   doc
     .querySelectorAll('[style*="max(1.15em"]')
@@ -38,11 +58,14 @@ export function toEmailHtml(
     }
   });
   doc.querySelectorAll('p').forEach((p) => {
+    const blank = !p.textContent?.trim() && !p.querySelector('img');
     add(
       p,
       p.closest('td,th,li')
         ? 'margin:0'
-        : styleCss(p.getAttribute('data-estilo') === 'destaque' ? styles.destaque : styles.corpo),
+        : blank
+          ? `${styleCss(styles.corpo, false)};margin:0`
+          : styleCss(p.getAttribute('data-estilo') === 'destaque' ? styles.destaque : styles.corpo),
     );
     if (!p.textContent?.trim() && !p.querySelector('img,br'))
       p.appendChild(doc.createElement('br'));

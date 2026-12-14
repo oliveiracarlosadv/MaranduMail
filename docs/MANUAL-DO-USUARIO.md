@@ -107,7 +107,7 @@ O e-mail que você começa e não envia fica salvo sozinho em **Rascunhos**, pou
 
 ### Estilos, fontes, parágrafo e régua
 
-Em **Configurações → Estilos do editor**, salve o seu perfil (Títulos 1–3, Subtítulos 1–3, Texto destacado e Corpo), com fonte, tamanho, alinhamento, espaçamento e recuos. Modelos prontos: Padrão (Arial), Jurídico (Times New Roman) e Clássico (Palatino Linotype). Tamanho de 8 a 40, padrão 12, justificado. A setinha do grupo **Parágrafo** abre recuos, primeira linha/deslocamento e espaçamentos; as réguas (em cm) ficam em cima e na lateral, com marcadores arrastáveis.
+Em **Configurações → Estilos do editor**, salve o seu perfil (Títulos 1–3, Subtítulos 1–3, Texto destacado e Corpo), com fonte, tamanho, alinhamento, espaçamento e recuos. Modelos prontos: Padrão (Arial), Jurídico (Times New Roman) e Clássico (Georgia). Fontes: só as que o Gmail tem (Arial, Times New Roman, Georgia, Garamond, Verdana, Tahoma, Trebuchet MS, Arial Narrow, Arial Black, Comic Sans MS e Courier New). Títulos, subtítulos e destaque usam a fonte do Corpo e nunca ficam menores que ele; linhas em branco seguidas viram uma só. Na folha A4 a quebra de página é automática: ao chegar à margem de baixo, o texto continua no topo da folha seguinte. Tamanho de 8 a 40, padrão 12, justificado. A setinha do grupo **Parágrafo** abre recuos, primeira linha/deslocamento e espaçamentos; as réguas (em cm) ficam em cima e na lateral, com marcadores arrastáveis.
 
 ### Programar, imprimir e confirmação de leitura
 

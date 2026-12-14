@@ -1,3 +1,4 @@
+import { GMAIL_FONTS, toGmailFont } from './fonts';
 import { describe, expect, it } from 'vitest';
 import { buildMime } from '../providers/mime';
 import { htmlToPlainText, textToEditorHtml, toEmailHtml } from './email-out';
@@ -15,9 +16,37 @@ describe('editor → e-mail', () => {
     expect(html).toContain('<strong>Olá</strong>');
     expect(html).toContain('color: #ff0000');
     expect(html).toContain('text-align: center');
-    expect(html).toMatch(/<p style="[^"]*margin:0pt 0 8pt 0cm[^"]*"><br><\/p>/);
+    expect(html).toMatch(/<p style="[^"]*;margin:0"><br><\/p>/);
     expect(html).toMatch(/<table[^>]*border-collapse:collapse/);
     expect(html).toMatch(/<td[^>]*border:1px solid #b5b5b5/);
+  });
+
+  it('Gmail: sem lacunas, fontes do Gmail e texto uniforme', () => {
+    const juridico = PRESETS.find((p) => p.name.startsWith('Jurídico'))!.styles;
+    const styles = {
+      ...juridico,
+      titulo1: { ...juridico.titulo1, font: 'Arial, sans-serif', size: 10 },
+      destaque: { ...juridico.destaque, font: '"Palatino Linotype", serif', size: 9 },
+    };
+    const { html } = toEmailHtml(
+      '<p></p><p>Início</p><p></p><p></p><p></p><p></p><h1>Título</h1>' +
+        '<p data-estilo="destaque">Destaque</p><p><span style="font-family: Lora, Georgia, serif">x</span></p><p></p>',
+      'livre',
+      styles,
+    );
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const ps = [...doc.querySelectorAll('div > p, div > h1')];
+    // Linhas em branco: nenhuma no começo/fim; quatro seguidas viram uma, sem espaçamento.
+    expect(ps.map((e) => e.textContent || '∅')).toEqual(['Início', '∅', 'Título', 'Destaque', 'x']);
+    expect((ps[1] as HTMLElement).style.margin).toBe('0px');
+    // Título e destaque na fonte do Corpo (Times) e nunca menores que ele (12 pt).
+    for (const el of [ps[2], ps[3]] as HTMLElement[]) {
+      expect(el.style.fontFamily).toContain('Times New Roman');
+      expect(el.style.fontSize).toBe('12pt');
+    }
+    // Fonte que o Gmail não tem vira a mais parecida.
+    expect(html).not.toMatch(/Lora|Palatino/);
+    expect((doc.querySelector('span') as HTMLElement).style.fontFamily).toContain('Georgia');
   });
 
   it('imagens coladas viram anexos embutidos (cid) e vão como multipart/related', () => {
@@ -58,5 +87,17 @@ describe('editor → e-mail', () => {
   it('gera o texto puro e converte texto em parágrafos escapados', () => {
     expect(htmlToPlainText('<p>Linha 1</p><ul><li><p>item</p></li></ul>')).toBe('Linha 1\n• item');
     expect(textToEditorHtml('a<b\nc')).toBe('<p>a&lt;b</p><p>c</p>');
+  });
+});
+
+describe('fontes do Gmail', () => {
+  it('troca qualquer fonte pela mais parecida que o Gmail tem', () => {
+    expect(toGmailFont('"Palatino Linotype", Palatino, serif')).toContain('Georgia');
+    expect(toGmailFont('Calibri, Carlito, sans-serif')).toContain('Arial');
+    expect(toGmailFont('"EB Garamond", serif')).toContain('Garamond');
+    expect(toGmailFont('Tinos, serif')).toContain('Times New Roman');
+    expect(toGmailFont('Consolas')).toContain('Courier New');
+    expect(toGmailFont('Verdana')).toBe('Verdana, sans-serif');
+    expect(GMAIL_FONTS.map((f) => f.name)).not.toContain('Palatino Linotype');
   });
 });

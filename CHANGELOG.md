@@ -2,6 +2,23 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.1] - 2026-12-14
+
+### Adicionado
+
+- **Quebra de página automática** na folha A4 (só na tela): o que passa da margem de baixo continua no topo da folha seguinte; parágrafos longos são divididos na linha certa.
+
+### Alterado
+
+- **Fontes:** só as do Gmail; as demais viram a mais parecida ao enviar (Palatino → Georgia etc.). Removidas as fontes empacotadas (@fontsource).
+- **Texto uniforme no e-mail e no editor:** títulos, subtítulos e destaque na fonte do Corpo e nunca menores que ele.
+- **Enviar:** sincroniza no clique; a resposta vem depois do SMTP e a cópia em Enviados (IMAP APPEND) sobe em segundo plano. Sincroniza de novo em 10 s e 40 s.
+
+### Corrigido
+
+- Lacunas no Gmail: linhas em branco seguidas viram uma só, sem margem; tiradas as do começo e do fim.
+- Menu “Mover para…” transparente (cor de tema inexistente).
+
 ## [0.9.0] - 2026-12-14
 
 ### Adicionado

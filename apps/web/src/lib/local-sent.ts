@@ -68,7 +68,7 @@ export function setAfterSend(fn: (() => void) | null): void {
   afterSend = fn;
 }
 
-/** Depois de enviar: sincroniza já (e de novo em 10 s, para servidores que demoram a pôr em Enviados). */
+/** Sincroniza já (no clique em Enviar) e de novo em 10 s e 40 s, enquanto a cópia sobe para Enviados. */
 export function requestSyncAfterSend(): void {
   afterSend?.();
 }

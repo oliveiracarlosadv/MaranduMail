@@ -11,6 +11,18 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.1',
+    date: '2026-12-14',
+    items: [
+      'Folha A4: quebra de página automática. Ao chegar à margem de baixo, o texto continua no topo da folha seguinte.',
+      'E-mail no Gmail sem lacunas: linhas em branco seguidas viram uma só, sem espaçamento extra.',
+      'Texto uniforme: títulos, subtítulos e destaque usam a fonte do Corpo e nunca ficam menores que ele.',
+      'Só as fontes que o Gmail tem. Fontes antigas (como Palatino) viram a mais parecida (Georgia).',
+      'Enviar: a sincronização começa no clique, e a tela libera assim que o servidor aceita o e-mail (a cópia em Enviados sobe em segundo plano). Bem mais rápido com anexos.',
+      'O menu “Mover para…” não fica mais transparente.',
+    ],
+  },
+  {
     version: '0.9.0',
     date: '2026-12-14',
     items: [

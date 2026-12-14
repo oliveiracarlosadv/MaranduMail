@@ -132,7 +132,7 @@ export function MoveToFolder({
             ref={panel}
             role="menu"
             aria-label="Mover para pasta"
-            className="fixed z-50 w-68 overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-lg"
+            className="fixed z-50 overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-xl"
             style={{ top: pos.top, left: pos.left, width: 272 }}
             onClick={(e) => e.stopPropagation()}
           >
