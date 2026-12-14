@@ -89,8 +89,12 @@ test('muda o intervalo de sincronização', async ({ page }) => {
   await page.goto('./configuracoes');
   await skipWelcome(page);
   await page.getByLabel('Verificar novos e-mails a cada').selectOption('10');
-  await page.goto('./painel');
-  await expect(page.getByText(/a cada 10 min/)).toBeVisible();
+  await expect(page.getByLabel('Verificar novos e-mails a cada')).toHaveValue('10');
+  // A escolha é gravada em segundo plano: recarrega até o Painel mostrá-la.
+  await expect(async () => {
+    await page.goto('./painel');
+    await expect(page.getByText(/a cada 10 min/)).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
 });
 
 test('faz backup (download) e o arquivo é válido', async ({ page }) => {
@@ -780,4 +784,56 @@ test('Lista: mostra 200 e carrega os mais antigos sob pedido', async ({ page }, 
   await page.getByRole('button', { name: 'Mostrar mais antigos (50 restantes)' }).click();
   await expect(page.getByText('Mensagem 1', { exact: true })).toBeAttached();
   await expect(page.getByRole('button', { name: /Mostrar mais antigos/ })).toHaveCount(0);
+});
+
+test('Colar texto enorme na folha A4 não trava a digitação', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  test.setTimeout(60_000);
+  await page.goto('./');
+  await skipWelcome(page);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const req = indexedDB.open('marandu-mail');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('accounts', 'readwrite');
+          tx.objectStore('accounts').put({
+            id: 'imap:teste@exemplo.com',
+            kind: 'imap',
+            email: 'teste@exemplo.com',
+            displayName: '',
+            color: '#3b5b2e',
+            isDefault: true,
+            status: 'ok',
+            createdAt: Date.now(),
+          });
+          tx.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'Escrever' }).first().click();
+  const box = page.getByRole('textbox', { name: 'Mensagem' });
+  await box.click();
+  await page.getByRole('tab', { name: 'Layout' }).click();
+  await page.getByRole('radio', { name: 'A4 Retrato' }).click();
+  await box.click();
+  // Um parágrafo de ~190 mil caracteres (como um documento colado de uma vez).
+  await page.evaluate(() => {
+    const par =
+      'Juízo pode expedir mandado de prisão para cumprimento da lei penal a qualquer momento. ';
+    const dt = new DataTransfer();
+    dt.setData('text/plain', par.repeat(2200));
+    document
+      .querySelector('.marandu-editor')!
+      .dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }),
+      );
+  });
+  await page.waitForTimeout(1500);
+  const t0 = Date.now();
+  await page.keyboard.type('abcdefghij');
+  expect(Date.now() - t0).toBeLessThan(5000); // antes: travava por minutos
+  await expect(page.locator('.auto-quebra').first()).toBeAttached();
+  await expect(page.getByText('Algo deu errado nesta tela')).toHaveCount(0);
 });

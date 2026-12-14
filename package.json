@@ -1,6 +1,6 @@
 {
   "name": "marandu-mail",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "private": true,
   "description": "MARANDU MAIL — cliente de e-mail universal, open source, que roda no navegador.",
   "license": "MIT",

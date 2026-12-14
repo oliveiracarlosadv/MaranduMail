@@ -11,6 +11,13 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.4',
+    date: '2026-12-14',
+    items: [
+      'Colar textos muito grandes não trava mais o Escrever: a digitação continua rápida mesmo com documentos enormes na folha A4.',
+    ],
+  },
+  {
     version: '0.9.3',
     date: '2026-12-14',
     items: [

@@ -1,7 +1,7 @@
 {
   "name": "@marandu/desktop",
   "productName": "MARANDU MAIL",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "private": true,
   "description": "MARANDU MAIL para computador: qualquer e-mail por IMAP, POP3 e SMTP.",
   "author": {

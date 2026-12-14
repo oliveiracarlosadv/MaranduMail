@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.4] - 2026-12-14
+
+### Corrigido
+
+- **Travamento ao colar textos muito grandes** (folha A4): a quebra de página automática usava `posAtCoords`, que mede letra por letra; num parágrafo de 100 mil caracteres cada tecla levava ~22 s. Agora a linha é achada por busca binária (~17 medições) e o recálculo das folhas espera uma pausa de 150 ms na digitação. Mesmo parágrafo: 5 teclas em ~0,04 s.
+
+### Interno
+
+- `scripts/instaladores-locais-drive.sh`: gera os 4 instaladores neste computador e os põe no Drive antes do envio ao GitHub.
+
 ## [0.9.3] - 2026-12-14
 
 ### Alterado

@@ -40,7 +40,15 @@ function linesOf(el: HTMLElement): { top: number; bottom: number; left: number }
   const rects = [...range.getClientRects()].filter((r) => r.height > 0 && r.width >= 0);
   const lines: { top: number; bottom: number; left: number }[] = [];
   for (const r of rects) {
-    const same = lines.find((l) => r.top < l.bottom - 1 && r.bottom > l.top + 1);
+    // Os retângulos vêm na ordem de leitura: basta comparar com as últimas linhas.
+    let same: (typeof lines)[number] | undefined;
+    for (let i = lines.length - 1; i >= Math.max(0, lines.length - 3); i--) {
+      const l = lines[i]!;
+      if (r.top < l.bottom - 1 && r.bottom > l.top + 1) {
+        same = l;
+        break;
+      }
+    }
     if (same) {
       same.top = Math.min(same.top, r.top);
       same.bottom = Math.max(same.bottom, r.bottom);
@@ -48,6 +56,65 @@ function linesOf(el: HTMLElement): { top: number; bottom: number; left: number }
     } else lines.push({ top: r.top, bottom: r.bottom, left: r.left });
   }
   return lines.sort((a, b) => a.top - b.top);
+}
+
+/**
+ * Posição no documento do primeiro caractere da linha que começa em `lineTop` (tela).
+ * Busca binária pelos caracteres do bloco: poucas medições mesmo em parágrafos enormes
+ * (o posAtCoords do editor mede letra por letra e travava com textos longos colados).
+ */
+function lineStartPos(view: EditorView, el: HTMLElement, lineTop: number): number | null {
+  const nodes: Text[] = [];
+  const starts: number[] = [];
+  let total = 0;
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode() as Text | null; n; n = walk.nextNode() as Text | null) {
+    if (!n.length || n.parentElement?.closest('.auto-quebra')) continue;
+    nodes.push(n);
+    starts.push(total);
+    total += n.length;
+  }
+  if (!total) return null;
+  const range = document.createRange();
+  const locate = (k: number): [Text, number] => {
+    let lo = 0;
+    let hi = nodes.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (starts[mid]! <= k) lo = mid;
+      else hi = mid - 1;
+    }
+    return [nodes[lo]!, k - starts[lo]!];
+  };
+  /** Topo do caractere k (pula espaços sem caixa, que não têm posição na tela). */
+  const topOf = (k: number): number | null => {
+    for (let j = k; j < Math.min(total, k + 8); j++) {
+      const [n, off] = locate(j);
+      range.setStart(n, off);
+      range.setEnd(n, off + 1);
+      const r = range.getClientRects()[0];
+      if (r && r.height > 0) return r.top;
+    }
+    return null;
+  };
+  let lo = 0;
+  let hi = total - 1;
+  let found = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const t = topOf(mid);
+    if (t !== null && t >= lineTop - 1) {
+      found = mid;
+      hi = mid - 1;
+    } else lo = mid + 1;
+  }
+  if (found < 0) return null;
+  const [n, off] = locate(found);
+  try {
+    return view.posAtDOM(n, off);
+  } catch {
+    return null;
+  }
 }
 
 function collectBlocks(view: EditorView, origin: number): Block[] {
@@ -109,11 +176,11 @@ export function computeSpacers(view: EditorView, pageH: number, margin: number):
           const lb = line.bottom - origin + shift;
           if (lb <= pageEnd + 0.5) continue;
           if (i === 0) break; // nem a primeira linha cabe: o bloco todo desce
-          const at = view.posAtCoords({ left: line.left + 1, top: (line.top + line.bottom) / 2 });
-          if (!at || at.pos <= b.pos + 1 || at.pos >= b.pos + b.node.nodeSize - 1) break;
+          const at = lineStartPos(view, b.el, line.top);
+          if (at === null || at <= b.pos + 1 || at >= b.pos + b.node.nodeSize - 1) break;
           page += 1;
           const h = page * pageH + margin - lt;
-          spacers.push({ pos: at.pos, height: h, inline: true });
+          spacers.push({ pos: at, height: h, inline: true });
           shift += h;
           pageEnd = page * pageH + pageH - margin;
           splitAny = true;
@@ -230,9 +297,19 @@ export const AutoPagination = Extension.create<object, AutoPaginationStorage>({
           },
         },
         view(view) {
+          let wait = 0;
+          let lastDoc = view.state.doc;
           const schedule = () => {
-            if (applying || frame) return;
-            frame = requestAnimationFrame(() => run(view));
+            if (applying || frame || wait) return;
+            // Digitando: espera uma pausa curta para recalcular as folhas (não a cada letra).
+            const typing = view.state.doc !== lastDoc;
+            lastDoc = view.state.doc;
+            if (typing)
+              wait = window.setTimeout(() => {
+                wait = 0;
+                if (!frame) frame = requestAnimationFrame(() => run(view));
+              }, 150);
+            else frame = requestAnimationFrame(() => run(view));
           };
           const ro = new ResizeObserver(schedule);
           ro.observe(view.dom);
@@ -244,6 +321,8 @@ export const AutoPagination = Extension.create<object, AutoPaginationStorage>({
               ro.disconnect();
               if (frame) cancelAnimationFrame(frame);
               frame = 0;
+              window.clearTimeout(wait);
+              wait = 0;
               void lastSig;
             },
           };
