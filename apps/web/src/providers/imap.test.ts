@@ -66,6 +66,11 @@ beforeAll(async () => {
         });
       case 'message':
         return reply({ rawBase64: textToBase64(RAW) });
+      case 'send-progress':
+        return reply({ sent: 50, total: 100, done: false });
+      case 'send':
+        if (body.progressId) await new Promise((r) => setTimeout(r, 500));
+        return reply({ savedToSent: false, savingToSent: true });
       default:
         return reply({ ok: true, savedToSent: true });
     }
@@ -79,6 +84,28 @@ afterEach(() => {
 });
 
 describe('adaptador IMAP (app de computador)', () => {
+  it('envio com barra de progresso: pergunta o andamento e termina em 100%', async () => {
+    const a = mod.createImapAdapter('imap:ana@exemplo.com', 'ana@exemplo.com', servers, () => ({
+      password: 'certa',
+    }));
+    const seen: number[] = [];
+    await a.send({
+      mime: 'Subject: x\r\n\r\noi',
+      from: 'ana@exemplo.com',
+      recipients: ['b@exemplo.com'],
+      onProgress: (f) => seen.push(f),
+    });
+    const send = calls.find((c) => c.op === 'send')!;
+    expect(send.body.progressId).toMatch(/^[a-z0-9-]{8,64}$/);
+    expect(calls.some((c) => c.op === 'send-progress')).toBe(true);
+    expect(seen[0]).toBe(0);
+    expect(seen).toContain(0.5);
+    expect(seen.at(-1)).toBe(1);
+    // A senha nunca vai no pedido de progresso.
+    for (const c of calls.filter((x) => x.op === 'send-progress'))
+      expect(JSON.stringify(c.body)).not.toContain('certa');
+  });
+
   it('converte a sincronização em mensagens, marcações e remoções', async () => {
     const a = mod.createImapAdapter('imap:ana@exemplo.com', 'ana@exemplo.com', servers, () => ({
       password: 'certa',

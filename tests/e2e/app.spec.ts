@@ -675,3 +675,59 @@ test('Folha A4: quebra de página automática (nada passa da margem de baixo)', 
   expect(r.spacers).toBeGreaterThan(0);
   expect(r.pages).toBeGreaterThanOrEqual(2);
 });
+
+test('Salvar contato abre a ficha completa (nome, telefone, empresa…)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const req = indexedDB.open('marandu-mail');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('accounts', 'readwrite');
+          tx.objectStore('accounts').put({
+            id: 'imap:teste@exemplo.com',
+            kind: 'imap',
+            email: 'teste@exemplo.com',
+            displayName: '',
+            color: '#3b5b2e',
+            isDefault: true,
+            status: 'ok',
+            createdAt: Date.now(),
+          });
+          tx.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.reload();
+  await page.getByRole('link', { name: 'Escrever' }).first().click();
+  await page.getByLabel('Para', { exact: true }).fill('Dra. Lia <lia@exemplo.com>');
+  await page.getByRole('button', { name: /lia@exemplo\.com/ }).click();
+  const dlg = page.getByRole('dialog', { name: 'Novo contato' });
+  await expect(dlg.getByLabel('E-mail')).toHaveValue('lia@exemplo.com');
+  await expect(dlg.getByLabel('Nome')).toHaveValue('Dra. Lia');
+  await dlg.getByLabel('Telefone').fill('(91) 99999-0000');
+  await dlg.getByLabel('Empresa').fill('Escritório Lia');
+  await dlg.getByRole('button', { name: 'Salvar contato' }).click();
+  await expect(dlg).toBeHidden();
+  await expect(page.getByRole('button', { name: /lia@exemplo\.com/ })).toBeHidden();
+  const saved = await page.evaluate(
+    () =>
+      new Promise<unknown>((resolve) => {
+        const req = indexedDB.open('marandu-mail');
+        req.onsuccess = () => {
+          const g = req.result
+            .transaction('contacts')
+            .objectStore('contacts')
+            .get('lia@exemplo.com');
+          g.onsuccess = () => resolve(g.result);
+        };
+      }),
+  );
+  expect(saved).toMatchObject({
+    name: 'Dra. Lia',
+    phone: '(91) 99999-0000',
+    company: 'Escritório Lia',
+  });
+});

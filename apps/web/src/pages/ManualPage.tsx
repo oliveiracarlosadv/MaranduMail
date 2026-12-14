@@ -338,9 +338,10 @@ export function ManualPage() {
         </p>
         <p>
           Quem recebe seus e-mails é salvo automaticamente. No Escrever, endereços que ainda não
-          estão nos Contatos aparecem abaixo do Para: clique para salvar com o nome completo. Ao
-          abrir uma mensagem, use <strong>+ Salvar contato</strong>. Ao digitar no Para, Cc ou Cco,
-          os contatos aparecem como sugestão (setas e Enter).
+          estão nos Contatos aparecem abaixo do Para: clique para abrir a ficha do contato. Ao abrir
+          uma mensagem, use <strong>+ Salvar contato</strong>: abre a mesma ficha, já com nome e
+          e-mail, para completar telefone, empresa e observações antes de salvar. Ao digitar no
+          Para, Cc ou Cco, os contatos aparecem como sugestão (setas e Enter).
         </p>
       </Topic>
 
@@ -387,6 +388,11 @@ export function ManualPage() {
           Títulos, subtítulos e destaque usam a fonte do Corpo e nunca ficam menores que ele; linhas
           em branco seguidas viram uma só, sem lacunas. O tamanho vai de 8 a 40; o padrão é 12, com
           texto justificado.
+        </p>
+        <p>
+          <strong>Barra de envio:</strong> quando o e-mail tem anexo, aparece uma barra de 0 a 100%
+          (e o botão mostra “Enviando 42%”). Ela mede o que já saiu para o servidor; os 100%
+          aparecem só quando o servidor confirma que recebeu o e-mail.
         </p>
         <p>
           <strong>Folha A4:</strong> a quebra de página é automática. Quando o texto chega à margem

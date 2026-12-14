@@ -78,13 +78,28 @@ export class SmtpClient {
   }
 
   /** Envia a mensagem MIME pronta. `raw` em texto com CRLF. */
-  async send(from: string, recipients: string[], raw: string): Promise<void> {
+  /**
+   * Envia a mensagem. `onProgress(enviados, total)` é chamado a cada pedaço de 64 KB que sai
+   * (bytes já entregues à conexão); o fim só vale quando o servidor responde 250.
+   */
+  async send(
+    from: string,
+    recipients: string[],
+    raw: string,
+    onProgress?: (sent: number, total: number) => void,
+  ): Promise<void> {
     await this.cmd(`MAIL FROM:<${from}>`, 250, 'O servidor recusou o remetente.');
     for (const r of recipients)
       await this.cmd(`RCPT TO:<${r}>`, [250, 251], `O servidor recusou o destinatário ${r}.`);
     await this.cmd('DATA', 354);
     const body = raw.replace(/\r?\n/g, '\r\n').replace(/^\./gm, '..');
-    await this.wire.write(utf8(body));
+    const bytes = utf8(body);
+    const CHUNK = 64 * 1024;
+    onProgress?.(0, bytes.length);
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+      await this.wire.write(bytes.subarray(i, i + CHUNK));
+      onProgress?.(Math.min(bytes.length, i + CHUNK), bytes.length);
+    }
     await this.wire.write(body.endsWith('\r\n') ? '.\r\n' : '\r\n.\r\n');
     await this.expect(await this.read(), 250, 'O servidor não aceitou a mensagem.');
   }

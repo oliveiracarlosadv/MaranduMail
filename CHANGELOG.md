@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.2] - 2026-12-14
+
+### Adicionado
+
+- **Barra de progresso do envio com anexos** (0–100%), medida pelos bytes que já saíram: SMTP envia em pedaços de 64 KB e o app consulta o andamento (`send-progress`, só números); no Gmail, progresso do upload pelo navegador. 100% só depois da confirmação do servidor (até lá, no máximo 99%).
+
+### Alterado
+
+- **+ Salvar contato** (mensagem aberta e destinatários no Escrever) abre a ficha completa do contato, já com nome e e-mail, em vez de salvar direto.
+
 ## [0.9.1] - 2026-12-14
 
 ### Adicionado

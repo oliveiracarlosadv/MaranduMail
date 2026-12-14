@@ -373,10 +373,11 @@ export class MailService {
     acc: AccountConfig,
     cred: Credentials,
     req: { from: string; recipients: string[]; rawBase64: string; saveToSent: boolean },
+    onProgress?: (sent: number, total: number) => void,
   ): Promise<{ savedToSent: boolean; savingToSent?: boolean }> {
     const bytes = fromB64(req.rawBase64);
     const raw = new TextDecoder('latin1').decode(bytes);
-    await this.smtp(acc, cred, (c) => c.send(req.from, req.recipients, raw));
+    await this.smtp(acc, cred, (c) => c.send(req.from, req.recipients, raw, onProgress));
     if (
       !req.saveToSent ||
       acc.incoming.protocol !== 'imap' ||

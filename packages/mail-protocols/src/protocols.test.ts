@@ -324,6 +324,36 @@ describe('SMTP', () => {
     expect(s.log).toContain('RCPT TO:<b@exemplo.com>');
     expect(data).toContain('..come');
   });
+
+  it('informa o progresso do envio em pedaços, até o total', async () => {
+    let inData = false;
+    const s = fakeServer('220 pronto\r\n', (line) => {
+      if (inData) {
+        if (line === '.') {
+          inData = false;
+          return '250 aceito\r\n';
+        }
+        return undefined;
+      }
+      if (line.startsWith('EHLO')) return '250 ola\r\n';
+      if (line === 'DATA') {
+        inData = true;
+        return '354 vai\r\n';
+      }
+      if (line === 'QUIT') return '221 tchau\r\n';
+      return '250 ok\r\n';
+    });
+    const c = await SmtpClient.open(s.transport, false);
+    const seen: number[] = [];
+    const raw = 'Subject: t\r\n\r\n' + ('B'.repeat(70) + '\r\n').repeat(4000); // ~288 KB
+    await c.send('a@exemplo.com', ['b@exemplo.com'], raw, (sent, total) =>
+      seen.push(Math.round((sent / total) * 100)),
+    );
+    expect(seen[0]).toBe(0);
+    expect(seen.length).toBeGreaterThan(4);
+    expect(seen.at(-1)).toBe(100);
+    expect([...seen].sort((x, y) => x - y)).toEqual(seen); // só sobe
+  });
 });
 
 describe('Enviar: tela liberada logo após o SMTP', () => {

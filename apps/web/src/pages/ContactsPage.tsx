@@ -1,4 +1,4 @@
-import { Button, cn, Input, Label } from '@marandu/ui';
+import { Button, cn, Input } from '@marandu/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Download,
@@ -17,12 +17,11 @@ import {
   deleteContact,
   deleteContacts,
   importContactsFile,
-  renameContact,
   saveContact,
   toVCard,
-  type ContactInput,
 } from '../lib/contacts';
 import { db, type ContactRecord } from '../lib/db';
+import { ContactForm } from '../components/ContactForm';
 
 const coll = new Intl.Collator('pt-BR', { sensitivity: 'base' });
 
@@ -30,102 +29,6 @@ function initials(c: ContactRecord): string {
   const src = c.name || c.email;
   const parts = src.split(/[\s@.]+/).filter(Boolean);
   return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || '?';
-}
-
-const EMPTY: ContactInput = { email: '', name: '', phone: '', company: '', notes: '' };
-
-function ContactForm({ initial, onDone }: { initial: ContactRecord | null; onDone: () => void }) {
-  const [v, setV] = useState<ContactInput>(
-    initial
-      ? {
-          email: initial.email,
-          name: initial.name,
-          phone: initial.phone ?? '',
-          company: initial.company ?? '',
-          notes: initial.notes ?? '',
-        }
-      : EMPTY,
-  );
-  const [error, setError] = useState<string | null>(null);
-  const set = (p: Partial<ContactInput>) => setV((o) => ({ ...o, ...p }));
-  return (
-    <form
-      aria-label={initial ? 'Editar contato' : 'Novo contato'}
-      className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setError(null);
-        (initial ? renameContact(initial.id, v) : saveContact(v))
-          .then(onDone)
-          .catch((err: Error) => setError(err.message));
-      }}
-    >
-      <h2 className="text-base font-semibold sm:col-span-2">
-        {initial ? 'Editar contato' : 'Novo contato'}
-      </h2>
-      <div>
-        <Label htmlFor="ct-name">Nome</Label>
-        <Input
-          id="ct-name"
-          autoFocus
-          value={v.name}
-          maxLength={120}
-          onChange={(e) => set({ name: e.target.value })}
-        />
-      </div>
-      <div>
-        <Label htmlFor="ct-email">E-mail</Label>
-        <Input
-          id="ct-email"
-          type="email"
-          required
-          value={v.email}
-          onChange={(e) => set({ email: e.target.value })}
-        />
-      </div>
-      <div>
-        <Label htmlFor="ct-phone">Telefone</Label>
-        <Input
-          id="ct-phone"
-          type="tel"
-          value={v.phone}
-          maxLength={40}
-          onChange={(e) => set({ phone: e.target.value })}
-        />
-      </div>
-      <div>
-        <Label htmlFor="ct-company">Empresa</Label>
-        <Input
-          id="ct-company"
-          value={v.company}
-          maxLength={120}
-          onChange={(e) => set({ company: e.target.value })}
-        />
-      </div>
-      <div className="sm:col-span-2">
-        <Label htmlFor="ct-notes">Observações</Label>
-        <textarea
-          id="ct-notes"
-          rows={2}
-          maxLength={2000}
-          className="w-full rounded-md border border-input bg-background p-2 text-sm"
-          value={v.notes}
-          onChange={(e) => set({ notes: e.target.value })}
-        />
-      </div>
-      {error && (
-        <p role="alert" className="text-sm text-destructive sm:col-span-2">
-          {error}
-        </p>
-      )}
-      <div className="flex gap-2 sm:col-span-2">
-        <Button type="submit">Salvar contato</Button>
-        <Button type="button" variant="outline" onClick={onDone}>
-          Cancelar
-        </Button>
-      </div>
-    </form>
-  );
 }
 
 export function ContactsPage() {

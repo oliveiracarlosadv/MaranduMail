@@ -11,6 +11,14 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.2',
+    date: '2026-12-14',
+    items: [
+      'Envio com anexo: barra de progresso de 0 a 100%, também no botão (“Enviando 42%”). Os 100% aparecem só quando o servidor confirma que recebeu o e-mail.',
+      '“+ Salvar contato” (na mensagem aberta e no Escrever) abre a ficha do contato para preencher nome, telefone, empresa e observações antes de salvar.',
+    ],
+  },
+  {
     version: '0.9.1',
     date: '2026-12-14',
     items: [

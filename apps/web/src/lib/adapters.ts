@@ -9,6 +9,8 @@ export interface MailAdapter extends EmailProviderAdapter {
     /** Envelope SMTP (usado por IMAP/POP3; o Gmail lê do próprio MIME). */
     from: string;
     recipients: string[];
+    /** Fração já enviada (0 a 1). Chega a 1 só quando o servidor aceita o e-mail. */
+    onProgress?: (fraction: number) => void;
   }): Promise<{ id: string }>;
   getAttachment(messageId: string, attachmentId: string): Promise<Uint8Array>;
   /** Move para uma pasta qualquer (id da pasta). `fromId` = pasta de onde sai. */

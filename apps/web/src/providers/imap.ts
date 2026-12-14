@@ -377,15 +377,38 @@ export function createImapAdapter(
       return { id: r.path, name: r.name };
     },
 
-    async send({ mime, from, recipients }) {
-      const r = await call<{ savedToSent: boolean; savingToSent?: boolean }>('send', {
-        req: {
-          from,
-          recipients,
-          rawBase64: bytesToBase64(new TextEncoder().encode(mime)),
-          saveToSent: true,
-        },
-      });
+    async send({ mime, from, recipients, onProgress }) {
+      const progressId = onProgress ? crypto.randomUUID() : undefined;
+      let timer = 0;
+      if (progressId && onProgress) {
+        onProgress(0);
+        // Pergunta ao app quantos bytes já saíram (o envio é feito no processo principal).
+        const poll = async () => {
+          const p = await desktopApi<{ sent: number; total: number; done: boolean } | null>(
+            'send-progress',
+            { progressId },
+          ).catch(() => null);
+          if (p && p.total > 0 && !p.done) onProgress(Math.min(0.99, p.sent / p.total));
+          if (timer) timer = window.setTimeout(() => void poll(), 200);
+        };
+        timer = window.setTimeout(() => void poll(), 200);
+      }
+      let r: { savedToSent: boolean; savingToSent?: boolean };
+      try {
+        r = await call<{ savedToSent: boolean; savingToSent?: boolean }>('send', {
+          req: {
+            from,
+            recipients,
+            rawBase64: bytesToBase64(new TextEncoder().encode(mime)),
+            saveToSent: true,
+          },
+          ...(progressId ? { progressId } : {}),
+        });
+      } finally {
+        window.clearTimeout(timer);
+        timer = 0;
+      }
+      onProgress?.(1);
       return {
         id: r.savedToSent
           ? 'salvo-em-enviados'

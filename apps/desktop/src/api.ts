@@ -10,6 +10,11 @@ import { nodeConnector } from './transport';
 
 const service = new MailService(nodeConnector);
 
+/** Progresso dos envios em andamento (só números: nada do conteúdo do e-mail). */
+const sendProgress = new Map<string, { sent: number; total: number; done: boolean }>();
+const validProgressId = (v: unknown): string | null =>
+  typeof v === 'string' && /^[a-z0-9-]{8,64}$/i.test(v) ? v : null;
+
 interface Request {
   account?: AccountConfig;
   credentials?: Credentials;
@@ -95,12 +100,29 @@ export async function handleApi(path: string, body: Request): Promise<unknown> {
         need(body.credentials, 'a senha'),
         need(body.req as never, 'o pedido'),
       );
-    case 'send':
-      return service.send(
-        validAccount(body.account),
-        need(body.credentials, 'a senha'),
-        need(body.req as never, 'o pedido'),
-      );
+    case 'send': {
+      const id = validProgressId(body.progressId);
+      if (id) sendProgress.set(id, { sent: 0, total: 0, done: false });
+      try {
+        const r = await service.send(
+          validAccount(body.account),
+          need(body.credentials, 'a senha'),
+          need(body.req as never, 'o pedido'),
+          id ? (sent, total) => sendProgress.set(id, { sent, total, done: false }) : undefined,
+        );
+        if (id) {
+          const p = sendProgress.get(id);
+          sendProgress.set(id, { sent: p?.total ?? 0, total: p?.total ?? 0, done: true });
+        }
+        return r;
+      } finally {
+        if (id) setTimeout(() => sendProgress.delete(id), 60_000);
+      }
+    }
+    case 'send-progress': {
+      const id = validProgressId(body.progressId);
+      return (id && sendProgress.get(id)) ?? null;
+    }
     default:
       throw new ProtocolError('not_found', 'Operação desconhecida.');
   }

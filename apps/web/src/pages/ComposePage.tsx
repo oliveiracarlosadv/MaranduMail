@@ -123,6 +123,8 @@ export function ComposePage() {
   // Conteúdo inicial do editor (vazio ou a mensagem citada, ao responder/encaminhar).
   const [seed, setSeed] = useState('');
   const [files, setFiles] = useState<File[]>([]);
+  /** Progresso do envio com anexos (0 a 100), ou null quando não está enviando. */
+  const [progress, setProgress] = useState<number | null>(null);
   const [status, setStatus] = useState<{
     kind: 'idle' | 'loading' | 'sending' | 'error' | 'sent';
     text?: string;
@@ -329,12 +331,21 @@ export function ComposePage() {
     try {
       const p = await prepare('Enviar');
       if (!p) return;
+      const withFiles = files.length > 0;
+      if (withFiles) setProgress(0);
       await adapter.send({
         mime: buildMime(p.message),
         from: account.email,
         recipients: p.all.map((a) => a.address),
         ...(draft.threadId ? { threadId: draft.threadId } : {}),
+        ...(withFiles
+          ? {
+              onProgress: (f: number) =>
+                setProgress((old) => Math.max(old ?? 0, Math.round(f * 100))),
+            }
+          : {}),
       });
+      if (withFiles) setProgress(100);
       await finishDraft();
       await addLocalSent(db, account.id, p.message);
       await trackSent(account.id, p.message);
@@ -348,6 +359,7 @@ export function ComposePage() {
       requestSyncAfterSend();
       window.setTimeout(() => navigate('/caixa/entrada'), 1200);
     } catch (e) {
+      setProgress(null);
       setStatus({
         kind: 'error',
         text: e instanceof Error ? e.message : 'Não foi possível enviar.',
@@ -480,10 +492,35 @@ export function ComposePage() {
           </Button>
           <Button type="submit" size="lg" disabled={busy || !connected}>
             {status.kind === 'sending' ? <LoaderCircle className="animate-spin" /> : <Send />}{' '}
-            Enviar
+            {status.kind === 'sending' && progress !== null ? `Enviando ${progress}%` : 'Enviar'}
           </Button>
         </div>
       </div>
+
+      {progress !== null && (
+        <div className="space-y-1 rounded-xl border border-primary/30 bg-primary/5 p-3">
+          <div className="flex items-baseline justify-between text-sm">
+            <span className="font-medium">
+              {progress >= 100 ? 'E-mail enviado' : 'Enviando o e-mail com anexos…'}
+            </span>
+            <span className="font-semibold tabular-nums">{progress}%</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Progresso do envio"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+            aria-valuetext={`${progress}%`}
+            className="h-3 overflow-hidden rounded-full bg-muted"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-200"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+      )}
 
       {scheduleOpen && (
         <section

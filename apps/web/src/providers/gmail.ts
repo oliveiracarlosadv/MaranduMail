@@ -66,6 +66,8 @@ export interface SendOptions {
   /** Mensagem MIME completa (ver providers/mime.ts). */
   mime: string;
   threadId?: string;
+  /** Fração já enviada (0 a 1). Chega a 1 só quando o Gmail confirma o envio. */
+  onProgress?: (fraction: number) => void;
 }
 
 export interface GmailAdapter extends EmailProviderAdapter {
@@ -444,10 +446,46 @@ export function createGmailAdapter(accountId: string, getToken: TokenProvider): 
       return { id: r.id, name: r.name };
     },
 
-    async send({ mime, threadId }) {
-      return call<{ id: string }>('/messages/send', {
-        method: 'POST',
-        body: JSON.stringify({ raw: textToBase64Url(mime), ...(threadId ? { threadId } : {}) }),
+    async send({ mime, threadId, onProgress }) {
+      const body = JSON.stringify({
+        raw: textToBase64Url(mime),
+        ...(threadId ? { threadId } : {}),
+      });
+      if (!onProgress) return call<{ id: string }>('/messages/send', { method: 'POST', body });
+      // XMLHttpRequest informa o andamento do upload (o fetch não informa).
+      const token = await getToken();
+      onProgress(0);
+      return new Promise<{ id: string }>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `${API}/messages/send`);
+        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable && e.total > 0) onProgress(Math.min(0.99, e.loaded / e.total));
+        };
+        xhr.onerror = () => reject(new EmailProviderError('network', 'Sem conexão com o Gmail.'));
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            onProgress(1);
+            try {
+              resolve(JSON.parse(xhr.responseText) as { id: string });
+            } catch {
+              resolve({ id: 'enviado' });
+            }
+            return;
+          }
+          const status = xhr.status;
+          reject(
+            new EmailProviderError(
+              status === 401 ? 'auth_required' : status === 429 ? 'rate_limited' : 'provider',
+              status === 401
+                ? 'Entre novamente na conta do Gmail para enviar.'
+                : `O Gmail recusou o envio (erro ${status}).`,
+              { status },
+            ),
+          );
+        };
+        xhr.send(body);
       });
     },
 

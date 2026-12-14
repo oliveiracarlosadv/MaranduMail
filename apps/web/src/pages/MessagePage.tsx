@@ -27,12 +27,12 @@ import { db, type MessageRecord } from '../lib/db';
 import { saveGeneratedFile } from '../lib/folders';
 import { moveTo, setStarred, setUnread } from '../lib/message-actions';
 import { MoveToFolder } from '../components/MoveToFolder';
+import { ContactDialog } from '../components/ContactForm';
 import { useSync } from '../lib/sync-context';
 import { printWithContacts } from '../lib/print-message';
 import { useSettings } from '../lib/settings';
 import { formatAddress } from '../providers/addresses';
 import { isLocalSent } from '../lib/local-sent';
-import { saveContact } from '../lib/contacts';
 
 /** Salva o remetente nos contatos (ou mostra que já está salvo). */
 /** Pedido de confirmação de leitura: pergunta uma vez; só envia se o usuário aceitar. */
@@ -104,17 +104,21 @@ function ReadReceiptAsk({
 
 function SaveContactButton({ name, email }: { name: string; email: string }) {
   const saved = useLiveQuery(() => db.contacts.get(email.toLowerCase()), [email]);
+  const [open, setOpen] = useState(false);
   if (!email) return null;
   return saved ? (
     <span className="ml-2 text-xs text-muted-foreground">· nos contatos</span>
   ) : (
-    <button
-      type="button"
-      className="ml-2 text-xs font-medium text-primary underline-offset-2 hover:underline"
-      onClick={() => void saveContact({ email, name })}
-    >
-      + Salvar contato
-    </button>
+    <>
+      <button
+        type="button"
+        className="ml-2 text-xs font-medium text-primary underline-offset-2 hover:underline"
+        onClick={() => setOpen(true)}
+      >
+        + Salvar contato
+      </button>
+      {open && <ContactDialog prefill={{ email, name }} onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
