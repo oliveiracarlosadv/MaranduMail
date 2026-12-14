@@ -17,6 +17,7 @@ import { showNotification } from './notifications';
 import { getSettings, useSettings } from './settings';
 import { sendDueScheduled } from './scheduled';
 import { setAfterSend } from './local-sent';
+import { onFolderOpened } from './open-folders';
 import { syncAllAccounts } from './sync-engine';
 
 interface SyncState {
@@ -54,6 +55,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         try {
           await restoreSavedPasswords();
           const results = await syncAllAccounts(db, resolveAdapter);
+          // Ainda faltam e-mails antigos: continua logo em seguida, em lotes, até baixar tudo.
+          if (results.some((r) => r.ok && r.hasMore))
+            window.setTimeout(() => void schedulerRef.current?.trigger('send'), 1500);
           const failed = results.filter((r) => !r.ok);
           setLastError(failed.length ? `${failed.length} conta(s) com problema` : null);
           const fresh = results.flatMap((r) => r.newInbox);
@@ -127,6 +131,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('online', tick);
     };
   }, []);
+
+  // Abriu uma pasta: sincroniza essa pasta agora (as fechadas não são sincronizadas).
+  useEffect(() => onFolderOpened(() => void schedulerRef.current?.trigger('send')), []);
 
   useEffect(() => {
     setAfterSend(() => {

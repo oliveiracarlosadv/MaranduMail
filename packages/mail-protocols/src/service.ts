@@ -30,6 +30,20 @@ export interface FolderState {
   lastUid: number;
   /** UIDs conhecidos mais recentes (para detectar lidas/excluídas). */
   uids: number[];
+  /** Menor UID já baixado (para continuar trazendo os mais antigos). */
+  oldest?: number;
+  /** true quando todos os e-mails da pasta já foram baixados. */
+  complete?: boolean;
+}
+
+/** Quais pastas sincronizar numa rodada (a Caixa de entrada sempre vai). */
+export interface SyncScope {
+  /** Caminhos de pastas abertas na tela. */
+  paths?: string[];
+  /** Papéis abertos na tela (ex.: 'sent' quando Enviados está aberto). */
+  roles?: FolderRole[];
+  /** Quantos e-mails mais antigos trazer por pasta nesta rodada (0 = só os novos). */
+  backfill?: number;
 }
 
 export interface FolderDelta {
@@ -54,7 +68,7 @@ export interface Pop3Delta {
 const TIMEOUT = 60_000;
 const WINDOW = 500;
 const FIRST_LIMIT: Record<FolderRole, number> = {
-  inbox: 200,
+  inbox: 300,
   sent: 60,
   drafts: 30,
   archive: 60,
@@ -173,23 +187,36 @@ export class MailService {
     acc: AccountConfig,
     cred: Credentials,
     states: Record<string, FolderState>,
+    scope?: SyncScope,
   ): Promise<{ folders: ImapFolder[]; deltas: FolderDelta[] }> {
     return this.imap(acc, cred, async (c) => {
       const folders = await c.listFolders();
       const targets: ImapFolder[] = [];
-      for (const role of SYNC_ROLES) {
-        const f = folders.find((x) => x.role === role);
-        if (f) targets.push(f);
-      }
-      // Pastas e marcadores criados pelo usuário (no Gmail, cada marcador é uma pasta IMAP).
       // "Importante" e "Com estrela" do Gmail ficam de fora: repetem mensagens de outras pastas
       // (os favoritos já vêm pela marcação \Flagged).
       const SKIP = /^\\(important|flagged|all|noselect|nonexistent)$/i;
-      for (const f of folders) {
-        if (targets.length >= SYNC_ROLES.length + MAX_CUSTOM_FOLDERS) break;
-        if (f.role !== 'custom' || f.flags.some((x) => SKIP.test(x))) continue;
-        targets.push(f);
+      if (scope) {
+        // Só a Caixa de entrada e as pastas abertas na tela (rápido; o resto sincroniza ao abrir).
+        const roles = new Set<FolderRole>(['inbox', ...(scope.roles ?? [])]);
+        const paths = new Set(scope.paths ?? []);
+        for (const f of folders) {
+          if (f.flags.some((x) => SKIP.test(x)) && f.role === 'custom') continue;
+          if ((f.role !== 'custom' && roles.has(f.role)) || paths.has(f.path)) targets.push(f);
+        }
+        targets.sort((a, b) => (a.role === 'inbox' ? -1 : b.role === 'inbox' ? 1 : 0));
+      } else {
+        for (const role of SYNC_ROLES) {
+          const f = folders.find((x) => x.role === role);
+          if (f) targets.push(f);
+        }
+        // Pastas e marcadores criados pelo usuário (no Gmail, cada marcador é uma pasta IMAP).
+        for (const f of folders) {
+          if (targets.length >= SYNC_ROLES.length + MAX_CUSTOM_FOLDERS) break;
+          if (f.role !== 'custom' || f.flags.some((x) => SKIP.test(x))) continue;
+          targets.push(f);
+        }
       }
+      const backfill = Math.max(0, Math.min(1000, scope?.backfill ?? 0));
       const deltas: FolderDelta[] = [];
       for (const f of targets) {
         const sel = await c.select(f.path, true);
@@ -199,9 +226,15 @@ export class MailService {
         const flags: { uid: number; flags: string[] }[] = [];
         const removed: number[] = [];
         let window = reset ? [] : [...prev.uids];
+        let oldest = reset
+          ? undefined
+          : (prev.oldest ?? (prev.uids.length ? Math.min(...prev.uids) : undefined));
+        let complete = reset ? false : (prev.complete ?? false);
         if (reset) {
           const all = sel.exists ? await c.searchUids('ALL') : [];
           addedUids = all.slice(-FIRST_LIMIT[f.role]);
+          complete = addedUids.length >= all.length;
+          oldest = addedUids.length ? Math.min(...addedUids) : undefined;
         } else {
           addedUids = sel.exists
             ? (await c.searchUids(`UID ${prev.lastUid + 1}:*`))
@@ -218,6 +251,18 @@ export class MailService {
             window = window.filter((u) => presentSet.has(u));
           }
         }
+        // E-mails mais antigos ainda não baixados: um lote por rodada, até chegar ao primeiro.
+        if (!reset && !complete && backfill > 0) {
+          if (!sel.exists || oldest === undefined || oldest <= 1) complete = true;
+          else {
+            const older = (await c.searchUids(`UID 1:${oldest - 1}`)).filter((u) => u < oldest!);
+            const take = older.slice(-backfill);
+            addedUids = [...take, ...addedUids];
+            if (take.length) oldest = Math.min(oldest, ...take);
+            complete = older.length <= backfill;
+          }
+        }
+        if (oldest === undefined && addedUids.length) oldest = Math.min(...addedUids);
         const added: ImapHeaderInfo[] = [];
         for (const part of chunk(addedUids, 100))
           added.push(...(await c.fetchHeaders(part.join(','))));
@@ -238,7 +283,13 @@ export class MailService {
           added,
           flags,
           removed,
-          state: { uidValidity: sel.uidValidity, lastUid, uids: window },
+          state: {
+            uidValidity: sel.uidValidity,
+            lastUid,
+            uids: window,
+            ...(oldest !== undefined ? { oldest } : {}),
+            complete,
+          },
         });
       }
       return { folders, deltas };

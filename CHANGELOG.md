@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.3] - 2026-12-14
+
+### Alterado
+
+- **Sincronização por escopo:** cada rodada IMAP sincroniza a Caixa de entrada e só as pastas abertas na tela (`scope` com papéis e caminhos); abrir uma pasta dispara a sincronização dela. Antes, toda rodada percorria todas as pastas (até 66) e nada aparecia até o fim.
+- **Caixa de entrada completa:** primeira rodada traz os 300 mais novos; as seguintes baixam os antigos em lotes de 500 (`oldest`/`complete` no estado da pasta) e o app emenda outra rodada logo em seguida enquanto houver mais.
+- **Lista:** 200 por vez com “Mostrar mais antigos” (antes cortava em 500).
+
 ## [0.9.2] - 2026-12-14
 
 ### Adicionado

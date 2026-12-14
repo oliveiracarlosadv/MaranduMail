@@ -12,6 +12,10 @@ import PostalMime from 'postal-mime';
 import type { MailAdapter } from '../lib/adapters';
 import type { MailServers } from '../lib/db';
 import { DesktopApiError, desktopApi } from '../lib/desktop';
+import { openScopeFor } from '../lib/open-folders';
+
+/** E-mails antigos trazidos por pasta a cada rodada, até baixar a pasta inteira. */
+const BACKFILL = 500;
 import { base64ToBytes, bytesToBase64 } from './encoding';
 
 /**
@@ -38,6 +42,8 @@ interface HeaderInfo {
   headers: string;
 }
 interface FolderState {
+  oldest?: number;
+  complete?: boolean;
   uidValidity: number;
   lastUid: number;
   uids: number[];
@@ -187,14 +193,19 @@ export function createImapAdapter(
 
   async function imapSync(cursor: Cursor | null): Promise<SyncDelta> {
     const states = cursor?.imap ?? {};
-    const r = await call<{ folders: ImapFolder[]; deltas: FolderDelta[] }>('sync', { states });
+    // Caixa de entrada sempre; outras pastas só se estiverem abertas na tela.
+    const r = await call<{ folders: ImapFolder[]; deltas: FolderDelta[] }>('sync', {
+      states,
+      scope: { ...openScopeFor(accountId), backfill: cursor?.imap ? BACKFILL : 0 },
+    });
     folders = toFolders(r.folders);
     // Se o servidor renumerou uma pasta (UIDVALIDITY mudou), refaz tudo do zero.
     if (r.deltas.some((d) => d.reset && states[d.path])) return imapSync(null);
     const upserted: MessageSummary[] = [];
     const removed: string[] = [];
     const flagChanges: NonNullable<SyncDelta['flagChanges']> = [];
-    const next: Record<string, FolderState> = {};
+    // Pastas que não vieram nesta rodada mantêm o estado (continuam de onde pararam ao abrir).
+    const next: Record<string, FolderState> = { ...states };
     for (const d of r.deltas) {
       next[d.path] = d.state;
       for (const h of d.added) {
@@ -226,6 +237,7 @@ export function createImapAdapter(
       flagChanges,
       cursor: JSON.stringify({ imap: next }),
       fullResync: !cursor?.imap,
+      hasMore: r.deltas.some((d) => !d.state.complete),
     };
   }
 

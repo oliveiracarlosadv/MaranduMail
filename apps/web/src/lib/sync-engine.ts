@@ -13,6 +13,8 @@ export interface AccountSyncResult {
   /** Mensagens novas, não lidas, na caixa de entrada (para notificação). */
   newInbox: MessageSummary[];
   error?: string;
+  /** Ainda há e-mails antigos a baixar (a próxima rodada continua). */
+  hasMore?: boolean;
 }
 
 const keyOf = (accountId: string, id: string) => `${accountId}:${id}`;
@@ -102,7 +104,12 @@ export async function syncAccount(
         });
       },
     );
-    return { accountId: account.id, ok: true, newInbox };
+    return {
+      accountId: account.id,
+      ok: true,
+      newInbox,
+      ...(delta.hasMore ? { hasMore: true } : {}),
+    };
   } catch (error) {
     const authProblem =
       isEmailProviderError(error) &&

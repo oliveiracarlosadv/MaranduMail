@@ -237,6 +237,19 @@ export function ManualPage() {
       <Topic id="sincronizacao" title="Sincronização">
         <ul>
           <li>
+            <strong>Caixa de entrada inteira:</strong> cada sincronização traz a Caixa de entrada;
+            depois dos e-mails mais novos, o app busca os antigos em lotes de 500, um atrás do
+            outro, até baixar todos.
+          </li>
+          <li>
+            <strong>Outras pastas</strong> (Enviados, Lixeira, Arquivados, suas pastas…) sincronizam
+            quando você as abre, e enquanto ficam abertas. Assim tudo fica mais rápido.
+          </li>
+          <li>
+            A lista mostra 200 e-mails por vez; no fim dela, <strong>Mostrar mais antigos</strong>{' '}
+            traz os seguintes.
+          </li>
+          <li>
             O app verifica e-mails novos <strong>a cada 3 minutos</strong> (padrão). Mude o
             intervalo em{' '}
             <Link className="text-primary underline" to="/configuracoes#sincronizacao">

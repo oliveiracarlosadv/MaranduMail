@@ -55,6 +55,9 @@ Entrar com Outlook / Microsoft 365: **FUTURA IMPLEMENTAÇÃO**.
 
 ## Sincronização
 
+- **Caixa de entrada inteira:** cada sincronização traz a Caixa de entrada; depois dos e-mails mais novos, o app busca os mais antigos em lotes de 500, um atrás do outro, até baixar todos.
+- **Outras pastas** (Enviados, Lixeira, Arquivados, suas pastas…) sincronizam **quando você as abre**, e enquanto ficam abertas. Assim a sincronização é rápida.
+- A lista mostra 200 e-mails por vez; no fim dela, **Mostrar mais antigos** traz os seguintes.
 - Verifica e-mails novos **a cada 3 minutos** (padrão). Mude em **Configurações → Sincronização** (1 a 60 minutos).
 - A barra no topo mostra quanto falta. **Sincronizar agora** verifica na hora e reinicia a contagem. A **engrenagem** ao lado abre as Configurações.
 - Também verifica quando a internet volta e quando você volta para a janela do app.

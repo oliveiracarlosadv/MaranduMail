@@ -206,7 +206,13 @@ describe('MailService (IMAP)', () => {
     const inbox = first.deltas.find((d) => d.role === 'inbox')!;
     expect(inbox.reset).toBe(true);
     expect(inbox.added.map((a) => a.uid)).toEqual([1, 2, 3]);
-    expect(inbox.state).toEqual({ uidValidity: 7, lastUid: 3, uids: [1, 2, 3] });
+    expect(inbox.state).toEqual({
+      uidValidity: 7,
+      lastUid: 3,
+      uids: [1, 2, 3],
+      oldest: 1,
+      complete: true,
+    });
 
     uids = [2, 3, 4]; // 1 foi apagada, 4 chegou
     const second = await svc.syncImap(acc, { password: 'x' }, { INBOX: inbox.state });
@@ -255,6 +261,39 @@ describe('MailService (IMAP)', () => {
     const svc = new MailService(async () => imapServer({ uids: [1] }).transport);
     const pop = { ...acc, incoming: { ...acc.incoming, protocol: 'pop3' as const } };
     await expect(svc.createFolder(pop, { password: 'x' }, { name: 'X' })).rejects.toThrow('POP3');
+  });
+
+  it('só a Caixa de entrada (e as pastas abertas); depois traz os antigos até o fim', async () => {
+    const uids = Array.from({ length: 700 }, (_, i) => i + 1);
+    const svc = new MailService(async () => imapServer({ uids }).transport);
+    const first = await svc.syncImap(acc, { password: 'x' }, {}, {});
+    expect(first.deltas.map((d) => d.role)).toEqual(['inbox']); // sem Enviados, Lixeira…
+    const inbox = first.deltas[0]!;
+    expect(inbox.added).toHaveLength(300);
+    expect(inbox.state).toMatchObject({ oldest: 401, complete: false });
+
+    const second = await svc.syncImap(
+      acc,
+      { password: 'x' },
+      { INBOX: inbox.state },
+      {
+        backfill: 500,
+      },
+    );
+    const d2 = second.deltas[0]!;
+    expect(d2.added.map((a) => a.uid)).toEqual(uids.slice(0, 400)); // os 400 mais antigos
+    expect(d2.state).toMatchObject({ oldest: 1, complete: true });
+
+    // Enviados aberto na tela: entra na rodada.
+    const third = await svc.syncImap(
+      acc,
+      { password: 'x' },
+      { INBOX: d2.state },
+      {
+        roles: ['sent'],
+      },
+    );
+    expect(third.deltas.map((d) => d.role)).toEqual(['inbox', 'sent']);
   });
 
   it('nunca devolve a senha', async () => {

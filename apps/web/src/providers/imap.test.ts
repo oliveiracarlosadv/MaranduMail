@@ -84,6 +84,28 @@ afterEach(() => {
 });
 
 describe('adaptador IMAP (app de computador)', () => {
+  it('sincroniza a Caixa de entrada e só as pastas abertas na tela', async () => {
+    const { openFolderView } = await import('../lib/open-folders');
+    const a = mod.createImapAdapter('imap:ana@exemplo.com', 'ana@exemplo.com', servers, () => ({
+      password: 'certa',
+    }));
+    const cursor = JSON.stringify({ imap: { INBOX: { uidValidity: 9, lastUid: 5, uids: [5] } } });
+    await a.syncDelta(cursor);
+    let scope = calls.findLast((c) => c.op === 'sync')!.body.scope as Record<string, unknown>;
+    expect(scope).toEqual({ roles: [], paths: [], backfill: 500 });
+
+    const close = openFolderView({ role: 'sent' });
+    const closeCustom = openFolderView({ accountId: 'imap:ana@exemplo.com', folderId: 'Clientes' });
+    await a.syncDelta(cursor);
+    scope = calls.findLast((c) => c.op === 'sync')!.body.scope as Record<string, unknown>;
+    expect(scope).toEqual({ roles: ['sent'], paths: ['Clientes'], backfill: 500 });
+    close();
+    closeCustom();
+    await a.syncDelta(cursor);
+    scope = calls.findLast((c) => c.op === 'sync')!.body.scope as Record<string, unknown>;
+    expect(scope).toMatchObject({ roles: [], paths: [] });
+  });
+
   it('envio com barra de progresso: pergunta o andamento e termina em 100%', async () => {
     const a = mod.createImapAdapter('imap:ana@exemplo.com', 'ana@exemplo.com', servers, () => ({
       password: 'certa',

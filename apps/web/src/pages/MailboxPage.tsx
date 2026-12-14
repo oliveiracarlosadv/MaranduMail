@@ -1,10 +1,11 @@
 import { Badge, Button, cn } from '@marandu/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { FilePen, Folder, Paperclip, Printer, Star, Trash2, Users } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { printStoredMessage } from '../lib/print-message';
 import { MoveToFolder } from '../components/MoveToFolder';
 import { useSync } from '../lib/sync-context';
+import { openFolderView } from '../lib/open-folders';
 import { Link, useNavigate, useParams } from 'react-router';
 import { db, type AccountRecord, type MessageRecord } from '../lib/db';
 import { deleteLocalDraft, draftSnippet } from '../lib/local-drafts';
@@ -150,6 +151,9 @@ function SentTable({
   );
 }
 
+/** E-mails mostrados por vez na lista. */
+const PAGE = 200;
+
 export function MailboxPage() {
   const { checkNow } = useSync();
   const { pasta, conta, pastaId } = useParams();
@@ -172,7 +176,14 @@ export function MailboxPage() {
   const [printing, setPrinting] = useState<string | null>(null);
   const [printError, setPrintError] = useState<string | null>(null);
   const accounts = useLiveQuery(() => db.accounts.toArray(), [], []);
-  const messages = useLiveQuery(
+  // Quantos mostrar (a lista cresce com "Mostrar mais antigos"; o resto já está no computador).
+  const [limit, setLimit] = useState(PAGE);
+  const [listKey, setListKey] = useState(`${pasta}|${conta}|${pastaId}`);
+  if (listKey !== `${pasta}|${conta}|${pastaId}`) {
+    setListKey(`${pasta}|${conta}|${pastaId}`);
+    setLimit(PAGE);
+  }
+  const all = useLiveQuery(
     async () =>
       conta && pastaId
         ? (
@@ -181,17 +192,21 @@ export function MailboxPage() {
               .equals(conta)
               .filter((m) => m.folderIds.includes(pastaId))
               .sortBy('receivedAt')
-          )
-            .reverse()
-            .slice(0, 500)
+          ).reverse()
         : mailbox
-          ? (await db.messages.where('roles').equals(mailbox.role).sortBy('receivedAt'))
-              .reverse()
-              .slice(0, 500)
+          ? (await db.messages.where('roles').equals(mailbox.role).sortBy('receivedAt')).reverse()
           : [],
     [mailbox?.role, conta, pastaId],
     [],
   );
+  const messages = all.slice(0, limit);
+  // Pasta aberta na tela: entra na sincronização (a Caixa de entrada sempre entra).
+  const openRole = conta && pastaId ? null : mailbox?.role;
+  useEffect(() => {
+    if (conta && pastaId) return openFolderView({ accountId: conta, folderId: pastaId });
+    if (openRole && openRole !== 'inbox') return openFolderView({ role: openRole });
+    return undefined;
+  }, [conta, pastaId, openRole]);
   const isDrafts = mailbox?.role === 'drafts' && !conta;
   const localDrafts = useLiveQuery(
     async () => (isDrafts ? (await db.localDrafts.orderBy('updatedAt').toArray()).reverse() : []),
@@ -207,7 +222,7 @@ export function MailboxPage() {
         <mailbox.icon className="size-5 text-primary" aria-hidden />
         <h1 className="text-xl font-semibold">{mailbox.label}</h1>
         {messages.length + localDrafts.length > 0 && (
-          <Badge variant="secondary">{messages.length + localDrafts.length}</Badge>
+          <Badge variant="secondary">{all.length + localDrafts.length}</Badge>
         )}
       </div>
 
@@ -387,6 +402,13 @@ export function MailboxPage() {
                 );
               })}
             </ul>
+          )}
+          {all.length > messages.length && (
+            <div className="flex justify-center py-2">
+              <Button variant="outline" onClick={() => setLimit((n) => n + PAGE)}>
+                Mostrar mais antigos ({all.length - messages.length} restantes)
+              </Button>
+            </div>
           )}
         </>
       )}

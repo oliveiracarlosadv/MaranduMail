@@ -4,6 +4,7 @@ import {
   ProtocolError,
   type AccountConfig,
   type Credentials,
+  type SyncScope,
 } from '@marandu/mail-protocols';
 import { promises as dns } from 'node:dns';
 import { nodeConnector } from './transport';
@@ -45,6 +46,23 @@ function validAccount(a: AccountConfig | undefined): AccountConfig {
   return acc;
 }
 
+const ROLES = new Set(['inbox', 'sent', 'drafts', 'archive', 'spam', 'trash', 'custom']);
+
+/** Escopo da sincronização vindo da tela: só listas de textos curtos e um número. */
+function validScope(v: unknown): SyncScope | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const s = v as Record<string, unknown>;
+  const strings = (x: unknown) =>
+    Array.isArray(x)
+      ? x.filter((i): i is string => typeof i === 'string' && i.length < 500).slice(0, 50)
+      : [];
+  return {
+    paths: strings(s.paths),
+    roles: strings(s.roles).filter((r) => ROLES.has(r)) as NonNullable<SyncScope['roles']>,
+    backfill: typeof s.backfill === 'number' && Number.isFinite(s.backfill) ? s.backfill : 0,
+  };
+}
+
 /** Rotas da ponte interna. A senha vem em cada pedido, é usada e descartada. */
 export async function handleApi(path: string, body: Request): Promise<unknown> {
   switch (path) {
@@ -66,6 +84,7 @@ export async function handleApi(path: string, body: Request): Promise<unknown> {
             body.account!,
             need(body.credentials, 'a senha'),
             (body.states as Record<string, never>) ?? {},
+            validScope(body.scope),
           )
         : service.syncPop3(
             body.account!,

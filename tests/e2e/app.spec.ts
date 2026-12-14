@@ -731,3 +731,53 @@ test('Salvar contato abre a ficha completa (nome, telefone, empresa…)', async 
     company: 'Escritório Lia',
   });
 });
+
+test('Lista: mostra 200 e carrega os mais antigos sob pedido', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const req = indexedDB.open('marandu-mail');
+        req.onsuccess = () => {
+          const acc = 'imap:teste@exemplo.com';
+          const tx = req.result.transaction(['accounts', 'messages'], 'readwrite');
+          tx.objectStore('accounts').put({
+            id: acc,
+            kind: 'imap',
+            email: 'teste@exemplo.com',
+            displayName: '',
+            color: '#3b5b2e',
+            isDefault: true,
+            status: 'ok',
+            createdAt: Date.now(),
+          });
+          for (let i = 1; i <= 250; i++)
+            tx.objectStore('messages').put({
+              key: `${acc}:INBOX:7:${i}`,
+              id: `INBOX:7:${i}`,
+              accountId: acc,
+              folderIds: ['INBOX'],
+              roles: ['inbox'],
+              from: { name: 'Bia', address: 'bia@exemplo.com' },
+              to: [],
+              cc: [],
+              subject: `Mensagem ${i}`,
+              snippet: '',
+              receivedAt: Date.now() - (250 - i) * 60_000,
+              unread: false,
+              starred: false,
+              hasAttachments: false,
+            });
+          tx.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.reload();
+  await expect(page.getByText('Mensagem 250', { exact: true })).toBeVisible();
+  await expect(page.getByText('Mensagem 1', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mostrar mais antigos (50 restantes)' }).click();
+  await expect(page.getByText('Mensagem 1', { exact: true })).toBeAttached();
+  await expect(page.getByRole('button', { name: /Mostrar mais antigos/ })).toHaveCount(0);
+});

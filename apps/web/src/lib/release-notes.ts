@@ -11,6 +11,15 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.3',
+    date: '2026-12-14',
+    items: [
+      'Sincronização mais rápida: cada rodada traz a Caixa de entrada; as outras pastas (Enviados, Lixeira, suas pastas…) sincronizam quando você as abre.',
+      'Caixa de entrada inteira: depois dos mais novos, o app baixa os e-mails antigos em lotes de 500, um atrás do outro, até chegar ao primeiro.',
+      'No fim da lista, “Mostrar mais antigos” (antes a lista parava nos 500 mais recentes).',
+    ],
+  },
+  {
     version: '0.9.2',
     date: '2026-12-14',
     items: [
