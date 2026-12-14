@@ -72,6 +72,8 @@ export interface GmailAdapter extends EmailProviderAdapter {
   getProfile(): Promise<{ emailAddress: string; historyId: string }>;
   send(options: SendOptions): Promise<{ id: string }>;
   getAttachment(messageId: string, attachmentId: string): Promise<Uint8Array>;
+  moveToFolder(ids: string[], toId: string, fromId?: string): Promise<void>;
+  createFolder(name: string): Promise<{ id: string; name: string }>;
 }
 
 function header(part: GmailPart | undefined, name: string): string | undefined {
@@ -410,6 +412,36 @@ export function createGmailAdapter(accountId: string, getToken: TokenProvider): 
           });
         }
       }
+    },
+
+    async moveToFolder(ids, toId, fromId) {
+      // "Mover" no Gmail = pôr o marcador de destino e tirar o da caixa de onde saiu.
+      const removable = (l?: string) =>
+        !!l && l !== toId && (l === 'INBOX' || l.startsWith('Label_'));
+      const add = toId === GMAIL_ARCHIVE ? [] : [toId];
+      const remove = [
+        ...(removable(fromId) ? [fromId!] : []),
+        ...(toId === GMAIL_ARCHIVE || toId.startsWith('Label_') ? ['INBOX'] : []),
+      ];
+      for (const id of ids)
+        await call(`/messages/${id}/modify`, {
+          method: 'POST',
+          body: JSON.stringify({ addLabelIds: add, removeLabelIds: [...new Set(remove)] }),
+        });
+    },
+
+    async createFolder(name) {
+      const clean = name.replace(/[\r\n\t]+/g, ' ').trim();
+      if (!clean) throw new EmailProviderError('provider', 'Dê um nome para a pasta.');
+      const r = await call<{ id: string; name: string }>('/labels', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: clean,
+          labelListVisibility: 'labelShow',
+          messageListVisibility: 'show',
+        }),
+      });
+      return { id: r.id, name: r.name };
     },
 
     async send({ mime, threadId }) {

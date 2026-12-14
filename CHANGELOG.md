@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes deste projeto. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.0] - 2026-12-14
+
+### Adicionado
+
+- **Mover para…** na mensagem aberta e nas listas (Entrada, pastas, Enviados): pastas da conta, Caixa de entrada e Arquivados.
+- **Nova pasta**: pelo “+” ao lado da conta no menu, ou “Nova pasta…” dentro do “Mover para…” (cria e já move). IMAP: `CREATE` + `SUBSCRIBE`, nome em UTF-7 modificado (RFC 3501); Gmail: marcador.
+- Contas POP3 avisam que não têm pastas no servidor, em vez de fingir que moveram.
+
 ## [0.8.1] - 2026-12-13
 
 ### Alterado

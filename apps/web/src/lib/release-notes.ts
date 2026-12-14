@@ -11,6 +11,15 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.0',
+    date: '2026-12-14',
+    items: [
+      'Mover para pastas: na mensagem aberta, botão “Mover para…”; nas listas, o ícone de pasta ao lado da impressora.',
+      'Criar pasta: no menu, ícone de pasta com “+” ao lado da conta, ou “Nova pasta…” dentro do “Mover para…”. A pasta é criada no servidor (no Gmail, vira marcador).',
+      'Pastas com acento (ex.: Petições) são gravadas no padrão do IMAP e aparecem certas no webmail.',
+    ],
+  },
+  {
     version: '0.8.1',
     date: '2026-12-13',
     items: [

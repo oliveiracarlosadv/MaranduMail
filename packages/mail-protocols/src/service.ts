@@ -1,5 +1,5 @@
 import { type ServerConfig } from './autoconfig';
-import { ImapClient, type ImapFolder, type ImapHeaderInfo } from './imap';
+import { encodeMailboxName, ImapClient, type ImapFolder, type ImapHeaderInfo } from './imap';
 import { b64, fromB64, ProtocolError, withTimeout, type Connector } from './net';
 import { Pop3Client } from './pop3';
 import { SmtpClient } from './smtp';
@@ -302,6 +302,7 @@ export class MailService {
     cred: Credentials,
     req:
       | { folder: string; uids: number[]; to: 'inbox' | 'archive' | 'trash' | 'spam' }
+      | { folder: string; uids: number[]; toPath: string }
       | { popUids: string[]; to: 'trash' },
   ): Promise<void> {
     if ('popUids' in req) {
@@ -314,6 +315,17 @@ export class MailService {
       });
       return;
     }
+    if ('toPath' in req) {
+      await this.imap(acc, cred, async (c) => {
+        const folders = await c.listFolders();
+        if (!folders.some((f) => f.path === req.toPath))
+          throw new ProtocolError('not_found', 'A pasta de destino não existe mais no servidor.');
+        if (req.toPath === req.folder) return;
+        await c.select(req.folder, false);
+        await c.move(req.uids, req.toPath);
+      });
+      return;
+    }
     await this.imap(acc, cred, async (c) => {
       const folders = await c.listFolders();
       const target = folders.find((f) => f.role === req.to);
@@ -322,6 +334,38 @@ export class MailService {
       else if (req.to === 'trash')
         await c.expungeUids(req.uids); // já está na lixeira (ou não há lixeira): apaga
       else throw new ProtocolError('not_found', 'Este servidor não tem a pasta de destino.');
+    });
+  }
+
+  /** Cria uma pasta no servidor (IMAP). Devolve o caminho criado. */
+  async createFolder(
+    acc: AccountConfig,
+    cred: Credentials,
+    req: { name: string; parent?: string },
+  ): Promise<{ path: string; name: string }> {
+    if (acc.incoming.protocol === 'pop3')
+      throw new ProtocolError(
+        'protocol',
+        'Contas POP3 não têm pastas no servidor. Use uma conta IMAP para criar pastas.',
+      );
+    const name = req.name.replace(/[\r\n\t]+/g, ' ').trim();
+    if (!name || name.length > 100)
+      throw new ProtocolError('protocol', 'Dê um nome de pasta com até 100 letras.');
+    return this.imap(acc, cred, async (c) => {
+      const folders = await c.listFolders();
+      const delim = folders.find((f) => f.delimiter)?.delimiter ?? '/';
+      if (name.includes(delim))
+        throw new ProtocolError('protocol', `O nome da pasta não pode ter “${delim}”.`);
+      // Servidores que guardam tudo dentro da Entrada (ex.: "INBOX.Pasta").
+      const custom = folders.filter((f) => f.path.toUpperCase() !== 'INBOX');
+      const underInbox =
+        custom.length > 0 && custom.every((f) => f.path.toUpperCase().startsWith(`INBOX${delim}`));
+      const parent = req.parent ?? (underInbox ? 'INBOX' : '');
+      const path = (parent ? `${parent}${delim}` : '') + encodeMailboxName(name);
+      if (folders.some((f) => f.path.toLowerCase() === path.toLowerCase()))
+        throw new ProtocolError('protocol', 'Já existe uma pasta com esse nome.');
+      await c.createMailbox(path);
+      return { path, name };
     });
   }
 

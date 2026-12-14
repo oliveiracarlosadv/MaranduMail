@@ -37,7 +37,11 @@ Resumo com cartões clicáveis: não lidas, favoritos, rascunhos, spam e contas.
 
 “Entrada (todas as contas)” é a caixa unificada. A bolinha colorida indica a conta. Pastas: Favoritos, Enviados, Rascunhos, Arquivados, Spam e Lixeira. Não lidas aparecem em negrito; o clipe indica anexo e a estrela, favorita.
 
-Abrir, ler, responder, encaminhar, arquivar, excluir e pesquisar: **FUTURA IMPLEMENTAÇÃO** (Etapa 3).
+Clique numa mensagem para abri-la. Na mensagem aberta: Responder, Responder a todos, Encaminhar, Arquivar, Excluir, Spam, Marcar como não lida, Favoritar e **Mover para…**.
+
+**Mover para pastas:** na mensagem aberta, botão “Mover para…”; nas listas, o ícone de pasta ao lado da impressora. Escolha a pasta ou clique em “Nova pasta…”, dê o nome e “Criar e mover”. A mudança é feita no servidor (aparece igual no webmail e no celular).
+
+**Criar pasta:** no menu, em Contas, clique no ícone de pasta com “+” ao lado do e-mail da conta, digite o nome e “Criar”. No Gmail, a pasta vira um marcador. Contas POP3 não têm pastas no servidor: para usar pastas, conecte a conta por IMAP.
 
 ## Contas
 

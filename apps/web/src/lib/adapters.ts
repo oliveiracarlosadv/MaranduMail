@@ -11,6 +11,10 @@ export interface MailAdapter extends EmailProviderAdapter {
     recipients: string[];
   }): Promise<{ id: string }>;
   getAttachment(messageId: string, attachmentId: string): Promise<Uint8Array>;
+  /** Move para uma pasta qualquer (id da pasta). `fromId` = pasta de onde sai. */
+  moveToFolder(ids: string[], toId: string, fromId?: string): Promise<void>;
+  /** Cria uma pasta (no Gmail, um marcador). */
+  createFolder(name: string): Promise<{ id: string; name: string }>;
 }
 
 /**

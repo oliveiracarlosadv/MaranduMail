@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { discover, parseAutoconfigXml } from './autoconfig';
-import { decodeMailboxName, ImapClient, roleOf, tokenize } from './imap';
+import { decodeMailboxName, encodeMailboxName, ImapClient, roleOf, tokenize } from './imap';
 import { fromB64, type Transport } from './net';
 import { Pop3Client } from './pop3';
 import { MailService, type AccountConfig } from './service';
@@ -226,6 +226,37 @@ describe('MailService (IMAP)', () => {
     expect(custom[0]?.added.map((a) => a.uid)).toEqual([1, 2]);
   });
 
+  it('cria pasta com acento (UTF-7) e assina; move para ela com UID MOVE', async () => {
+    let srv: ReturnType<typeof imapServer> | undefined;
+    const svc = new MailService(
+      async () => (srv = imapServer({ uids: [1, 2], custom: true })).transport,
+    );
+    const r = await svc.createFolder(acc, { password: 'x' }, { name: 'Petições' });
+    expect(r).toEqual({ path: 'Peti&AOcA9Q-es', name: 'Petições' });
+    expect(srv!.log.some((l) => / CREATE "Peti&AOcA9Q-es"$/.test(l))).toBe(true);
+    expect(srv!.log.some((l) => / SUBSCRIBE "Peti&AOcA9Q-es"$/.test(l))).toBe(true);
+    await expect(svc.createFolder(acc, { password: 'x' }, { name: 'a/b' })).rejects.toThrow('/');
+    await expect(
+      svc.createFolder(acc, { password: 'x' }, { name: 'Clientes/Silva'.split('/')[0]! + 'x' }),
+    ).resolves.toBeTruthy();
+
+    await svc.move(
+      acc,
+      { password: 'x' },
+      { folder: 'INBOX', uids: [1, 2], toPath: 'Clientes/Silva' },
+    );
+    expect(srv!.log.some((l) => / UID MOVE 1,2 "Clientes\/Silva"$/.test(l))).toBe(true);
+    await expect(
+      svc.move(acc, { password: 'x' }, { folder: 'INBOX', uids: [1], toPath: 'Nao/Existe' }),
+    ).rejects.toThrow('não existe');
+  });
+
+  it('POP3 não tem pastas: avisa em vez de fingir', async () => {
+    const svc = new MailService(async () => imapServer({ uids: [1] }).transport);
+    const pop = { ...acc, incoming: { ...acc.incoming, protocol: 'pop3' as const } };
+    await expect(svc.createFolder(pop, { password: 'x' }, { name: 'X' })).rejects.toThrow('POP3');
+  });
+
   it('nunca devolve a senha', async () => {
     const svc = new MailService(async () => imapServer({ uids: [1] }).transport);
     const r = await svc.syncImap(acc, { password: 'SEGREDO123' }, {});
@@ -348,4 +379,13 @@ describe('Configuração automática', () => {
 
 it('fromB64 ida e volta', () => {
   expect(new TextDecoder().decode(fromB64(btoa('abc')))).toBe('abc');
+});
+
+describe('nome de pasta em UTF-7 modificado', () => {
+  it('codifica e volta igual, com acentos, & e emoji', () => {
+    for (const n of ['Petições', 'Clientes & Processos', 'Ação 2026 ✅', 'Simples'])
+      expect(decodeMailboxName(encodeMailboxName(n))).toBe(n);
+    expect(encodeMailboxName('Petições')).toBe('Peti&AOcA9Q-es');
+    expect(encodeMailboxName('A&B')).toBe('A&-B');
+  });
 });

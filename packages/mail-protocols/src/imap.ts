@@ -105,6 +105,33 @@ export function decodeMailboxName(name: string): string {
   });
 }
 
+/** Codifica o nome de pasta em UTF-7 modificado (RFC 3501): "Petições" → "Peti&AOcA9Q-es". */
+export function encodeMailboxName(name: string): string {
+  let out = '';
+  let buf = '';
+  const flush = () => {
+    if (!buf) return;
+    let bin = '';
+    for (const ch of buf) {
+      const c = ch.charCodeAt(0);
+      bin += String.fromCharCode(c >> 8, c & 0xff);
+    }
+    out += `&${btoa(bin).replace(/=+$/, '').replace(/\//g, ',')}-`;
+    buf = '';
+  };
+  // Trabalha em unidades UTF-16 (pares substitutos viram duas unidades, como manda a norma).
+  for (let i = 0; i < name.length; i++) {
+    const ch = name[i]!;
+    const c = name.charCodeAt(i);
+    if (c >= 0x20 && c <= 0x7e) {
+      flush();
+      out += ch === '&' ? '&-' : ch;
+    } else buf += ch;
+  }
+  flush();
+  return out;
+}
+
 export interface ImapResult {
   status: 'OK' | 'NO' | 'BAD';
   text: string;
@@ -394,6 +421,12 @@ export class ImapClient {
     await this.store(uids, '+', ['\\Deleted']);
     if (this.capabilities.has('UIDPLUS')) await this.ok(`UID EXPUNGE ${uids.join(',')}`);
     else await this.ok('EXPUNGE');
+  }
+
+  /** Cria a pasta e a assina (para aparecer nos outros programas também). */
+  async createMailbox(path: string): Promise<void> {
+    await this.ok('CREATE ', quote(path));
+    await this.ok('SUBSCRIBE ', quote(path)).catch(() => undefined);
   }
 
   async expungeUids(uids: number[]): Promise<void> {

@@ -89,6 +89,12 @@ export async function handleApi(path: string, body: Request): Promise<unknown> {
         need(body.req as never, 'o pedido'),
       );
       return { ok: true };
+    case 'create-folder':
+      return service.createFolder(
+        validAccount(body.account),
+        need(body.credentials, 'a senha'),
+        need(body.req as never, 'o pedido'),
+      );
     case 'send':
       return service.send(
         validAccount(body.account),

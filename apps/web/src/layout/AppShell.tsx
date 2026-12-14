@@ -21,6 +21,7 @@ import { AuthBanner } from '../components/AuthBanner';
 import { startAutoBackup } from '../lib/auto-backup';
 import { Avatar } from '../components/Avatar';
 import { SyncStatusBar } from '../components/SyncStatusBar';
+import { NewFolderButton } from '../components/NewFolderButton';
 import { db } from '../lib/db';
 import { MAILBOXES } from '../lib/mailboxes';
 import { useProfile } from '../lib/profile';
@@ -122,13 +123,14 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
         const own = customFolders.filter((f) => f.accountId === a.id);
         return (
           <div key={a.id}>
-            <div className="flex items-center gap-3 px-3 py-1.5 text-sm">
+            <div className="flex flex-wrap items-center gap-x-3 px-3 py-1.5 text-sm">
               <span
                 className="size-2.5 shrink-0 rounded-full"
                 style={{ backgroundColor: a.color }}
                 aria-hidden
               />
-              <span className="truncate">{a.email}</span>
+              <span className="min-w-0 flex-1 truncate">{a.email}</span>
+              <NewFolderButton account={a} />
             </div>
             {own.length > 0 && (
               <ul aria-label={`Pastas de ${a.email}`} className="ml-4 border-l border-border pl-1">

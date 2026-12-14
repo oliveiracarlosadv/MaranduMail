@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { FilePen, Folder, Paperclip, Printer, Star, Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
 import { printStoredMessage } from '../lib/print-message';
+import { MoveToFolder } from '../components/MoveToFolder';
+import { useSync } from '../lib/sync-context';
 import { Link, useNavigate, useParams } from 'react-router';
 import { db, type AccountRecord, type MessageRecord } from '../lib/db';
 import { deleteLocalDraft, draftSnippet } from '../lib/local-drafts';
@@ -33,11 +35,13 @@ function SentTable({
   accounts,
   printing,
   onPrint,
+  onMoved,
 }: {
   messages: MessageRecord[];
   accounts: Map<string, AccountRecord>;
   printing: string | null;
   onPrint: (m: MessageRecord) => void;
+  onMoved: () => void;
 }) {
   const navigate = useNavigate();
   const emails = [...new Set(messages.flatMap((m) => m.to.map((a) => a.address.toLowerCase())))];
@@ -71,7 +75,7 @@ function SentTable({
             <th scope="col" className={cn(th, 'w-[26%]')}>
               Destinatário
             </th>
-            <th scope="col" className={cn(th, 'w-12')}>
+            <th scope="col" className={cn(th, 'w-24')}>
               <span className="sr-only">Ações</span>
             </th>
           </tr>
@@ -118,7 +122,11 @@ function SentTable({
                   <span className="text-xs text-muted-foreground md:hidden">Para: </span>
                   {to.length ? to.map(who).join(', ') : '—'}
                 </td>
-                <td className="order-4 text-right md:px-2 md:py-1.5">
+                <td
+                  className="order-4 flex justify-end gap-1 md:table-cell md:px-2 md:py-1.5 md:text-right"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <MoveToFolder message={m} iconOnly onMoved={onMoved} />{' '}
                   <button
                     type="button"
                     title="Imprimir ou salvar como PDF"
@@ -143,6 +151,7 @@ function SentTable({
 }
 
 export function MailboxPage() {
+  const { checkNow } = useSync();
   const { pasta, conta, pastaId } = useParams();
   const folder = useLiveQuery(
     () => (conta && pastaId ? db.folders.get(`${conta}:${pastaId}`) : undefined),
@@ -285,6 +294,7 @@ export function MailboxPage() {
           )}
           {mailbox.role === 'sent' ? (
             <SentTable
+              onMoved={() => void checkNow()}
               messages={messages}
               accounts={colorOf}
               printing={printing}
@@ -350,6 +360,9 @@ export function MailboxPage() {
                         )}
                       </div>
                     </Link>
+                    <div className="absolute right-12 bottom-2 transition-opacity focus-within:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
+                      <MoveToFolder message={m} iconOnly onMoved={() => void checkNow()} />
+                    </div>
                     <button
                       type="button"
                       title="Imprimir ou salvar como PDF"

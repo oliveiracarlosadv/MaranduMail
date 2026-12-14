@@ -520,3 +520,76 @@ test('Rascunhos: e-mail começado e não enviado fica em Rascunhos', async ({ pa
   await page.getByRole('button', { name: 'Descartar' }).click();
   await expect(page.getByText('Nenhum rascunho.')).toBeVisible();
 });
+
+test('Pastas: menu "Mover para" lista as pastas e oferece "Nova pasta"', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Fluxo testado em tela grande.');
+  await page.goto('./');
+  await skipWelcome(page);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const req = indexedDB.open('marandu-mail');
+        req.onsuccess = () => {
+          const acc = 'imap:teste@exemplo.com';
+          const tx = req.result.transaction(['accounts', 'folders', 'messages'], 'readwrite');
+          tx.objectStore('accounts').put({
+            id: acc,
+            kind: 'imap',
+            email: 'teste@exemplo.com',
+            displayName: '',
+            color: '#3b5b2e',
+            isDefault: true,
+            status: 'ok',
+            createdAt: Date.now(),
+          });
+          for (const [id, name, role] of [
+            ['INBOX', 'Caixa de entrada', 'inbox'],
+            ['Arquivo', 'Arquivados', 'archive'],
+            ['Clientes', 'Clientes', 'custom'],
+            ['Peti&AOcA9Q-es', 'Petições', 'custom'],
+          ])
+            tx.objectStore('folders').put({ key: `${acc}:${id}`, id, accountId: acc, name, role });
+          tx.objectStore('messages').put({
+            key: `${acc}:INBOX:7:1`,
+            id: 'INBOX:7:1',
+            accountId: acc,
+            threadId: 'INBOX:7:1',
+            folderIds: ['INBOX'],
+            roles: ['inbox'],
+            from: { name: 'Bia', address: 'bia@exemplo.com' },
+            to: [{ name: '', address: 'teste@exemplo.com' }],
+            cc: [],
+            subject: 'Audiência marcada',
+            snippet: 'Olá',
+            receivedAt: Date.now(),
+            unread: false,
+            starred: false,
+            hasAttachments: false,
+          });
+          tx.oncomplete = () => resolve();
+        };
+      }),
+  );
+  await page.reload();
+  // Pastas da conta no menu lateral, com o "+" para criar outra.
+  await expect(page.getByRole('list', { name: 'Pastas de teste@exemplo.com' })).toContainText(
+    'Petições',
+  );
+  await page.getByRole('button', { name: 'Nova pasta em teste@exemplo.com' }).click();
+  await expect(page.getByLabel('Nome da nova pasta em teste@exemplo.com')).toBeVisible();
+
+  const row = page.getByRole('listitem').filter({ hasText: 'Audiência marcada' });
+  await row.hover();
+  await row.getByRole('button', { name: /Mover para pasta/ }).click();
+  const menu = page.getByRole('menu', { name: 'Mover para pasta' });
+  await expect(menu.getByRole('menuitem', { name: /Clientes/ })).toBeVisible();
+  await expect(menu.getByRole('menuitem', { name: /Petições/ })).toBeVisible();
+  await expect(menu.getByRole('menuitem', { name: /Caixa de entrada/ })).toBeDisabled();
+  await menu.getByRole('menuitem', { name: /Nova pasta/ }).click();
+  await expect(menu.getByLabel('Nome da nova pasta')).toBeVisible();
+  // Sem conexão com a conta, avisa em vez de fingir que moveu.
+  await menu.getByRole('menuitem', { name: /Clientes/ }).click();
+  await expect(menu.getByRole('alert')).toContainText('Entre novamente');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+});

@@ -356,6 +356,27 @@ export function createImapAdapter(
         await call('move', { req: { folder, uids, to: role } });
     },
 
+    async moveToFolder(ids, toId) {
+      if (isPop)
+        throw new EmailProviderError(
+          'provider',
+          'Contas POP3 não têm pastas no servidor. Use uma conta IMAP para mover para pastas.',
+        );
+      for (const [folder, uids] of byFolder(ids))
+        if (folder !== toId) await call('move', { req: { folder, uids, toPath: toId } });
+    },
+
+    async createFolder(name) {
+      if (isPop)
+        throw new EmailProviderError(
+          'provider',
+          'Contas POP3 não têm pastas no servidor. Use uma conta IMAP para criar pastas.',
+        );
+      const r = await call<{ path: string; name: string }>('create-folder', { req: { name } });
+      folders = null; // a lista muda: lê de novo na próxima vez
+      return { id: r.path, name: r.name };
+    },
+
     async send({ mime, from, recipients }) {
       const r = await call<{ savedToSent: boolean }>('send', {
         req: {

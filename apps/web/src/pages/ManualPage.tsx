@@ -113,6 +113,18 @@ export function ManualPage() {
           Favoritar. Anexos são baixados para a pasta de Arquivos (Configurações → Diretórios).
         </p>
         <p>
+          <strong>Mover para pastas:</strong> na mensagem aberta, botão “Mover para…”; nas listas, o
+          ícone de pasta ao lado da impressora. Escolha a pasta (Caixa de entrada, Arquivados ou uma
+          pasta sua) ou clique em “Nova pasta…”, dê o nome e “Criar e mover”. A mudança é feita no
+          servidor: aparece igual no webmail e no celular.
+        </p>
+        <p>
+          <strong>Criar pasta:</strong> no menu, em Contas, clique no ícone de pasta com “+” ao lado
+          do e-mail da conta, digite o nome e “Criar”. No Gmail, a pasta vira um marcador. Contas
+          POP3 não têm pastas no servidor (só baixam a Caixa de entrada): para usar pastas, conecte
+          a conta por IMAP.
+        </p>
+        <p>
           <strong>Escrever:</strong> botão no topo do menu. Escolha a conta em “De”, preencha Para
           (separe vários endereços por vírgula), Assunto e a mensagem, anexe arquivos se quiser e
           clique em Enviar.

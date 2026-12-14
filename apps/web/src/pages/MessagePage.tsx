@@ -26,6 +26,8 @@ import { answerReceipt, sendReadReceipt } from '../lib/read-receipts';
 import { db, type MessageRecord } from '../lib/db';
 import { saveGeneratedFile } from '../lib/folders';
 import { moveTo, setStarred, setUnread } from '../lib/message-actions';
+import { MoveToFolder } from '../components/MoveToFolder';
+import { useSync } from '../lib/sync-context';
 import { printWithContacts } from '../lib/print-message';
 import { useSettings } from '../lib/settings';
 import { formatAddress } from '../providers/addresses';
@@ -155,6 +157,7 @@ export function MessagePage() {
   const navigate = useNavigate();
   const { blockRemoteImages } = useSettings();
   const summary = useLiveQuery(() => db.messages.get(key), [key]);
+  const { checkNow } = useSync();
   const account = useLiveQuery(
     () => (summary ? db.accounts.get(summary.accountId) : undefined),
     [summary?.accountId],
@@ -330,6 +333,14 @@ export function MessagePage() {
         >
           <ShieldAlert /> Spam
         </Button>
+        <MoveToFolder
+          message={m}
+          disabled={busy || !connected}
+          onMoved={() => {
+            void checkNow();
+            navigate(-1);
+          }}
+        />
         <Button
           size="sm"
           variant="outline"
